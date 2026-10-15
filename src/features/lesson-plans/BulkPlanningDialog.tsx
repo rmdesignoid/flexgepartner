@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { CircleCheck, CircleMinus, Search, X } from 'lucide-react';
-import { Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Switch } from '@/src/design-system';
+import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Switch } from '@/src/design-system';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlannerClassStatuses } from "../planner/status";
 import { BulkApplicationResult } from "./BulkApplicationResult";
 import type { LessonPlan } from './data';
-import { classFingerprint, currentPlanLabel, levelWarning, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
+import { classFingerprint, currentPlanLabel, levelWarning, snapshotForPlan, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
 import './bulk-planning.css';
 
 export type BulkPlanningProps = {
@@ -38,6 +38,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const selectable = visible.filter(item => !unavailableReason(item, plan));
   const allSelected = selectable.length > 0 && selectable.every(item => selected.some(request => request.id === item.id));
   const records = applications.filter(item => item.snapshot.sourceId === plan.id).slice().reverse();
+  const preview = snapshotForPlan(plan);
   function choose(item: PlannerClass, checked: boolean) {
     if (!checked && selected.length === 1) setSelectedOnly(false);
     setSelected(current => checked ? [...current.filter(request => request.id !== item.id), { id: item.id, fingerprint: classFingerprint(item) }] : current.filter(request => request.id !== item.id));
@@ -61,6 +62,19 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" title={step === 'history' ? 'Lesson plan applications' : step === 'result' ? 'Application result' : 'Apply lesson plan to classes'} description={step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : step === 'result' ? 'See which classes received the lesson plan and access their planning.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
     <div className="bulk-layout">
+      <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
+        <Card header={<div className="bulk-preview-heading"><h3>{plan.title}</h3><Badge tone={plan.status === 'Published' ? 'success' : 'neutral'}>{plan.status}</Badge></div>}>
+          <div className="bulk-preview-content">
+            <section><h4>Class goal</h4><p>{plan.goal}</p></section>
+            <section><h4>Levels</h4><div className="bulk-tags">{plan.levels.map(level => <Badge key={level}>{level}</Badge>)}</div></section>
+            <section><h4>Grammar topics</h4><div className="bulk-tags">{plan.grammars.map(grammar => <Badge key={grammar}>{grammar}</Badge>)}</div></section>
+            <section><h4>Tags</h4><div className="bulk-tags">{plan.tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</div></section>
+            <section><h4>Resources</h4>{preview.resourceTitles.length ? <ul>{preview.resourceTitles.map(resource => <li key={resource}>{resource}</li>)}</ul> : <p>No resources added.</p>}</section>
+            <section><h4>Procedures</h4><p>{preview.procedures || 'No procedures added.'}</p></section>
+            <p>Last updated: {formatDate(plan.updatedAt)}</p>
+          </div>
+        </Card>
+      </aside>
       <section ref={destinationsRef} className="bulk-destinations" aria-label={step === 'result' ? 'Application results' : 'Destination classes'}>
         {step === 'select' && <>
           <div className="bulk-list-toolbar">
