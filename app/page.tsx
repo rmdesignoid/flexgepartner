@@ -1,6 +1,7 @@
 "use client";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../src/features/planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../src/features/planner/filter-model";
+import { createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
 import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, classStatusConfig } from "../src/features/planner/status";
 
 import { Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "../src/design-system";
@@ -2498,7 +2499,18 @@ export default function Home() {
   const [planApplications, setPlanApplications] = useState<Application[]>([]);
   useEffect(() => {
     setPlanApplications(readApplications());
-    try { const saved = JSON.parse(localStorage.getItem("flexge-bulk-demo-classes-v1") ?? "[]"); if (Array.isArray(saved)) setDemoClasses(saved.filter(item => typeof item.id === "string" && item.id.startsWith("bulk-demo-") && typeof item.scheduledDate === "string" && typeof item.title === "string" && Number.isInteger(item.startMinutes))); } catch { /* Browser storage may be unavailable. */ }
+    let simulation: PlannerEvent[] = createDemoEvents(appNow());
+    try {
+      const saved = JSON.parse(localStorage.getItem(demoEventsStorageKey) ?? "null");
+      if (Array.isArray(saved)) simulation = saved.filter(item => typeof item.id === "string" && item.id.startsWith("planner-demo-") && typeof item.scheduledDate === "string" && Number.isInteger(item.startMinutes));
+      else localStorage.setItem(demoEventsStorageKey, JSON.stringify(simulation));
+    } catch { /* Keep the simulation usable when browser storage is unavailable. */ }
+    const currentWeek = startOfWeek(appNow());
+    setDemoClasses(simulation.map(event => {
+      const date = new Date(`${event.scheduledDate}T12:00:00`);
+      return { ...event, day: date.getDay(), weekOffset: Math.round((startOfWeek(date).getTime() - currentWeek.getTime()) / (7 * 24 * 60 * 60 * 1000)) };
+    }));
+    try { const saved = JSON.parse(localStorage.getItem("flexge-bulk-demo-classes-v1") ?? "[]"); if (Array.isArray(saved)) setDemoClasses(current => [...current, ...saved.filter(item => typeof item.id === "string" && item.id.startsWith("bulk-demo-") && typeof item.scheduledDate === "string" && typeof item.title === "string" && Number.isInteger(item.startMinutes))]); } catch { /* Browser storage may be unavailable. */ }
   }, []);
   const eventVersion = (event: PlannerEvent) => JSON.stringify([event.updatedAt ?? "", event.classPlanId ?? "", event.status, event.scheduledDate, event.startMinutes, event.duration]);
   const events = useMemo(() => [...plannerEvents, ...demoClasses].map(event => {
@@ -2717,6 +2729,11 @@ export default function Home() {
     };
   }
 
+  function saveDemoClasses(next: PlannerEvent[]) {
+    localStorage.setItem(demoEventsStorageKey, JSON.stringify(next.filter(item => String(item.id).startsWith("planner-demo-"))));
+    setDemoClasses(next);
+  }
+
   async function saveScheduledEvent(draft: ScheduleDraft, existing?: PlannerEvent) {
     if (isSavingEvent) return;
     const occurrenceDates = existing ? [draft.date] : recurrenceDates(draft);
@@ -2724,6 +2741,15 @@ export default function Home() {
     const nextEvents = occurrenceDates.map((date) => createPlannerEvent(draft, existing, date, recurrenceSeriesId));
     const nextEvent = nextEvents[0];
     const eventDate = new Date(`${nextEvent.scheduledDate}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    if (existing && String(existing.id).startsWith("planner-demo-")) {
+      try {
+        saveDemoClasses(demoClasses.map(item => item.id === existing.id ? nextEvent : item));
+        setEditingEvent(null);
+        setIsSchedulingEvent(false);
+        showCalendarToast({ message: "Changes saved", detail: `${nextEvent.title} · ${eventDate}`, tone: "success" });
+      } catch { showCalendarToast({ message: "Couldn’t save event", detail: "Browser storage is unavailable.", tone: "error" }); }
+      return;
+    }
     // Optimistically render a clearly pending card. Keeping the form open until
     // persistence completes prevents ambiguous saves without blocking feedback.
     const previousEvents = plannerEvents;
@@ -2750,6 +2776,13 @@ export default function Home() {
 
   async function updateClassStatus(event: PlannerEvent, classStatus: ClassStatus) {
     const nextEvent = { ...event, classStatus, updatedAt: new Date().toISOString() };
+    if (String(event.id).startsWith("planner-demo-")) {
+      try {
+        saveDemoClasses(demoClasses.map(item => item.id === event.id ? nextEvent : item));
+        showCalendarToast({ message: "Class status updated", detail: classStatus, tone: "success" });
+      } catch { showCalendarToast({ message: "Couldn’t update class status", detail: "Browser storage is unavailable.", tone: "error" }); }
+      return;
+    }
     setPlannerEvents((current) => current.map((item) => String(item.id) === String(event.id) ? nextEvent : item));
     try {
       const response = await fetch("/api/events", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(eventPayload(nextEvent)) });
@@ -2763,6 +2796,14 @@ export default function Home() {
 
   async function deleteScheduledEvent(event: PlannerEvent, scope: "single" | "series" = "single") {
     const seriesId = event.recurrence?.seriesId;
+    if (String(event.id).startsWith("planner-demo-")) {
+      try {
+        saveDemoClasses(demoClasses.filter(item => scope === "series" && seriesId ? item.recurrence?.seriesId !== seriesId : item.id !== event.id));
+        setSelectedEvent(null);
+        showCalendarToast({ message: scope === "series" ? "Recurring events deleted" : "Event deleted", detail: event.title, tone: "info" });
+      } catch { showCalendarToast({ message: "Couldn’t delete event", detail: "Browser storage is unavailable.", tone: "error" }); }
+      return;
+    }
     const targets = scope === "series" && event.recurrence?.repeats
       ? plannerEvents.filter((item) => item.recurrence?.repeats && (seriesId ? item.recurrence.seriesId === seriesId : item.title === event.title && item.startMinutes === event.startMinutes && item.duration === event.duration && item.kind === event.kind))
       : [event];
