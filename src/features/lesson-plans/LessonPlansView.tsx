@@ -1,10 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Official Figma SVGs retain their native dimensions. */
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, GalleryThumbnails, GalleryVertical } from "lucide-react";
 import { LessonPlanSummary } from "./LessonPlanSummary";
 import { BulkPlanningDialog, type BulkPlanningProps } from "./BulkPlanningDialog";
 import { useState } from "react";
-import { AlertDialog, Button, Badge, DropdownMenu, EmptyState, IconButton, Input, Pagination, Popover, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs } from "../../design-system";
+import { AlertDialog, Button, Badge, DropdownMenu, EmptyState, IconButton, Input, Pagination, Popover, Select, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs } from "@/src/design-system";
 import { exampleLessonPlans, visibleLessonPlans, type LessonPlan, type PlanFilters, type PlanSort } from "./data";
 import "./lesson-plans.css";
 
@@ -37,7 +37,7 @@ export function LessonPlansView({ darkMode = false, ...bulkProps }: { darkMode?:
       <Popover label="Notifications" align="end" trigger={<IconButton size="mini" variant="ghost" label="Notifications" icon={asset("imgIconWrapper")} />}><EmptyState title="No new notifications" /></Popover>
       <DropdownMenu label="List preferences" align="end" trigger={<IconButton size="mini" variant="ghost" label="List preferences" icon={asset("imgIconWrapper1")} />} items={[2, 10, 20].map(size => ({ id: `page-size-${size}`, label: `${size} plans per page${pageSize === size ? " (selected)" : ""}`, onSelect: () => { setPageSize(size); setPage(1); } }))} />
     </div></header>
-    <div className="lesson-plans-tabs"><Tabs label="Lesson plan collections" value={tab} onChange={value => { setTab(value); setNotice(""); }} items={[{ value: "library", label: "Lesson Plans Library", startIcon: asset("imgIconGalleryThumbnails") }, { value: "sequence", label: "Lesson Plan Sequence", startIcon: asset("imgIconGalleryVertical") }]} /></div>
+    <div className="lesson-plans-tabs"><Tabs label="Lesson plan collections" value={tab} onChange={value => { setTab(value); setNotice(""); }} items={[{ value: "library", label: "Lesson Plans Library", startIcon: <GalleryThumbnails size={20} aria-hidden="true" /> }, { value: "sequence", label: "Lesson Plan Sequence", startIcon: <GalleryVertical size={20} aria-hidden="true" /> }]} /></div>
     {tab === "library" ? <>
       <div className="lesson-plans-filters"><div className="lesson-plans-search"><Input aria-label="Search lesson plans by name" placeholder="Search by name" value={filters.query} endIcon={asset("imgDecorationRight")} onChange={event => changeFilter("query", event.target.value)} /></div>
         <div className="lesson-plans-level"><Select aria-label="Filter by level" size="small" startIcon={asset("imgSelectLeftDecoration")} value={filters.level} onChange={event => changeFilter("level", event.target.value)}><option value="">All Levels</option>{options("levels").map(value => <option key={value}>{value}</option>)}</Select></div>
