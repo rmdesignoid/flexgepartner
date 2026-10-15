@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { CircleCheck, CircleMinus, Search, X } from 'lucide-react';
-import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Switch } from '@/src/design-system';
+import { CircleCheck, CircleMinus, FileText, Search, X } from 'lucide-react';
+import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, IconSlot, Input, Switch } from '@/src/design-system';
+import { LessonPlanMetadata } from './LessonPlanSummary';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlannerClassStatuses } from "../planner/status";
@@ -75,10 +76,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         <Card header={<div className="bulk-preview-heading"><h3>{plan.title}</h3><Badge tone={plan.status === 'Published' ? 'success' : 'neutral'}>{plan.status}</Badge></div>}>
           <div className="bulk-preview-content">
             <section><h4>Class goal</h4><p>{plan.goal}</p></section>
-            <section><h4>Levels</h4><div className="bulk-tags">{plan.levels.map(level => <Badge key={level}>{level}</Badge>)}</div></section>
-            <section><h4>Grammar topics</h4><div className="bulk-tags">{plan.grammars.map(grammar => <Badge key={grammar}>{grammar}</Badge>)}</div></section>
-            <section><h4>Tags</h4><div className="bulk-tags">{plan.tags.map(tag => <Badge key={tag}>{tag}</Badge>)}</div></section>
-            <section><h4>Resources</h4>{preview.resourceTitles.length ? <ul>{preview.resourceTitles.map(resource => <li key={resource}>{resource}</li>)}</ul> : <p>No resources added.</p>}</section>
+            <LessonPlanMetadata plan={plan} />
+            <section><h4>Resources ({preview.resourceTitles.length})</h4>{preview.resourceTitles.length ? <ul className="bulk-resource-list" aria-label="Lesson plan resources">{preview.resourceTitles.map(resource => <li key={resource}><span className="bulk-resource-icon" aria-hidden="true"><IconSlot size={16}><FileText /></IconSlot></span><span>{resource}</span></li>)}</ul> : <p>No resources added.</p>}</section>
             <section><h4>Procedures</h4><p>{preview.procedures || 'No procedures added.'}</p></section>
             <p>Last updated: {formatDate(plan.updatedAt)}</p>
           </div>

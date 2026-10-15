@@ -9,6 +9,10 @@
 .bulk-preview p { color:var(--ds-muted);margin:0;font-size:var(--ds-font-size-sm); }
 .bulk-preview ul { margin:0;padding-left:var(--ds-space-5);color:var(--ds-muted);font-size:var(--ds-font-size-sm); }
 .bulk-preview .bulk-tags { margin:0; }
+.bulk-preview .bulk-resource-list { list-style:none;padding:0;margin:0; }
+.bulk-resource-list li { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--ds-space-2);padding:var(--ds-space-3) 0;line-height:var(--ds-line-height-sm); }
+.bulk-resource-list li + li { border-top:1px solid var(--ds-border); }
+.bulk-resource-icon { display:flex;align-items:center;justify-content:center;padding:var(--ds-space-1);background:var(--ds-surface-soft);border-radius:var(--ds-radius-sm);color:var(--ds-muted); }
 .bulk-destinations h3 { margin:12px 0;font-size:16px; }
 .bulk-destinations > p { color:var(--ds-muted);margin:8px 0; }
 .bulk-destinations { min-width:0;min-height:0;overflow:auto;padding-right:4px;overscroll-behavior:contain;scrollbar-gutter:stable; }
