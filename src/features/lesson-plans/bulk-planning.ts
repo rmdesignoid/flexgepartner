@@ -19,13 +19,20 @@ export function snapshotForPlan(plan: LessonPlan): PlanSnapshot {
 export function classFingerprint(item: PlannerClass) {
   return JSON.stringify([item.id, item.date, item.startMinutes, item.duration, item.status, item.classStatus, item.planId, item.version]);
 }
+export function planningClock(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const part = (name: string) => parts.find(item => item.type === name)!.value;
+  return { date: `${part('year')}-${part('month')}-${part('day')}`, minutes: Number(part('hour')) * 60 + Number(part('minute')) + Number(part('second')) / 60 + now.getMilliseconds() / 60000 };
+}
+export function isUpcomingClass(item: Pick<PlannerClass, 'date' | 'startMinutes'>, now = new Date()) {
+  const clock = planningClock(now);
+  return Number.isFinite(Date.parse(`${item.date}T00:00:00Z`)) && Number.isInteger(item.startMinutes) && item.startMinutes >= 0 && item.startMinutes < 1440 && (item.date > clock.date || item.date === clock.date && item.startMinutes >= clock.minutes);
+}
 export function unavailableReason(item: PlannerClass, plan: LessonPlan, now = new Date()) {
   if (plan.status !== 'Published') return 'Publish this plan before applying it.';
   if (item.status === 'Taught') return 'This class has already been taught.';
   if (['Canceled', 'Student no-show', 'Reschedule pending'].includes(item.classStatus ?? '')) return `Class status: ${item.classStatus}.`;
-  const starts = new Date(`${item.date}T00:00:00`);
-  starts.setMinutes(item.startMinutes);
-  if (!Number.isFinite(starts.getTime()) || starts < now) return 'This class is in the past.';
+  if (!isUpcomingClass(item, now)) return 'This class is in the past.';
   if (item.sourceId === plan.id && item.sourceVersion === plan.updatedAt) return 'This version is already applied.';
   return '';
 }

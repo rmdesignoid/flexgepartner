@@ -6,11 +6,27 @@ import ts from 'typescript';
 
 const context = createContext({ exports: {} });
 runInContext(ts.transpileModule(readFileSync(new URL('../src/features/lesson-plans/bulk-planning.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
-const { classFingerprint, unavailableReason, reviewApplications, snapshotForPlan, levelWarning, currentPlanLabel } = context.exports;
+const { classFingerprint, unavailableReason, reviewApplications, snapshotForPlan, levelWarning, currentPlanLabel, isUpcomingClass, planningClock } = context.exports;
 const now = new Date('2026-10-14T12:00:00');
 const plan = { id: 'sports', title: 'Sports', goal: 'Talk about sports', levels: ['A1', 'A2'], grammars: ['Can'], tags: [], status: 'Published', updatedAt: '2025-11-17' };
 const lesson = { id: 'a', title: 'A1 Group', date: '2026-10-16', startMinutes: 600, duration: 60, status: 'To Plan', classStatus: 'Scheduled', version: '1' };
 const request = item => ({ id: item.id, fingerprint: classFingerprint(item) });
+
+test('date range excludes past days and elapsed classes today in Sao Paulo time', () => {
+  const reference = new Date('2026-10-15T18:00:00Z');
+  assert.equal(planningClock(reference).date, '2026-10-15');
+  assert.equal(isUpcomingClass({ ...lesson, date: '2026-10-14', startMinutes: 1200 }, reference), false);
+  assert.equal(isUpcomingClass({ ...lesson, date: '2026-10-15', startMinutes: 660 }, reference), false);
+  assert.equal(isUpcomingClass({ ...lesson, date: '2026-10-15', startMinutes: 900 }, reference), true);
+  assert.equal(isUpcomingClass({ ...lesson, date: '2026-10-15', startMinutes: 1020 }, reference), true);
+  assert.equal(isUpcomingClass({ ...lesson, date: '2026-10-16', startMinutes: 480 }, reference), true);
+  assert.equal(isUpcomingClass({ ...lesson, date: 'invalid' }, reference), false);
+});
+test('clock handles midnight in Sao Paulo and application revalidates expired selections', () => {
+  assert.equal(planningClock(new Date('2026-10-16T01:00:00Z')).date, '2026-10-15');
+  const selected = { ...lesson, date: '2026-10-15', startMinutes: 900 };
+  assert.equal(reviewApplications([selected], plan, [request(selected)], new Date('2026-10-15T18:00:01Z'))[0].success, false);
+});
 
 test('past, taught, canceled and draft destinations cannot be applied', () => {
   assert.equal(unavailableReason(lesson, plan, now), '');
