@@ -69,7 +69,7 @@ label.bulk-class { cursor:pointer; }
 .bulk-class-overview { display:flex;align-items:center;justify-content:space-between;gap:12px; }
 .bulk-class-overview strong { min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:20px; }
 .bulk-class-statuses { display:grid;grid-template-columns:120px 100px;width:auto;gap:4px;flex-shrink:0; }
-.bulk-class-statuses > span { justify-self:end;max-width:100%;font-size:12px; }
+.bulk-class-statuses > span { justify-self:center;max-width:100%;font-size:12px; }
 .bulk-class--compact .bulk-class-meta { margin:2px 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:18px; }
 .bulk-class--compact small { margin-top:2px;font-size:12px;line-height:18px; }
 @media(max-width:600px) { .bulk-class-overview { flex-wrap:wrap;gap:4px; } .bulk-class--compact .bulk-class-meta { white-space:normal; } }
