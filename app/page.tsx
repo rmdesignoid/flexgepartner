@@ -1429,7 +1429,6 @@ function PlanningView({ event, date, classEvents, onSelectClass, onBack, mode = 
 
         <div className="planning-content">
           <div className="class-plan-layout">
-            {activeTab === "Lesson Plan" && event.appliedPlan ? <p className="lesson-plans-test-note">Applied from My Lesson Plans · {event.appliedPlan.title} · Version {event.appliedPlan.sourceVersion} · Browser test</p> : null}
             {activeTab === "Lesson Plan" ? <ClassPlanContent classPlan={loadedClassPlan} loadState={planLoadState} onRetry={() => setLoadAttempt((attempt) => attempt + 1)} readOnly={mode === "report"} /> : null}
             {activeTab === "Lesson Summary" ? <ClassSummaryContent readOnly={mode === "report"} /> : null}
             {mode === "edit" && activeTab === "Lesson Plan" && activeTool === "Lessons" && <section className="planning-tool-panel planning-classes-panel" aria-label="Lessons">

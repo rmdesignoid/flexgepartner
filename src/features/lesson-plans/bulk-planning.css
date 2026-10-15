@@ -1,6 +1,7 @@
 .bulk-count { margin-right:auto;color:var(--ds-muted);font-size:12px; }
 .bulk-footer-summary { flex:1;display:grid;gap:8px;min-width:0; }
 .bulk-layout { width:100%;flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--ds-space-4);min-height:0;height:100%;overflow:hidden; }
+.bulk-layout[data-step="result"] { grid-template-columns:minmax(0,1fr); }
 .bulk-preview { min-width:0;overflow:auto;overflow-wrap:anywhere; }
 .bulk-preview-heading { display:grid;gap:var(--ds-space-2);justify-items:start; }
 .bulk-preview h3 { margin:0;font-size:var(--ds-font-size-lg);font-weight:var(--ds-font-weight-semibold); }

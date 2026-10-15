@@ -71,8 +71,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" title={step === 'history' ? 'Lesson plan applications' : step === 'result' ? 'Application result' : 'Apply lesson plan to classes'} description={step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : step === 'result' ? 'See which classes received the lesson plan and access their planning.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
-    <div className="bulk-layout">
-      <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
+    <div className="bulk-layout" data-step={step}>
+      {step !== 'result' && <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
         <Card header={<div className="bulk-preview-heading"><h3>{plan.title}</h3><Badge tone={plan.status === 'Published' ? 'success' : 'neutral'}>{plan.status}</Badge></div>}>
           <div className="bulk-preview-content">
             <section><h4>Class goal</h4><p>{plan.goal}</p></section>
@@ -82,7 +82,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
             <p>Last updated: {formatDate(plan.updatedAt)}</p>
           </div>
         </Card>
-      </aside>
+      </aside>}
       <section ref={destinationsRef} className="bulk-destinations" aria-label={step === 'result' ? 'Application results' : 'Destination classes'}>
         {step === 'select' && <>
           <div className="bulk-list-toolbar">
