@@ -907,3 +907,11 @@
 .ds-menu .ds-menu-item:active:not([data-disabled]),.ds-filter-option:active:not(:disabled) { background:var(--ds-secondary); }
 .ds-sidebar :is(.nav-item:not(.is-active),.nav-group__title):active:not(:disabled) { background:var(--ds-border); }
 .ds-sidebar .nav-item.is-active:active:not(:disabled) { background:var(--ds-primary-active);color:white; }
+
+/* Wide workspaces keep the header and actions visible while the body scrolls. */
+.ds-dialog[data-size="wide"] { width:min(1180px,calc(100vw - var(--ds-space-4) * 2)); }
+.ds-dialog[data-layout="workspace"] { height:min(720px,calc(100dvh - var(--ds-space-4) * 2));display:flex;flex-direction:column;overflow:hidden;padding:0; }
+.ds-dialog[data-layout="workspace"] > .ds-dialog-header { flex-shrink:0;padding:var(--ds-space-5) var(--ds-space-6);border-bottom:1px solid var(--ds-border);background:var(--ds-surface); }
+.ds-dialog[data-layout="workspace"] .ds-dialog-description { margin:0; }
+.ds-dialog[data-layout="workspace"] > .ds-dialog-body { display:flex;flex:1;min-width:0;min-height:0;overflow:auto;padding:var(--ds-space-5) var(--ds-space-6);background:var(--ds-surface-soft); }
+.ds-dialog[data-layout="workspace"] > .ds-dialog-footer { flex-shrink:0;align-items:center;padding:var(--ds-space-4) var(--ds-space-6);margin:0;border-top:1px solid var(--ds-border);background:var(--ds-surface); }

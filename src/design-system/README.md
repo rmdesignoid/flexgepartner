@@ -129,3 +129,6 @@ em alterações próprias e revisadas visualmente.
 - `npm run build:vercel`: validar o build oficial.
 - `node --test tests/design-system-route.test.mjs tests/vercel-deployment.test.mjs`:
   validar rotas depois do build Vercel.
+
+### Dialog workspaces
+Use `size="wide"` with `layout="workspace"` for dense selection workflows. The core constrains the dialog to the viewport, keeps the header and footer visible and gives the body the remaining height. Features compose their own list and filters inside the body; do not override `.ds-dialog*` selectors.

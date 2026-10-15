@@ -94,11 +94,11 @@ export const coreCatalog: CatalogEntry[] = [
 
   "variants": "controlled \u00b7 uncontrolled / title \u00b7 description \u00b7 body \u00b7 footer",
 
-  "props": "trigger, title, description, children, footer, open, onOpenChange / DialogClose",
+  "props": "trigger, title, description, children, footer, size (default | wide), layout (default | workspace), open, onOpenChange / DialogClose",
 
   "example": "<Dialog title=\"Edit name\" trigger={<Button>Edit</Button>}><FormField label=\"Name\"><Input /></FormField></Dialog>",
 
-  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. Use AlertDialog for confirmations.",
+  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Use AlertDialog for confirmations.",
 
   "figmaNode": ""
 

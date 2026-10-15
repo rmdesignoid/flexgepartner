@@ -1,12 +1,6 @@
-.bulk-planning-dialog { width:1180px;height:min(92dvh,calc(100dvh - 32px));display:flex;flex-direction:column;overflow:hidden;padding:0; }
-.bulk-planning-dialog .ds-dialog-header { flex-shrink:0;padding:20px 24px;border-bottom:1px solid var(--ds-border);background:var(--ds-surface); }
-.bulk-planning-dialog .ds-dialog-header .ds-dialog-description { margin:0; }
-.bulk-planning-dialog .ds-dialog-title,.bulk-planning-dialog .ds-dialog-description { flex-shrink:0; }
-.bulk-planning-dialog .ds-dialog-body { flex:1;min-height:0;overflow:hidden;padding:20px 24px;background:var(--ds-surface-soft); }
-.bulk-planning-dialog .ds-dialog-footer { flex-shrink:0;padding:16px 24px;border-top:1px solid var(--ds-border);margin:0;align-items:center;background:var(--ds-surface); }
 .bulk-count { margin-right:auto;color:var(--ds-muted);font-size:12px; }
 .bulk-footer-summary { flex:1;display:grid;gap:8px;min-width:0; }
-.bulk-layout { display:grid;grid-template-columns:minmax(0,1fr);min-height:0;height:100%;overflow:hidden; }
+.bulk-layout { width:100%;flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;height:100%;overflow:hidden; }
 .bulk-preview { padding:20px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius-md);overflow:auto; }
 .bulk-preview h3,.bulk-destinations h3 { margin:12px 0;font-size:16px; }
 .bulk-preview h4 { margin:20px 0 8px;font-weight:600; }

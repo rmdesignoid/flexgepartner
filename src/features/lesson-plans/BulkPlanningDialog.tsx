@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { CircleCheck, CircleMinus, Search, X } from 'lucide-react';
-import { Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Switch } from '../../design-system';
+import { Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Switch } from '@/src/design-system';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlannerClassStatuses } from "../planner/status";
@@ -59,7 +59,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     {step === 'result' && <>{results.some(result => !result.success) && <Button variant="outline" onClick={() => { setSelected(current => current.filter(request => results.some(result => result.id === request.id && !result.success))); setStep('select'); setSelectedOnly(true); }}>Try pending classes again</Button>}<Button variant="outline" onClick={() => setStep('history')}>View application history</Button><Button onClick={() => setOpen(false)}>Done</Button></>}
     {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
   </>;
-  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" title={step === 'history' ? 'Lesson plan applications' : step === 'result' ? 'Application result' : 'Apply lesson plan to classes'} description={step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : step === 'result' ? 'See which classes received the lesson plan and access their planning.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
+  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" title={step === 'history' ? 'Lesson plan applications' : step === 'result' ? 'Application result' : 'Apply lesson plan to classes'} description={step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : step === 'result' ? 'See which classes received the lesson plan and access their planning.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
     <div className="bulk-layout">
       <section ref={destinationsRef} className="bulk-destinations" aria-label={step === 'result' ? 'Application results' : 'Destination classes'}>
         {step === 'select' && <>
