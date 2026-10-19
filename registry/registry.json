@@ -2419,6 +2419,190 @@
         "react-day-picker",
         "date-fns"
       ]
+    },
+    {
+      "name": "accordion-story",
+      "type": "registry:block",
+      "title": "Flexge Accordion Story",
+      "description": "Accessible expandable sections with controlled panels, keyboard navigation and disabled states.",
+      "categories": [
+        "flexge",
+        "storybook",
+        "core",
+        "accordion"
+      ],
+      "files": [
+        {
+          "path": "src/design-system/index.tsx",
+          "type": "registry:component",
+          "target": "@ui/index.tsx"
+        },
+        {
+          "path": "src/design-system/styles.css",
+          "type": "registry:style",
+          "target": "@ui/styles.css"
+        },
+        {
+          "path": "src/design-system/tokens.css",
+          "type": "registry:style",
+          "target": "@ui/tokens.css"
+        },
+        {
+          "path": "src/design-system/documentation.css",
+          "type": "registry:style",
+          "target": "@ui/documentation.css"
+        },
+        {
+          "path": "src/design-system/accordion.stories.tsx",
+          "type": "registry:file",
+          "target": "@ui/accordion.stories.tsx"
+        },
+        {
+          "path": "public/design-system/chevron-down.svg",
+          "type": "registry:file",
+          "target": "public/design-system/chevron-down.svg"
+        },
+        {
+          "path": "public/design-system/spinner.svg",
+          "type": "registry:file",
+          "target": "public/design-system/spinner.svg"
+        },
+        {
+          "path": "public/design-system/toast-default.svg",
+          "type": "registry:file",
+          "target": "public/design-system/toast-default.svg"
+        },
+        {
+          "path": "public/design-system/toast-loader.svg",
+          "type": "registry:file",
+          "target": "public/design-system/toast-loader.svg"
+        },
+        {
+          "path": "public/design-system/table-sort.svg",
+          "type": "registry:file",
+          "target": "public/design-system/table-sort.svg"
+        },
+        {
+          "path": "public/design-system/checkbox-check.svg",
+          "type": "registry:file",
+          "target": "public/design-system/checkbox-check.svg"
+        },
+        {
+          "path": "public/design-system/checkbox-minus.svg",
+          "type": "registry:file",
+          "target": "public/design-system/checkbox-minus.svg"
+        },
+        {
+          "path": "public/design-system/radio-on.svg",
+          "type": "registry:file",
+          "target": "public/design-system/radio-on.svg"
+        },
+        {
+          "path": "public/design-system/radio-off.svg",
+          "type": "registry:file",
+          "target": "public/design-system/radio-off.svg"
+        },
+        {
+          "path": "public/design-system/radio-error-on.svg",
+          "type": "registry:file",
+          "target": "public/design-system/radio-error-on.svg"
+        },
+        {
+          "path": "public/design-system/radio-error-off.svg",
+          "type": "registry:file",
+          "target": "public/design-system/radio-error-off.svg"
+        },
+        {
+          "path": "public/design-system/switch-on.svg",
+          "type": "registry:file",
+          "target": "public/design-system/switch-on.svg"
+        },
+        {
+          "path": "public/design-system/switch-off.svg",
+          "type": "registry:file",
+          "target": "public/design-system/switch-off.svg"
+        },
+        {
+          "path": "public/design-system/spinner-default.svg",
+          "type": "registry:file",
+          "target": "public/design-system/spinner-default.svg"
+        },
+        {
+          "path": "public/design-system/spinner-mirrored.svg",
+          "type": "registry:file",
+          "target": "public/design-system/spinner-mirrored.svg"
+        },
+        {
+          "path": "public/design-system/skeleton-avatar.svg",
+          "type": "registry:file",
+          "target": "public/design-system/skeleton-avatar.svg"
+        },
+        {
+          "path": "public/design-system/filter-search.svg",
+          "type": "registry:file",
+          "target": "public/design-system/filter-search.svg"
+        },
+        {
+          "path": "public/design-system/filter-chevron.svg",
+          "type": "registry:file",
+          "target": "public/design-system/filter-chevron.svg"
+        },
+        {
+          "path": "public/design-system/filter-remove.svg",
+          "type": "registry:file",
+          "target": "public/design-system/filter-remove.svg"
+        },
+        {
+          "path": "public/design-system/filter-spinner.svg",
+          "type": "registry:file",
+          "target": "public/design-system/filter-spinner.svg"
+        },
+        {
+          "path": "public/design-system/pagination-previous.svg",
+          "type": "registry:file",
+          "target": "public/design-system/pagination-previous.svg"
+        },
+        {
+          "path": "public/design-system/pagination-next.svg",
+          "type": "registry:file",
+          "target": "public/design-system/pagination-next.svg"
+        },
+        {
+          "path": "public/design-system/pagination-ellipsis.svg",
+          "type": "registry:file",
+          "target": "public/design-system/pagination-ellipsis.svg"
+        },
+        {
+          "path": "src/design-system/palette.css",
+          "type": "registry:file",
+          "target": "@ui/palette.css"
+        },
+        {
+          "path": "src/design-system/palettes.ts",
+          "type": "registry:file",
+          "target": "@ui/palettes.ts"
+        },
+        {
+          "path": "src/design-system/motion.css",
+          "type": "registry:style",
+          "target": "@ui/motion.css"
+        }
+      ],
+      "dependencies": [
+        "lucide-react",
+        "@radix-ui/react-select",
+        "sonner",
+        "@radix-ui/react-checkbox",
+        "@radix-ui/react-slider",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-context-menu",
+        "@radix-ui/react-toggle-group",
+        "react-day-picker",
+        "date-fns"
+      ]
     }
   ]
 }

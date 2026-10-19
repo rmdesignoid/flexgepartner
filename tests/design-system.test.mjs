@@ -299,3 +299,24 @@ test('link button variants preserve real navigation and hide internal styling pr
   assert.match(html, /ds-button--outline/);
   assert.doesNotMatch(html, /variant="|size="/);
 });
+
+test('accordion associates headings and panels, hides closed content and supports disabled sections', () => {
+  const html = render(api.Accordion, { items: [{ value: 'open', title: 'First', content: 'Visible content' }, { value: 'closed', title: 'Second', content: 'Hidden content' }, { value: 'disabled', title: 'Unavailable', content: 'Disabled content', disabled: true }], defaultValue: ['open'] });
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /hidden=""[^>]*>Hidden content/);
+  assert.match(html, /<button(?=[^>]*disabled="")(?=[^>]*aria-expanded="false")[^>]*>/);
+  const controls = [...html.matchAll(/aria-controls="([^"]+)"/g)].map(match => match[1]);
+  const panels = [...html.matchAll(/<div id="([^"]+)" role="region"/g)].map(match => match[1]);
+  assert.deepEqual(controls, panels);
+});
+
+test('accordion header actions are outside the trigger and selection does not expand a panel', () => {
+  const html = render(api.Accordion, { items: [{ value: 'selected', title: 'A2 Group', selected: true, actions: React.createElement(api.Switch, { checked: true, readOnly: true, 'aria-label': 'Apply sequence to A2 Group' }), content: 'Preview' }] });
+  assert.match(html, /ds-accordion-item is-selected/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /hidden=""[^>]*>Preview/);
+  assert.match(html, /<\/button><\/h3><div class="ds-accordion-actions"><span class="ds-switch-shell"><input/);
+  assert.match(html, /aria-label="Apply sequence to A2 Group"/);
+  assert.doesNotMatch(html, /<button[^>]*>(?:(?!<\/button>)[\s\S])*<input/);
+});

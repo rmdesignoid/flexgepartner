@@ -132,3 +132,6 @@ em alterações próprias e revisadas visualmente.
 
 ### Dialog workspaces
 Use `size="wide"` with `layout="workspace"` for dense selection workflows. The workspace uses up to 960px of height, leaving space-6 margins above and below on shorter viewports. The core keeps the header and footer visible and gives the body the remaining height. Features compose their own list and filters inside the body; do not override `.ds-dialog*` selectors.
+
+### Accordion
+Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders beside the heading button, or inside the content; never nest controls inside `title`. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.

@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
+import test from "node:test";
+import ts from "typescript";
+function load(path, dependencies = {}) {
+  const context = createContext({ exports: {}, require: name => dependencies[name] });
+  runInContext(ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
+  return context.exports;
+}
+const bulk = load("../src/features/lesson-plans/bulk-planning.ts");
+const filterModel = load("../src/features/planner/filter-model.ts");
+const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
+const now = new Date("2026-10-19T12:00:00Z");
+const plans = [1, 2, 3].map(i => ({ id: "lp" + i, title: "LP" + i, status: "Published", updatedAt: "2026-10-01", levels: ["A1"], grammars: [], tags: [] }));
+const classes = ["A", "B", "C", "D"].map((id, i) => ({ id, title: "Group", date: "2026-10-" + (20 + i), startMinutes: 600, duration: 60, status: "To Plan", classStatus: "Scheduled", version: "1", recurrence: { repeats: true, seriesId: "series-1" } }));
+const mapping = rows => Array.from(rows, row => [row.item.id, row.plan?.id ?? null]);
+const emptyFilters = { group: [], teacher: [], student: [], classStatus: [], planningStatus: [] };
+test("period filters bound the entire distribution, including plans shifted past ignored classes", () => {
+  const filtered = filterSequenceClasses(classes, { from: "2026-10-21", until: "2026-10-23", filters: emptyFilters, hideCanceled: false });
+  assert.deepEqual(mapping(distributeSequence(filtered, plans, new Set(["C"]))), [["B", "lp1"], ["C", null], ["D", "lp2"]]);
+  assert.equal(sequenceAssignments(distributeSequence(filtered, plans, new Set(["C"]))).some(entry => entry.request.id === "A"), false);
+});
+test("people and status filters combine without adding unmatched recurrence occurrences", () => {
+  const examples = classes.map((item, i) => ({ ...item, groupName: i < 2 ? "A2" : "B1", teacherNames: i % 2 ? ["Ana"] : ["Lucas"], status: i === 1 ? "Planned" : "To Plan" }));
+  const filtered = filterSequenceClasses(examples, { from: "", until: "", hideCanceled: false, filters: { ...emptyFilters, group: ["A2"], teacher: ["Ana"], planningStatus: ["Planned"] } });
+  assert.deepEqual(Array.from(filtered, item => item.id), ["B"]);
+});
+test("hide canceled excludes canceled occurrences while preserving the other filters", () => {
+  const examples = classes.map(item => item.id === "B" ? { ...item, classStatus: "Canceled" } : item);
+  const filter = { from: "", until: "", filters: emptyFilters, hideCanceled: false };
+  assert.equal(filterSequenceClasses(examples, filter).length, 4);
+  assert.deepEqual(Array.from(filterSequenceClasses(examples, { ...filter, hideCanceled: true }), item => item.id), ["A", "C", "D"]);
+});
+test("ignoring B moves LP2 to C and LP3 to D without changing ignored planning", () => {
+  const rows = distributeSequence([...classes].reverse(), plans, new Set(["B"]));
+  assert.deepEqual(mapping(rows), [["A", "lp1"], ["B", null], ["C", "lp2"], ["D", "lp3"]]);
+  assert.deepEqual(Array.from(sequenceAssignments(rows), entry => entry.request.id), ["A", "C", "D"]);
+  assert.equal(rows[1].skipped, true);
+});
+test("unignoring restores the original distribution and overflow classes are untouched", () => {
+  assert.deepEqual(mapping(distributeSequence(classes, plans, new Set())), [["A", "lp1"], ["B", "lp2"], ["C", "lp3"], ["D", null]]);
+});
+test("canceled classes do not consume sequence positions", () => {
+  const blocked = classes.map(item => item.id === "B" ? { ...item, classStatus: "Canceled" } : item);
+  const rows = distributeSequence(blocked, plans, new Set());
+  assert.deepEqual(mapping(rows), [["A", "lp1"], ["B", null], ["C", "lp2"], ["D", "lp3"]]);
+  assert.equal(rows[1].blocked, true);
+});
+test("recurrences are isolated by series identity and include historical classes", () => {
+  const groups = recurringSeries([...classes, { ...classes[0], id: "other", recurrence: { repeats: true, seriesId: "series-2" } }, { ...classes[0], id: "single", recurrence: { repeats: false } }, { ...classes[0], id: "past", date: "2026-10-18" }]);
+  assert.equal(groups.length, 2);
+  assert.equal(groups.find(group => group.id === "series-1").classes.length, 5);
+  assert.equal(groups.find(group => group.id === "series-2").classes.length, 1);
+});
+test("existing matching plans consume their position without creating duplicate applications", () => {
+  const rows = distributeSequence(classes.map(item => item.id === "A" ? { ...item, sourceId: "lp1", sourceVersion: plans[0].updatedAt } : item), plans, new Set());
+  assert.equal(rows[0].alreadyApplied, true);
+  assert.deepEqual(Array.from(sequenceAssignments(rows), entry => entry.plan.id), ["lp2", "lp3"]);
+});
+test("insufficient classes leave the remaining plans unassigned", () => {
+  const rows = distributeSequence(classes, plans, new Set(["A", "B"]));
+  assert.equal(rows.filter(row => row.plan).length, 2);
+  assert.deepEqual(Array.from(sequenceAssignments(rows), entry => entry.plan.id), ["lp1", "lp2"]);
+});
+test("a longer recurrence applies each sequence plan once and excludes all surplus classes", () => {
+  const longer = Array.from({ length: 8 }, (_, index) => ({ ...classes[0], id: String.fromCharCode(65 + index), date: "2026-10-" + (20 + index) }));
+  const original = JSON.stringify(longer);
+  const rows = distributeSequence(longer, plans, new Set());
+  assert.deepEqual(Array.from(sequenceAssignments(rows), entry => [entry.request.id, entry.plan.id]), [["A", "lp1"], ["B", "lp2"], ["C", "lp3"]]);
+  assert.deepEqual(Array.from(rows.filter(row => row.outside), row => row.item.id), ["D", "E", "F", "G", "H"]);
+  assert.equal(rows.filter(row => row.outside).every(row => !row.plan && !row.skipped), true);
+  assert.equal(JSON.stringify(longer), original);
+});
+test("ignoring a class pulls the next surplus class into the sequence and updates the outside count", () => {
+  const longer = Array.from({ length: 8 }, (_, index) => ({ ...classes[0], id: String.fromCharCode(65 + index), date: "2026-10-" + (20 + index) }));
+  const rows = distributeSequence(longer, plans, new Set(["B"]));
+  assert.deepEqual(Array.from(sequenceAssignments(rows), entry => [entry.request.id, entry.plan.id]), [["A", "lp1"], ["C", "lp2"], ["D", "lp3"]]);
+  assert.equal(rows.filter(row => row.skipped).length, 1);
+  assert.equal(rows.filter(row => row.outside).length, 4);
+  assert.equal(rows.find(row => row.item.id === "D").outside, false);
+  assert.equal(distributeSequence(longer, plans, new Set()).filter(row => row.outside).length, 5);
+});
+test("a changed destination rejects the entire sequence batch to preserve its order", () => {
+  const assignments = sequenceAssignments(distributeSequence(classes, plans, new Set()));
+  const changed = classes.map(item => item.id === "B" ? { ...item, version: "2" } : item);
+  const results = bulk.reviewSequenceApplications(changed, assignments);
+  assert.equal(results.length, 3);
+  assert.equal(results.every(result => !result.success), true);
+  assert.match(results.find(result => result.id === "B").message, /changed/);
+  assert.equal(bulk.reviewSequenceApplications(classes, assignments).every(result => result.success), true);
+});

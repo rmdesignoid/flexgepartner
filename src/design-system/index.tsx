@@ -210,6 +210,32 @@ export function AvatarStack({ items, max = 4, size = "small" }: { items: Array<{
   return <div className="ds-avatar-stack" aria-label={`${items.length} people`}>{visible.map((item, index) => <Avatar key={item.id ?? `${item.name}-${index}`} {...item} size={size} />)}{remaining > 0 && <span className={`ds-avatar ds-avatar--${avatarSize(size)} ds-avatar-stack__overflow`} aria-label={`${remaining} more people`}>+{remaining}</span>}</div>;
 }
 export function Card({ children, className, header, footer, ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode }) { return <section {...props} className={cx("ds-card", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
+
+export type AccordionItem = { value: string; title: ReactNode; content: ReactNode; disabled?: boolean; actions?: ReactNode; selected?: boolean };
+export function Accordion({ items, value, onValueChange, defaultValue = [], className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }) {
+  const id = useId();
+  const [internal, setInternal] = useState(defaultValue);
+  const expanded = value ?? internal;
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  function toggle(key: string) {
+    const next = expanded.includes(key) ? expanded.filter(item => item !== key) : [...expanded, key];
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+  }
+  return <div {...props} className={cx("ds-accordion", className)}>{items.map((item, index) => {
+    const open = expanded.includes(item.value);
+    const triggerId = `${id}-trigger-${index}`, panelId = `${id}-panel-${index}`;
+    return <section className={cx("ds-accordion-item", item.selected && "is-selected")} key={item.value}>
+      <div className="ds-accordion-header"><h3 className="ds-accordion-heading"><Button ref={node => { refs.current[index] = node; }} variant="ghost" className="ds-accordion-trigger" disabled={item.disabled} id={triggerId} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.value)} onKeyDown={event => {
+        const enabled = items.map((entry, i) => entry.disabled ? -1 : i).filter(i => i !== -1);
+        const current = enabled.indexOf(index);
+        const target = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : event.key === "ArrowDown" ? enabled[(current + 1) % enabled.length] : event.key === "ArrowUp" ? enabled[(current - 1 + enabled.length) % enabled.length] : undefined;
+        if (target !== undefined) { event.preventDefault(); refs.current[target]?.focus(); }
+      }}><span>{item.title}</span><ChevronRight className="ds-accordion-chevron" size={16} aria-hidden="true" /></Button></h3>{item.actions && <div className="ds-accordion-actions">{item.actions}</div>}</div>
+      <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!open} className="ds-accordion-panel">{item.content}</div>
+    </section>;
+  })}</div>;
+}
 export type TabItem = { value: string; label: string; href?: string; icon?: ReactNode; startIcon?: ReactNode; endIcon?: ReactNode; disabled?: boolean; counter?: number; content?: ReactNode };
 export function Tabs({ items, value, onChange, size = "regular", label = "Content navigation" }: { items: TabItem[]; value: string; onChange: (value: string) => void; size?: "small" | "regular" | "large"; label?: string }) {
   const id = useId(); const buttons = useRef<Array<HTMLButtonElement | null>>([]);

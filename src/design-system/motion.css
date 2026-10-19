@@ -62,3 +62,5 @@
   :is(.ds-popover,.ds-menu,.ds-select-menu,.ds-dialog,.ds-dialog-overlay,.ds-skeleton,.ds-checkbox-indicator,.ds-spinner,.ds-core-spinner,.ds-toast-loader,.ds-filter-spinner,.ds-progress-value) { animation:none !important; }
   :is(.ds-button,.ds-input,.ds-tab,.ds-toggle-group-item,.ds-checkbox,.ds-radio-shell,.ds-radio-shell img,.ds-switch-shell,.ds-switch-track,.ds-switch-thumb,.ds-select-option,.ds-menu-item,.ds-table-row,.ds-calendar-nav-button,.ds-calendar .rdp-day_button,.ds-sidebar,.ds-sidebar .nav-item,.ds-sidebar .nav-group__title,.ds-sidebar .nav-group__items,.ds-sidebar-group-chevron,.ds-slider-thumb,.ds-progress-value,.ds-toast-action,.ds-input-action,.ds-table-sort,.ds-calendar-presets button,.ds-sonner-host [data-sonner-toast]) { transition:none !important; }
 }
+
+@media (prefers-reduced-motion: reduce) { .ds-accordion-chevron { transition:none; } }

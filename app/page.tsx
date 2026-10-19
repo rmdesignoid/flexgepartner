@@ -93,7 +93,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { exportLessonLog } from "../src/features/lesson-logs/exportLessonLog";
 import { LessonLogDetailsDialog } from "../src/features/lesson-logs/LessonLogDetailsDialog";
 import { LessonLogPeriod, periodDates } from "../src/features/lesson-logs/LessonLogPeriod";
-import { applicationStorageKey, readApplications, reviewApplications, snapshotForPlan, type Application, type ApplicationRequest, type PlanSnapshot, type PlannerClass } from "../src/features/lesson-plans/bulk-planning";
+import { applicationStorageKey, readApplications, reviewApplications, reviewSequenceApplications, snapshotForPlan, type Application, type ApplicationRequest, type PlanSnapshot, type SequenceAssignment, type PlannerClass } from "../src/features/lesson-plans/bulk-planning";
 import type { LessonPlan } from "../src/features/lesson-plans/data";
 import { LessonPlansView } from "../src/features/lesson-plans/LessonPlansView";
 import { TeacherHoursView } from "../src/features/teacher-hours/TeacherHoursView";
@@ -2514,20 +2514,24 @@ export default function Home() {
   const eventVersion = (event: PlannerEvent) => JSON.stringify([event.updatedAt ?? "", event.classPlanId ?? "", event.status, event.scheduledDate, event.startMinutes, event.duration]);
   const events = useMemo(() => [...plannerEvents, ...demoClasses].map(event => {
     const application = [...planApplications].reverse().find(record => record.eventId === String(event.id) && record.eventVersion === eventVersion(event));
-    return application ? { ...event, status: "Planned" as EventStatus, classPlanId: application.snapshot.id, appliedPlan: application.snapshot } : event;
+    return application ? { ...event, status: event.status === "Taught" ? event.status : "Planned" as EventStatus, classPlanId: application.snapshot.id, appliedPlan: application.snapshot } : event;
   }), [plannerEvents, demoClasses, planApplications]);
   const planningClasses: PlannerClass[] = events.filter(isClassEvent).map(event => ({
-    id: String(event.id), title: eventDisplayName(event), date: reportingDateKey(event), startMinutes: event.startMinutes, duration: event.duration,
+    recurrence: event.recurrence, id: String(event.id), title: eventDisplayName(event), date: reportingDateKey(event), startMinutes: event.startMinutes, duration: event.duration,
     status: event.status, classStatus: event.classStatus, studentName: event.studentName, groupName: event.kind === "individual" ? undefined : event.groupName ?? event.title, teacherNames: event.teacherNames, planId: event.classPlanId, planTitle: classPlanForEvent(event)?.title,
     version: eventVersion([...plannerEvents, ...demoClasses].find(original => String(original.id) === String(event.id)) ?? event), sourceId: event.appliedPlan?.sourceId, sourceVersion: event.appliedPlan?.sourceVersion,
   }));
   function applyLessonPlan(plan: LessonPlan, requests: ApplicationRequest[]) {
-    const results = reviewApplications(planningClasses, plan, requests);
+    return applyPlannedLessons(requests.map(request => ({ plan, request })), false);
+  }
+  function applyPlannedLessons(assignments: SequenceAssignment[], atomic = true) {
+    assignments = [...new Map(assignments.map(entry => [entry.request.id, entry])).values()];
+    const results = atomic ? reviewSequenceApplications(planningClasses, assignments) : assignments.map(({ plan, request }) => reviewApplications(planningClasses, plan, [request])[0]);
     const batchId = crypto.randomUUID();
     const appliedAt = new Date().toISOString();
     const records: Application[] = results.filter(result => result.success).map(result => {
       const item = planningClasses.find(candidate => candidate.id === result.id)!;
-      return { id: crypto.randomUUID(), batchId, eventId: item.id, eventVersion: item.version, classTitle: item.title, date: item.date, startMinutes: item.startMinutes, appliedAt, snapshot: snapshotForPlan(plan) };
+      return { id: crypto.randomUUID(), batchId, eventId: item.id, eventVersion: item.version, classTitle: item.title, date: item.date, startMinutes: item.startMinutes, appliedAt, snapshot: snapshotForPlan(assignments.find(entry => entry.request.id === result.id)!.plan) };
     });
     if (!records.length) return results;
     try {
@@ -3036,7 +3040,7 @@ export default function Home() {
               onNavigateReport={(item) => setPlanningSelection({ event: item, date: reportingDate(item), source: "report" })}
               onBack={() => setPlanningSelection(null)}
             />
-          ) : activeModule === "lessonPlans" ? <LessonPlansView darkMode={darkMode} classes={planningClasses} applications={planApplications} onApply={applyLessonPlan} onOpenClass={id => {
+          ) : activeModule === "lessonPlans" ? <LessonPlansView darkMode={darkMode} classes={planningClasses} applications={planApplications} onApply={applyLessonPlan} onApplySequence={applyPlannedLessons} onOpenClass={id => {
             const event = events.find(item => String(item.id) === id);
             if (event) { setActiveModule("planner"); setPlanningSelection({ event, date: reportingDate(event) }); setSelectedEvent(null); }
           }} /> : activeModule === "aiConversation" ? <AIConversationView /> : activeModule === "classReporting" ? <ClassReportingView events={events} /> : activeModule === "teacherHours" ? <TeacherHoursView /> : activeModule === "resources" ? <ResourcesView /> : activeModule === "resourcesV2" ? <ResourcesV2View /> : activeModule === "students" ? <StudentsView /> : activeModule === "studentApp" ? <StudentAppView /> : <>

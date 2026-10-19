@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 
 import { ArrowRight, Check, Copy, FileText, Folder, Search, Settings, UserRound, X } from "lucide-react";
 
-import { IconSlot, Pagination, FilterSelect, Popover, Dialog, DialogClose, AlertDialog, DropdownMenu, ContextMenu, Combobox, MultiSelect, SegmentedControl as CoreSegmentedControl, ToggleGroup, DatePicker, DateRangePicker, Breadcrumb, type MenuItem, Checkbox, Radio, Switch, Slider, Progress, Separator, Skeleton, Spinner, Label, Toggle, LinkButton, Avatar, AvatarStack, Badge, Button, EmptyState, FormField, IconButton, Input, LoadingButton, SearchInput, Select, StatusBadge, Tabs, Textarea, Sonner, toast, ToastStack, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from ".";
+import { Accordion, IconSlot, Pagination, FilterSelect, Popover, Dialog, DialogClose, AlertDialog, DropdownMenu, ContextMenu, Combobox, MultiSelect, SegmentedControl as CoreSegmentedControl, ToggleGroup, DatePicker, DateRangePicker, Breadcrumb, type MenuItem, Checkbox, Radio, Switch, Slider, Progress, Separator, Skeleton, Spinner, Label, Toggle, LinkButton, Avatar, AvatarStack, Badge, Button, EmptyState, FormField, IconButton, Input, LoadingButton, SearchInput, Select, StatusBadge, Tabs, Textarea, Sonner, toast, ToastStack, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from ".";
 
 import { foundationPages, type FoundationId, coreCatalog, resolveComponentFamily, figmaFile, type CatalogEntry, type CoreName } from "./catalog";
 
@@ -301,6 +301,7 @@ function LivePreview({ name }: { name: CoreName }) {
 
   const click = () => setNotice("Example action completed. No data was saved.");
 
+  if (name === "Accordion") return <Accordion defaultValue={["first"]} items={[{ value: "first", title: "Recurring classes", content: <p>Preview and manage the classes in this recurrence.</p> }, { value: "second", title: "Sequence details", content: <p>Plans keep their original order.</p> }, { value: "disabled", title: "Unavailable", content: null, disabled: true }]} />;
   if (name === "Card") return <><div className="catalog-preview"><div className="catalog-preview-content catalog-card-preview"><CardExamples onAction={action => setNotice(`${action} selected in this example. No data was changed.`)} /></div></div><p className="catalog-preview-notice" role="status">{notice || "Live preview · imported core component"}</p></>;
 
   if (["FilterSelect", "Popover", "Dialog", "AlertDialog", "DropdownMenu", "ContextMenu", "Combobox", "MultiSelect", "SegmentedControl", "ToggleGroup", "DatePicker", "DateRangePicker", "Breadcrumb"].includes(name)) return <ExtendedDemo name={name} />;

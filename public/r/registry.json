@@ -353,6 +353,33 @@
         "react-day-picker",
         "date-fns"
       ]
+    },
+    {
+      "name": "accordion-story",
+      "type": "registry:block",
+      "title": "Flexge Accordion Story",
+      "description": "Accessible expandable sections with controlled panels, keyboard navigation and disabled states.",
+      "categories": [
+        "flexge",
+        "storybook",
+        "core",
+        "accordion"
+      ],
+      "dependencies": [
+        "lucide-react",
+        "@radix-ui/react-select",
+        "sonner",
+        "@radix-ui/react-checkbox",
+        "@radix-ui/react-slider",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-dropdown-menu",
+        "@radix-ui/react-context-menu",
+        "@radix-ui/react-toggle-group",
+        "react-day-picker",
+        "date-fns"
+      ]
     }
   ]
 }

@@ -1,8 +1,9 @@
 import type { LessonPlan } from './data';
 
 export type PlanSnapshot = { id: string; title: string; classGoal: string; grammarTopics: string[]; resourceTitles: string[]; procedures: string; sourceId: string; sourceVersion: string };
-export type PlannerClass = { groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
+export type PlannerClass = { recurrence?: { repeats: boolean; seriesId?: string }; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
 export type Application = { id: string; batchId: string; eventId: string; eventVersion: string; classTitle: string; date: string; startMinutes: number; appliedAt: string; snapshot: PlanSnapshot };
+export type SequenceAssignment = { plan: LessonPlan; request: ApplicationRequest };
 export type ApplicationRequest = { id: string; fingerprint: string };
 export type ApplicationResult = { id: string; title: string; date: string; success: boolean; message: string };
 export const applicationStorageKey = 'flexge-lesson-plan-applications-v1';
@@ -24,15 +25,10 @@ export function planningClock(now = new Date()) {
   const part = (name: string) => parts.find(item => item.type === name)!.value;
   return { date: `${part('year')}-${part('month')}-${part('day')}`, minutes: Number(part('hour')) * 60 + Number(part('minute')) + Number(part('second')) / 60 + now.getMilliseconds() / 60000 };
 }
-export function isUpcomingClass(item: Pick<PlannerClass, 'date' | 'startMinutes'>, now = new Date()) {
-  const clock = planningClock(now);
-  return Number.isFinite(Date.parse(`${item.date}T00:00:00Z`)) && Number.isInteger(item.startMinutes) && item.startMinutes >= 0 && item.startMinutes < 1440 && (item.date > clock.date || item.date === clock.date && item.startMinutes >= clock.minutes);
-}
-export function unavailableReason(item: PlannerClass, plan: LessonPlan, now = new Date()) {
+export function unavailableReason(item: PlannerClass, plan: LessonPlan) {
   if (plan.status !== 'Published') return 'Publish this plan before applying it.';
-  if (item.status === 'Taught') return 'This class has already been taught.';
   if (['Canceled', 'Student no-show', 'Reschedule pending'].includes(item.classStatus ?? '')) return `Class status: ${item.classStatus}.`;
-  if (!isUpcomingClass(item, now)) return 'This class is in the past.';
+  if (!Number.isFinite(Date.parse(item.date + 'T00:00:00Z')) || !Number.isInteger(item.startMinutes) || item.startMinutes < 0 || item.startMinutes >= 1440) return 'Class date or time is unavailable.';
   if (item.sourceId === plan.id && item.sourceVersion === plan.updatedAt) return 'This version is already applied.';
   return '';
 }
@@ -44,16 +40,19 @@ export function currentPlanLabel(item: PlannerClass) {
   if (item.planTitle) return `Custom lesson plan: ${item.planTitle}`;
   return needsReplacement(item) ? 'Custom lesson plan' : 'No lesson plan assigned';
 }
-export function levelWarning(item: PlannerClass, plan: LessonPlan) {
-  const level = item.title.match(/\b[ABC][12]\b/i)?.[0].toUpperCase();
-  return level && !plan.levels.includes(level) ? `${level} differs from this plan’s levels.` : '';
-}
-export function reviewApplications(classes: PlannerClass[], plan: LessonPlan, requests: ApplicationRequest[], now = new Date()): ApplicationResult[] {
+export function reviewApplications(classes: PlannerClass[], plan: LessonPlan, requests: ApplicationRequest[]): ApplicationResult[] {
   return [...new Map(requests.map(request => [request.id, request])).values()].map(request => {
     const item = classes.find(candidate => candidate.id === request.id);
-    const message = !item ? 'Class no longer available.' : unavailableReason(item, plan, now) || (classFingerprint(item) !== request.fingerprint ? 'Class changed. Select it again.' : 'Applied');
+    const message = !item ? 'Class no longer available.' : unavailableReason(item, plan) || (classFingerprint(item) !== request.fingerprint ? 'Class changed. Select it again.' : 'Applied');
     return { id: request.id, title: item?.title ?? 'Unavailable class', date: item?.date ?? '', success: message === 'Applied', message };
   });
+}
+export function reviewSequenceApplications(classes: PlannerClass[], assignments: SequenceAssignment[]): ApplicationResult[] {
+  const unique = [...new Map(assignments.map(entry => [entry.request.id, entry])).values()];
+  const results = unique.map(({ plan, request }) => reviewApplications(classes, plan, [request])[0]);
+  return results.some(result => !result.success)
+    ? results.map(result => result.success ? { ...result, success: false, message: "Nothing applied. Review changed classes and try again." } : result)
+    : results;
 }
 export function readApplications(): Application[] {
   try {
