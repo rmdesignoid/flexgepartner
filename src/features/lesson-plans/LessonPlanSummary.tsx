@@ -17,7 +17,7 @@ export function LessonPlanMetadata({ plan }: { plan: LessonPlan }) {
 export function LessonPlanSummary({ plan, layout = 'row', showStatus = false }: { plan: LessonPlan; layout?: 'row' | 'preview'; showStatus?: boolean }) {
   const Heading = layout === 'preview' ? 'h3' : 'h2';
   return <div className={`lesson-plan-detail lesson-plan-summary--${layout}`}>
-    <div className="lesson-plan-thumbnail"><img src="/lesson-plans/imgIcon.svg" width={20} height={20} alt="" aria-hidden="true" /></div>
+    <div className="lesson-plan-thumbnail">{plan.thumbnail ? <img className="lesson-plan-cover" src={`/lesson-plans/${plan.thumbnail}`} alt="" /> : <img src="/lesson-plans/imgIcon.svg" width={20} height={20} alt="" aria-hidden="true" />}</div>
     <div className="lesson-plan-content">
       <Heading>{plan.title}</Heading>
       <p title={plan.goal}>{plan.goal}</p>

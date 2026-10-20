@@ -136,6 +136,11 @@ Use `size="wide"` with `layout="workspace"` for dense selection workflows. The w
 ### Accordion
 Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders independently above the full-width heading button, before the trailing chevron, or inside the content; never nest controls inside `title`. The entire header toggles expansion except the action controls. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
 
+Use `density="compact"` for narrow previews: it reduces gaps, header height and panel padding while retaining the same keyboard and focus behavior. The default `density="regular"` preserves the standard layout. Compact light and dark examples are in the Accordion stories.
+
+### Stepper
+Use `Stepper items={[{ value, label }]} value={currentStep}` below a task header to show ordered progress. It marks the current item with `aria-current="step"` and completed items with a checkmark and accessible status. Labels wrap on narrow screens and follow both themes. It is a read-only indicator; put Back and Continue buttons in the task footer. See `stepper.stories.tsx` and `/design-system?component=stepper`.
+
 ### Muted cards
 Use `Card tone="muted"` for a subdued surface without a shadow. This is a visual treatment only; recovery controls remain enabled. Set actual disabled states on individual controls when appropriate. See the muted Card stories for light and dark themes.
 

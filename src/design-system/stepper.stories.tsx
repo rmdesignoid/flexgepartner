@@ -1,0 +1,10 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Stepper } from '.';
+const items = [{ value: 'select', label: 'Select recurrences' }, { value: 'distribute', label: 'Distribute lesson plans' }];
+const meta = { title: 'Components/Core/Stepper', component: Stepper, tags: ['autodocs'], args: { items, value: 'select' } } satisfies Meta<typeof Stepper>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const FirstStep: Story = {};
+export const SecondStep: Story = { args: { value: 'distribute' } };
+export const Dark: Story = { args: { value: 'distribute' }, render: args => <div className="ds-root" data-theme="dark"><Stepper {...args} /></div> };
+export const LongLabels: Story = { args: { items: [{ value: 'select', label: 'Select the recurring classes to receive this sequence' }, { value: 'distribute', label: 'Review dates and adjust lesson plan distribution' }] } };

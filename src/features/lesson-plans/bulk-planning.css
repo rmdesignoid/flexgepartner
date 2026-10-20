@@ -4,14 +4,19 @@
 .bulk-layout[data-step="result"] { grid-template-columns:minmax(0,1fr); }
 .bulk-preview { min-width:0;overflow:auto;overflow-wrap:anywhere; }
 .bulk-preview-heading { display:grid;gap:var(--ds-space-2);justify-items:start; }
-.bulk-preview h3 { margin:0;font-size:var(--ds-font-size-lg);font-weight:var(--ds-font-weight-semibold); }
 .bulk-preview-content { display:grid;gap:var(--ds-space-4); }
+.bulk-whiteboard-thumbnail { display:block;width:100%;height:auto;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm); }
 .bulk-preview h4 { margin:0 0 var(--ds-space-2);font-size:var(--ds-font-size-sm);font-weight:var(--ds-font-weight-semibold); }
 .bulk-preview p { color:var(--ds-muted);margin:0;font-size:var(--ds-font-size-sm); }
 .bulk-preview ul { margin:0;padding-left:var(--ds-space-5);color:var(--ds-muted);font-size:var(--ds-font-size-sm); }
 .bulk-preview .bulk-tags { margin:0; }
 .bulk-preview .bulk-resource-list { list-style:none;padding:0;margin:0; }
-.bulk-resource-list li { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--ds-space-2);padding:var(--ds-space-3) 0;line-height:var(--ds-line-height-sm); }
+.bulk-resource-list li { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--ds-space-2);padding:var(--ds-space-1) 0;line-height:var(--ds-line-height-sm); }
+.bulk-resource-copy { display:grid;gap:var(--ds-space-1); }
+.bulk-resource-copy small { font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-xs);color:var(--ds-muted); }
+.bulk-preview .bulk-procedure-steps { display:grid;gap:var(--ds-space-2);margin:0;padding-left:var(--ds-space-4);font-size:var(--ds-font-size-sm); }
+.bulk-procedure-step-heading { display:flex;justify-content:space-between;align-items:baseline;gap:var(--ds-space-2); }
+.bulk-procedure-step-heading span { flex-shrink:0;color:var(--ds-muted);font-size:var(--ds-font-size-xs); }
 .bulk-resource-list li + li { border-top:1px solid var(--ds-border); }
 .bulk-resource-icon { display:flex;align-items:center;justify-content:center;padding:var(--ds-space-1);background:var(--ds-surface-soft);border-radius:var(--ds-radius-sm);color:var(--ds-muted); }
 .bulk-destinations h3 { margin:12px 0;font-size:16px; }

@@ -1,28 +1,89 @@
-import type { LessonPlan } from "./data";
+import { exampleLessonPlans, type LessonPlan } from "./data";
 
 export type SequenceLesson = LessonPlan & { thumbnail: string };
 export type Sequence = { id: string; title: string; description: string; lessonCount: number; updatedAt: string; levels: string[]; grammars: string[]; tags: string[]; plans: SequenceLesson[]; thumbnails: string[] };
-const sequenceRecords = [
-  { id: "sports", title: "Talking About Sports", description: "Builds confidence talking about favorite sports, routines, and preferences.", lessonCount: 1, updatedAt: "2026-09-29", levels: ["A1", "A2"], grammars: ["Can / can't"], tags: ["Sports", "Speaking"], thumbnails: ["sequence-thumb-sports.png"] },
-  { id: "routines", title: "Everyday Routines", description: "Connects daily habits and free-time activities across three lessons.", lessonCount: 3, updatedAt: "2026-09-29", levels: ["A1", "A2"], grammars: ["Present Simple"], tags: ["Routines", "Speaking"], thumbnails: ["sequence-thumb-sports.png", "sequence-thumb-routines.png", "sequence-thumb-travel.png"] },
-  { id: "travel", title: "Travel and Getting Around", description: "Practices travel vocabulary, directions, and everyday conversations.", lessonCount: 6, updatedAt: "2026-09-29", levels: ["A2", "B1"], grammars: ["Questions", "Can / can't"], tags: ["Travel", "Vocabulary"], thumbnails: ["sequence-thumb-sports.png", "sequence-thumb-routines.png", "sequence-thumb-travel.png"] },
+
+const definitions = [
+  {
+    "id": "sports",
+    "title": "Talking About Sports",
+    "description": "Practice sports vocabulary, abilities and preferences in one ready-to-use speaking lesson.",
+    "planIds": [
+      "sports"
+    ]
+  },
+  {
+    "id": "routines",
+    "title": "Everyday Routines",
+    "description": "Build from daily schedules to free-time habits and shared preferences across three connected lessons.",
+    "planIds": [
+      "sequence-routines-1",
+      "sequence-routines-2",
+      "sequence-routines-3"
+    ]
+  },
+  {
+    "id": "travel",
+    "title": "Travel and Getting Around",
+    "description": "Follow a six-lesson journey from choosing a destination and booking a trip to directions, hotel requests and travel stories.",
+    "planIds": [
+      "sequence-travel-1",
+      "sequence-travel-2",
+      "sequence-travel-3",
+      "sequence-travel-4",
+      "sequence-travel-5",
+      "sequence-travel-6"
+    ]
+  },
+  {
+    "id": "food",
+    "title": "From Market to Table",
+    "description": "Buy ingredients, order politely at a café and explain a favorite recipe in a practical three-lesson sequence.",
+    "planIds": [
+      "food-market",
+      "food-ordering",
+      "food-recipe"
+    ]
+  },
+  {
+    "id": "work",
+    "title": "Confident at Work",
+    "description": "Meet a new team, agree on a project plan and write a helpful request email with a clear progression from speaking to writing.",
+    "planIds": [
+      "work-introductions",
+      "work-meetings",
+      "work-email"
+    ]
+  },
+  {
+    "id": "nature",
+    "title": "A Greener Neighborhood",
+    "description": "Discuss everyday habits, compare transport choices and present a realistic community campaign.",
+    "planIds": [
+      "nature-choices",
+      "nature-comparison",
+      "nature-campaign"
+    ]
+  },
+  {
+    "id": "health",
+    "title": "Everyday Wellbeing",
+    "description": "Describe a balanced routine, exchange friendly suggestions and set an achievable everyday habit goal.",
+    "planIds": [
+      "health-routines",
+      "health-advice",
+      "health-goals"
+    ]
+  }
 ];
 
-// Illustrative lesson details, using the supplied sequence thumbnail assets.
-const lessons: Record<string, { title: string; goal: string; thumbnail: string }[]> = {
-  sports: [{ title: "Talking About Sports", goal: "Talk about favorite sports and describe what you can do.", thumbnail: "sequence-thumb-sports.png" }],
-  routines: [
-    { title: "Daily Routines", goal: "Describe your daily routine and say when you do everyday activities.", thumbnail: "sequence-thumb-sports.png" },
-    { title: "Free-time Activities", goal: "Talk about hobbies and how often you do activities in your free time.", thumbnail: "sequence-thumb-routines.png" },
-    { title: "Talking About Preferences", goal: "Express likes and dislikes and compare preferences with a partner.", thumbnail: "sequence-thumb-travel.png" },
-  ],
-  travel: [
-    { title: "Choosing a Destination", goal: "Compare destinations and explain where you would like to travel.", thumbnail: "sequence-thumb-sports.png" },
-    { title: "Planning a Weekend Trip", goal: "Ask for recommendations and make plans for a weekend trip.", thumbnail: "sequence-thumb-routines.png" },
-    { title: "Getting Around Town", goal: "Describe ways to get around town and ask about public transport.", thumbnail: "sequence-thumb-travel.png" },
-    { title: "Asking for Directions", goal: "Ask for and give directions to places in a city.", thumbnail: "sequence-thumb-sports.png" },
-    { title: "At the Hotel", goal: "Check in at a hotel and ask for information and assistance.", thumbnail: "sequence-thumb-routines.png" },
-    { title: "Sharing Travel Experiences", goal: "Describe a past trip and share memorable travel experiences.", thumbnail: "sequence-thumb-travel.png" },
-  ],
-};
-export const sequences: Sequence[] = sequenceRecords.map(item => ({ ...item, plans: lessons[item.id].map((lesson, index) => ({ ...lesson, id: item.id === "sports" ? "sports" : "sequence-" + item.id + "-" + (index + 1), levels: item.levels, grammars: item.grammars, tags: item.tags, status: "Published" as const, updatedAt: item.updatedAt })) }));
+const plansById = new Map(exampleLessonPlans.map(plan => [plan.id, plan]));
+export const sequences: Sequence[] = definitions.map(({ planIds, ...definition }) => {
+  const plans = planIds.map(id => {
+    const plan = plansById.get(id);
+    if (!plan || plan.status !== "Published" || !plan.thumbnail) throw new Error(`Sequence lesson is unavailable: ${id}`);
+    return { ...plan, thumbnail: plan.thumbnail };
+  });
+  const distinct = (key: "levels" | "grammars" | "tags") => [...new Set(plans.flatMap(plan => plan[key]))];
+  return { ...definition, plans, lessonCount: plans.length, updatedAt: "2026-10-20", levels: distinct("levels"), grammars: distinct("grammars"), tags: distinct("tags"), thumbnails: [...new Set(plans.map(plan => plan.thumbnail))].slice(0, 3) };
+});

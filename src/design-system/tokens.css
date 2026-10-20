@@ -24,6 +24,7 @@
   --ds-foreground: var(--ds-color-gray-700);
   --ds-muted: var(--ds-color-gray-500);
   --ds-primary: var(--ds-color-flexge-blue-600);
+  --ds-on-primary: var(--ds-color-white);
   --ds-primary-hover: #214f78;
   --ds-primary-active: color-mix(in srgb, var(--ds-primary-hover) 85%, black);
   --ds-accent-active: color-mix(in srgb, var(--ds-accent-hover) 85%, black);

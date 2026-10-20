@@ -1,6 +1,6 @@
 export type CatalogGroup = "Actions" | "Forms" | "Identity" | "Structure" | "Feedback";
 
-export type CoreName = "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
+export type CoreName = "Stepper" | "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
 
 export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: string; variants: string; props: string; example: string; guidance: string; figmaNode: string; figmaFile?: string };
 
@@ -11,7 +11,8 @@ export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: s
 export const figmaFile = "https://www.figma.com/design/5sIAwYrLHz2GQnKg7cU9SX/Flexge-Design-System-2.0";
 
 export const coreCatalog: CatalogEntry[] = [
-{ name: "Accordion", group: "Structure", description: "Expandable sections with accessible headings and independent panels.", variants: "multiple · controlled · uncontrolled · header actions · selected · disabled · dark", props: "items: { value, title, content, disabled, actions, selected }[] / value, defaultValue, onValueChange + div props", example: '<Accordion items={items} value={expanded} onValueChange={setExpanded} />', guidance: "Enter and Space toggle each panel. Arrow keys, Home and End move between enabled headings. The heading button spans the header, with its chevron at the end. Use actions for independent switches before the chevron, outside the trigger, or put controls inside the panel. Use selected for independent selection highlighting. Panel IDs and accessible labels are generated automatically.", figmaNode: "" },
+{ name: "Stepper", group: "Structure", description: "Progress through ordered task stages.", variants: "current · completed · upcoming · dark · wrapping labels", props: "items: { value, label }[] / value / label + nav props", example: '<Stepper items={steps} value="select" label="Sequence planning progress" />', guidance: "Use below the task header. The current stage exposes aria-current=step; completed stages include an accessible status. This indicator does not navigate. Provide Back and Continue actions in the task footer.", figmaNode: "" },
+{ name: "Accordion", group: "Structure", description: "Expandable sections with accessible headings and independent panels.", variants: "regular · compact · multiple · controlled · uncontrolled · header actions · selected · disabled · dark", props: "items: { value, title, content, disabled, actions, selected }[] / density: regular | compact / value, defaultValue, onValueChange + div props", example: '<Accordion items={items} density="compact" value={expanded} onValueChange={setExpanded} />', guidance: "Enter and Space toggle each panel. Arrow keys, Home and End move between enabled headings. The heading button spans the header, with its chevron at the end. Use actions for independent switches before the chevron, outside the trigger, or put controls inside the panel. Use compact density in narrow previews to reduce header, panel and section spacing. Use selected for independent selection highlighting. Panel IDs and accessible labels are generated automatically.", figmaNode: "" },
 {
   "name": "Sidebar",
   "group": "Structure",
@@ -1352,6 +1353,7 @@ componentFamilies.push({ id: "filterselect", label: "FilterSelect", members: ["F
 componentFamilies.push({ id: "pagination", label: "Pagination", members: ["Pagination"] });
 
 componentFamilies.push({ id: "sidebar", label: "Sidebar", members: ["Sidebar"] });
+componentFamilies.push({ id: "stepper", label: "Stepper", members: ["Stepper"] });
 componentFamilies.push({ id: "accordion", label: "Accordion", members: ["Accordion"] });
 componentFamilies.sort((a, b) => a.label.localeCompare(b.label, "en"));
 

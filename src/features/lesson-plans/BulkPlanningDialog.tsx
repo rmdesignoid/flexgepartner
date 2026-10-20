@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { CircleCheck, CircleMinus, FileText, Search, X } from 'lucide-react';
-import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, IconSlot, Input, Popover } from '@/src/design-system';
+import { CircleMinus, Search, X } from 'lucide-react';
+import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover } from '@/src/design-system';
 import { LessonPlanSummary } from './LessonPlanSummary';
+import { LessonPlanPreviewSections } from './LessonPlanPreviewSections';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlannerClassStatuses } from "../planner/status";
 import { PlanningApplicationFeedback } from "./PlanningApplicationFeedback";
 import { useSimulatedApplication } from "./useSimulatedApplication";
 import type { LessonPlan } from './data';
-import { classFingerprint, currentPlanLabel, planningClock, snapshotForPlan, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
+import { classFingerprint, currentPlanLabel, planningClock, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
 import './bulk-planning.css';
 
 export type BulkPlanningProps = {
@@ -59,7 +60,6 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const selectedClasses = classes.filter(item => selectedIds.has(item.id)).sort(chronological);
   const visible = classes.filter(item => (!from || item.date >= from) && (!until || item.date <= until) && item.title.toLowerCase().includes(query.trim().toLowerCase()) && matchesCalendarFilters(item, filters)).sort(chronological);
   const records = applications.filter(item => item.snapshot.sourceId === plan.id).slice().reverse();
-  const preview = snapshotForPlan(plan);
   function choose(item: PlannerClass, checked: boolean) {
     if (!checked && selected.length === 1) setSelectionOpen(false);
     setSelected(current => checked ? [...current.filter(request => request.id !== item.id), { id: item.id, fingerprint: classFingerprint(item) }] : current.filter(request => request.id !== item.id));
@@ -112,13 +112,13 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     const isSelected = selectedIds.has(item.id);
     const reason = unavailableReason(item, plan);
     const Row = reason ? 'div' : 'label';
-    const alreadyApplied = reason === 'This version is already applied.';
+    const alreadyApplied = item.sourceId === plan.id && item.sourceVersion === plan.updatedAt;
     return <Row aria-disabled={reason ? true : undefined} className={`bulk-class bulk-class--compact ${reason ? 'is-unavailable' : isSelected ? 'is-selected' : ''}`} key={item.id}>
-      {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true">{alreadyApplied ? <CircleCheck size={16} /> : <CircleMinus size={16} />}</span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
+      {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true"><CircleMinus size={16} /></span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
       <div>
         <div className="bulk-class-overview"><strong title={item.title}>{item.title}</strong></div>
         <p className="bulk-class-meta" title={`${formatDate(item.date)} · ${time(item.startMinutes)}–${time(item.startMinutes + item.duration)} · ${currentPlanLabel(item)}`}><span>{formatDate(item.date)} · {time(item.startMinutes)}–{time(item.startMinutes + item.duration)}</span><span aria-hidden="true"> · </span><span title={alreadyApplied ? 'This lesson plan is already applied to this class.' : undefined}>{currentPlanLabel(item)}</span></p>
-        {reason && !alreadyApplied && <small className="bulk-class-unavailable-reason">Unavailable · {reason}</small>}
+        {reason && <small className="bulk-class-unavailable-reason">Unavailable · {reason}</small>}
       </div>
       <PlannerClassStatuses className="bulk-class-statuses" classStatus={item.classStatus} planningStatus={item.status} />
     </Row>;
@@ -146,8 +146,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         <Card>
           <div className="bulk-preview-content">
             <LessonPlanSummary plan={plan} layout="preview" showStatus />
-            <section><h4>Resources ({preview.resourceTitles.length})</h4>{preview.resourceTitles.length ? <ul className="bulk-resource-list" aria-label="Lesson plan resources">{preview.resourceTitles.map(resource => <li key={resource}><span className="bulk-resource-icon" aria-hidden="true"><IconSlot size={16}><FileText /></IconSlot></span><span>{resource}</span></li>)}</ul> : <p>No resources added.</p>}</section>
-            <section><h4>Procedures</h4><p>{preview.procedures || 'No procedures added.'}</p></section>
+            <LessonPlanPreviewSections plan={plan} />
           </div>
         </Card>
       </aside>

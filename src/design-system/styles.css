@@ -918,6 +918,11 @@
 .ds-dialog[data-layout="workspace"] > .ds-dialog-footer { flex-shrink:0;align-items:center;padding:var(--ds-space-4) var(--ds-space-6);margin:0;border-top:1px solid var(--ds-border);background:var(--ds-surface); }
 
 .ds-accordion { display:grid;gap:var(--ds-space-3); }
+.ds-stepper ol { display:flex;flex-wrap:wrap;gap:var(--ds-space-3) var(--ds-space-6);list-style:none;margin:0;padding:0; }
+.ds-stepper li { display:flex;align-items:center;gap:var(--ds-space-2);color:var(--ds-muted);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm); }
+.ds-stepper .is-current { color:var(--ds-foreground);font-weight:var(--ds-font-weight-semibold); }
+.ds-stepper-marker { display:grid;place-items:center;flex:none;width:var(--ds-space-6);height:var(--ds-space-6);border:1px solid var(--ds-border);border-radius:var(--ds-radius-full);background:var(--ds-surface);font-size:var(--ds-font-size-xs); }
+.ds-stepper .is-current .ds-stepper-marker,.ds-stepper .is-complete .ds-stepper-marker { background:var(--ds-primary);border-color:var(--ds-primary);color:var(--ds-on-primary); }
 .ds-accordion-item { min-width:0;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);background:var(--ds-surface);overflow:clip; }
 .ds-accordion-header { display:grid;grid-template-columns:minmax(0,1fr) auto calc(var(--ds-space-4) * 3);align-items:center; }
 .ds-accordion-heading { display:grid;grid-template-columns:subgrid;grid-column:1 / -1;grid-row:1;align-self:stretch;min-width:0;margin:0;font-size:var(--ds-font-size-sm); }
@@ -930,3 +935,9 @@
 .ds-accordion-trigger[aria-expanded="true"] .ds-accordion-chevron { transform:rotate(90deg); }
 .ds-accordion-panel { padding:var(--ds-space-4);border-top:1px solid var(--ds-border); }
 .ds-accordion-panel[hidden] { display:none; }
+.ds-accordion--compact { gap:var(--ds-space-1); }
+.ds-accordion--compact .ds-accordion-header { grid-template-columns:minmax(0,1fr) auto calc(var(--ds-space-4) * 2); }
+.ds-accordion--compact .ds-accordion-trigger { min-height:var(--ds-control-height);padding:var(--ds-space-1) 0; }
+.ds-accordion--compact .ds-accordion-trigger > span { padding-left:var(--ds-space-3); }
+.ds-accordion--compact .ds-accordion-panel { padding:var(--ds-space-2) var(--ds-space-3); }
+.ds-accordion--compact .ds-accordion-actions { margin:var(--ds-space-2); }

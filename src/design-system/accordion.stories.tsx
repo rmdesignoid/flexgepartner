@@ -11,6 +11,8 @@ const items = [
 ];
 export const Default: Story = { args: { items } };
 export const Expanded: Story = { args: { items, defaultValue: ["first", "second"] } };
+export const Compact: Story = { args: { items, density: "compact", defaultValue: ["first"] } };
+export const CompactDark: Story = { args: { items, density: "compact" }, render: args => <div className="ds-root" data-theme="dark"><Accordion {...args} /></div> };
 export const InteractiveContent: Story = { args: { items: [{ value: "selection", title: "Select recurrence", content: <label><Checkbox /> Apply to this recurrence</label> }], defaultValue: ["selection"] } };
 export const Dark: Story = { args: { items }, render: () => <div className="ds-root" data-theme="dark"><Accordion items={items} defaultValue={["first"]} /></div> };
 function HeaderSelectionExample({ dark = false }: { dark?: boolean }) {

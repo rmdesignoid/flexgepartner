@@ -212,7 +212,13 @@ export function AvatarStack({ items, max = 4, size = "small" }: { items: Array<{
 export function Card({ children, className, header, footer, tone = "default", ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode; tone?: "default" | "muted" }) { return <section {...props} className={cx("ds-card", tone === "muted" && "ds-card--muted", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
 
 export type AccordionItem = { value: string; title: ReactNode; content: ReactNode; disabled?: boolean; actions?: ReactNode; selected?: boolean };
-export function Accordion({ items, value, onValueChange, defaultValue = [], className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }) {
+export type StepperItem = { value: string; label: string };
+/** Read-only progress through a multi-step task. Navigation belongs to the task actions. */
+export function Stepper({ items, value, label = "Progress", className, ...props }: Omit<HTMLAttributes<HTMLElement>, "children"> & { items: StepperItem[]; value: string; label?: string }) {
+  const current = Math.max(0, items.findIndex(item => item.value === value));
+  return <nav {...props} aria-label={label} className={cx("ds-stepper", className)}><ol>{items.map((item, index) => <li key={item.value} aria-current={index === current ? "step" : undefined} className={cx(index < current && "is-complete", index === current && "is-current")}><span className="ds-stepper-marker" aria-hidden="true">{index < current ? <Check size={14} /> : index + 1}</span><span>{item.label}{index < current && <span className="ds-visually-hidden"> — Completed</span>}</span></li>)}</ol></nav>;
+}
+export function Accordion({ items, value, onValueChange, defaultValue = [], density = "regular", className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void; density?: "regular" | "compact" }) {
   const id = useId();
   const [internal, setInternal] = useState(defaultValue);
   const expanded = value ?? internal;
@@ -222,7 +228,7 @@ export function Accordion({ items, value, onValueChange, defaultValue = [], clas
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   }
-  return <div {...props} className={cx("ds-accordion", className)}>{items.map((item, index) => {
+  return <div {...props} className={cx("ds-accordion", density === "compact" && "ds-accordion--compact", className)}>{items.map((item, index) => {
     const open = expanded.includes(item.value);
     const triggerId = `${id}-trigger-${index}`, panelId = `${id}-panel-${index}`;
     return <section className={cx("ds-accordion-item", item.selected && "is-selected")} key={item.value}>

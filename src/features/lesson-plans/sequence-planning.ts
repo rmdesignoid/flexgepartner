@@ -25,8 +25,8 @@ export function distributeSequence(classes: PlannerClass[], plans: LessonPlan[],
   return [...classes].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id)).map(item => {
     const plan = plans[cursor];
     const reason = plan ? unavailableReason(item, plan) : "";
-    const alreadyApplied = reason === "This version is already applied.";
-    const blocked = Boolean(reason && !alreadyApplied);
+    const alreadyApplied = Boolean(plan && item.sourceId === plan.id && item.sourceVersion === plan.updatedAt);
+    const blocked = Boolean(reason);
     const skipped = ignored.has(item.id);
     if (skipped || blocked || !plan) return { item, plan: undefined, position: undefined, skipped, blocked, reason, alreadyApplied: false, replacement: false, outside: !plan && !skipped };
     cursor++;

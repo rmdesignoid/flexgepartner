@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { CalendarRange, Search, X } from "lucide-react";
-import { Accordion, Badge, Button, Card, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, Switch } from "@/src/design-system";
+import { Accordion, Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, Stepper } from "@/src/design-system";
 import type { BulkPlanningProps } from "./BulkPlanningDialog";
 import type { Sequence } from "./sequence-data";
 import { SequenceThumbnail } from "./SequenceThumbnail";
@@ -17,18 +17,17 @@ import "./sequence-planning.css";
 
 const dateLabel = (date: string) => new Date(date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const skippedClassesLabel = (count: number) => `${count} ${count === 1 ? "class" : "classes"} skipped`;
-const skipClassHelp = "Move this lesson plan to the next available class.";
+const classSelectionHelp = "Checked classes receive a lesson plan. Uncheck a date to use the next available class.";
 const clockLabel = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 const localDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 function SequenceClassRow({ row, thumbnail, groupTitle, onIgnoredChange }: { thumbnail?: string; row: ReturnType<typeof distributeSequence>[number]; groupTitle: string; onIgnoredChange: (id: string, checked: boolean) => void }) {
   const helpId = useId();
-  const statuses = <PlannerClassStatuses classStatus={row.item.classStatus} planningStatus={row.item.status} />;
+  const statuses = <PlannerClassStatuses className="sequence-occurrence-statuses" classStatus={row.item.classStatus} planningStatus={row.item.status} />;
   return <li className={`sequence-occurrence${row.outside ? " is-outside" : row.skipped ? " is-ignored" : ""}`} aria-disabled={row.outside || row.blocked || undefined}>
     <Card tone={row.skipped ? "muted" : "default"}><div className="sequence-occurrence-content">
       <div className="sequence-occurrence-header">
-        <div className="sequence-occurrence-class"><div className="sequence-occurrence-schedule"><strong>{dateLabel(row.item.date)}</strong><span>{clockLabel(row.item.startMinutes)}–{clockLabel(row.item.startMinutes + row.item.duration)}</span></div>{statuses}</div>
-        <label className="sequence-ignore" title={skipClassHelp}><Switch checked={row.skipped} disabled={row.blocked || row.outside} aria-describedby={helpId} aria-label={"Skip class on " + row.item.date + " at " + clockLabel(row.item.startMinutes) + " for " + groupTitle} onChange={event => onIgnoredChange(row.item.id, event.target.checked)} />Skip class<span id={helpId} className="ds-visually-hidden">{skipClassHelp}</span></label>
+        <div className="sequence-occurrence-choice"><span className="sequence-class-checkbox" title={classSelectionHelp}><Checkbox checked={!row.skipped && !row.blocked && !row.outside} disabled={row.blocked || row.outside} aria-describedby={helpId} aria-label={"Include class on " + row.item.date + " at " + clockLabel(row.item.startMinutes) + " for " + groupTitle} onCheckedChange={checked => onIgnoredChange(row.item.id, checked !== true)} /><span id={helpId} className="ds-visually-hidden">{classSelectionHelp}</span></span><div className="sequence-occurrence-class"><div className="sequence-occurrence-schedule"><strong>{dateLabel(row.item.date)}</strong><span>{clockLabel(row.item.startMinutes)}–{clockLabel(row.item.startMinutes + row.item.duration)}</span></div>{statuses}</div></div>
       </div>
       {row.plan ? <div className="sequence-occurrence-plan">
         {thumbnail && <img src={"/lesson-plans/" + thumbnail} alt="" width={56} height={40} />}
@@ -44,6 +43,13 @@ function SequenceClassRow({ row, thumbnail, groupTitle, onIgnoredChange }: { thu
 
 export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequence, onViewPlanner }: BulkPlanningProps & { sequence: Sequence; trigger: ReactElement }) {
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<'select' | 'distribute'>('select');
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const destinationsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    stepHeadingRef.current?.focus();
+    if (destinationsRef.current) destinationsRef.current.scrollTop = 0;
+  }, [step]);
   const [now, setNow] = useState(() => new Date());
   const [query, setQuery] = useState("");
   const [from, setFrom] = useState("");
@@ -92,8 +98,8 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
       const today = new Date(planningClock(current).date + "T00:00:00");
       const end = new Date(today); end.setDate(end.getDate() + 30);
       setFrom(localDate(today)); setUntil(localDate(end)); setFilters(emptyCalendarFilters);
-      setNow(current); setQuery(""); setSelected([]); setSelectionOpen(false); setIgnored(new Set()); setConfirmation(null); setError("");
-      setExpanded(recurringSeries(classes).slice(0, 1).map(group => group.id));
+      setStep('select'); setNow(current); setQuery(""); setSelected([]); setSelectionOpen(false); setIgnored(new Set()); setConfirmation(null); setError("");
+      setExpanded([]);
     }
   }
   function keepSelectionOpen() { clearTimeout(hoverTimer.current); }
@@ -103,13 +109,20 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
       if (!selectionContentRef.current?.contains(document.activeElement)) setSelectionOpen(false);
     }, 200);
   }
-  function resetSelection() { keepSelectionOpen(); setSelected([]); setSelectionOpen(false); }
+  function resetSelection() { keepSelectionOpen(); setSelected([]); setSelectionOpen(false); setStep('select'); setError(''); }
   function clearSelection() { resetSelection(); recurrenceCountRef.current?.focus(); }
   function changeIgnored(id: string, checked: boolean) {
+    setError('');
     setIgnored(current => { const next = new Set(current); if (checked) next.add(id); else next.delete(id); return next; });
   }
+  function continueToDistribution() {
+    if (!chosen.length) return;
+    setExpanded(chosen.slice(0, 1).map(group => group.id));
+    setSelectionOpen(false); setError(''); setStep('distribute');
+  }
+  function backToSelection() { setSelectionOpen(false); setError(''); setStep('select'); }
   function apply() {
-    if (isRunning() || !assignments.length) return;
+    if (step !== 'distribute' || isRunning() || !assignments.length) return;
     setError("");
     const recurrenceCount = chosen.filter(group => group.assignments.length > 0).length;
     const unassigned = unassignedCount;
@@ -126,7 +139,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
     });
   }
   const selectionBadge = (chosen.length > 0 && <Badge tone="info" onPointerEnter={event => { if (event.pointerType !== "touch") { keepSelectionOpen(); setSelectionOpen(true); } }} onPointerLeave={closeSelectionLater}>
-                <Popover label={`Selected classes for ${sequence.title}`} className="bulk-selection-overlay sequence-selection-overlay" align="start" side="top" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View selection: ${selectionSummary}`}>{chosen.length} {chosen.length === 1 ? "recurrence" : "recurrences"} · {assignments.length} {assignments.length === 1 ? "class" : "classes"}</Button>}>
+                <Popover label={`Selected classes for ${sequence.title}`} className="bulk-selection-overlay sequence-selection-overlay" align="start" side="top" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={step === 'select' ? `View ${chosen.length} selected recurrences` : `View selection: ${selectionSummary}`}>{chosen.length} {chosen.length === 1 ? "recurrence" : "recurrences"}{step === 'distribute' ? ` · ${assignments.length} ${assignments.length === 1 ? 'class' : 'classes'}` : ''}</Button>}>
                   <div ref={selectionContentRef} className="bulk-selection-popover" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
                     <div className="bulk-selection-popover-heading">
                       <div className="sequence-selection-identity">
@@ -139,22 +152,21 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
                       const rows = group.rows.filter(row => row.plan);
                       return <section className="sequence-selection-group" key={group.id} aria-label={group.title}>
                         <h4>{group.title}</h4>
-                        <ol className="sequence-selection-classes" aria-label={`Lesson plans for ${group.title}`}>{rows.map(row => <li key={row.item.id}>
+                        {step === 'select' ? <p>{group.classes.length} classes in period</p> : <><ol className="sequence-selection-classes" aria-label={`Lesson plans for ${group.title}`}>{rows.map(row => <li key={row.item.id}>
                           <strong>{row.position}. {row.plan!.title}</strong>
                           <span>{dateLabel(row.item.date)} · {clockLabel(row.item.startMinutes)}–{clockLabel(row.item.startMinutes + row.item.duration)}{row.alreadyApplied ? " · Already applied" : ""}</span>
                         </li>)}</ol>
-                        {group.missing > 0 && <p className="sequence-warning">{group.missing} lesson {group.missing === 1 ? "plan will" : "plans will"} remain unassigned.</p>}
+                        {group.missing > 0 && <p className="sequence-warning">{group.missing} lesson {group.missing === 1 ? "plan will" : "plans will"} remain unassigned.</p>}</>}
                       </section>;
                     })}</div>
                   </div>
                 </Popover>
                 <IconButton size="mini" variant="ghost" label="Clear selected recurrences" title="Clear selection" icon={<X />} onClick={clearSelection} />
               </Badge>);
-  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} size="wide" layout="workspace" hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? "Applying sequence" : confirmation ? "Sequence applied" : "Apply sequence to recurring classes"} description={isApplying ? "Preparing lesson plans for the selected classes." : confirmation ? "Lesson plans are ready in your Planner." : "Select recurrences and review the lesson plan assigned to each class."} footer={!isApplying && !confirmation ? <div className="bulk-planning-footer"><div className="bulk-footer-selection">{selectionBadge}</div><div className="bulk-footer-actions">
-    <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button ref={applyButtonRef} disabled={!assignments.length} onClick={apply}>Apply sequence{assignments.length > 0 ? " to " + assignments.length + (assignments.length === 1 ? " class" : " classes") : ""}</Button>
+  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} size="wide" layout="workspace" hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? "Applying sequence" : confirmation ? "Sequence applied" : "Apply sequence to recurring classes"} description={isApplying ? "Preparing lesson plans for the selected classes." : confirmation ? "Lesson plans are ready in your Planner." : step === 'select' ? "Choose the recurrences that will receive this sequence." : "Review the distribution and skip dates before applying the sequence."} footer={!isApplying && !confirmation ? <div className="bulk-planning-footer"><div className="bulk-footer-selection">{selectionBadge}</div><div className="bulk-footer-actions">
+    {step === 'select' ? <Button disabled={!chosen.length} onClick={continueToDistribution}>Continue</Button> : <><Button variant="outline" onClick={backToSelection}>Back</Button><Button ref={applyButtonRef} disabled={!assignments.length} onClick={apply}>Apply sequence{assignments.length > 0 ? " to " + assignments.length + (assignments.length === 1 ? " class" : " classes") : ""}</Button></>}
   </div></div> : undefined}>
-    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying sequence" applyingDescription="Preparing lesson plans for the selected classes." successTitle={confirmation?.unassigned ? "Sequence partially applied" : "Sequence applied"} successMessage={confirmation ? sequence.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class" : " classes") + " across " + confirmation.recurrences + (confirmation.recurrences === 1 ? " recurrence." : " recurrences.") + (confirmation.unassigned ? " " + confirmation.unassigned + (confirmation.unassigned === 1 ? " lesson plan was" : " lesson plans were") + " left unassigned." : "") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> : <div className="bulk-layout">
+    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying sequence" applyingDescription="Preparing lesson plans for the selected classes." successTitle={confirmation?.unassigned ? "Sequence partially applied" : "Sequence applied"} successMessage={confirmation ? sequence.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class" : " classes") + " across " + confirmation.recurrences + (confirmation.recurrences === 1 ? " recurrence." : " recurrences.") + (confirmation.unassigned ? " " + confirmation.unassigned + (confirmation.unassigned === 1 ? " lesson plan was" : " lesson plans were") + " left unassigned." : "") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> : <div className="sequence-planning-workflow"><Stepper label="Sequence planning progress" value={step} items={[{ value: 'select', label: 'Select recurrences' }, { value: 'distribute', label: 'Distribute lesson plans' }]} /><div className="bulk-layout">
       <aside className="bulk-preview" aria-label="Sequence details" tabIndex={0}><Card><div className="sequence-details">
         <SequenceThumbnail sequence={sequence} layout="preview" />
         <h3>{sequence.title}</h3><p>{sequence.description}</p>
@@ -165,8 +177,9 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
           <div><h5>{index + 1}. {plan.title}</h5><p>{plan.goal}</p></div>
         </li>)}</ol>
       </div></Card></aside>
-      <section className="sequence-destinations" aria-label="Recurring classes">
-          <div className="sequence-toolbar bulk-list-toolbar">
+      <section ref={destinationsRef} className="sequence-destinations" aria-label={step === 'select' ? 'Recurring classes' : 'Lesson plan distribution'}>
+          <div className="sequence-step-heading"><h3 ref={stepHeadingRef} tabIndex={-1}>{step === 'select' ? 'Select recurrences' : 'Distribute lesson plans'}</h3><p>{step === 'select' ? 'Choose one or more students or groups.' : `${classSelectionHelp} ${from && until ? `${dateLabel(from)} – ${dateLabel(until)}.` : ''}`}</p></div>
+          {step === 'select' && <><div className="sequence-toolbar bulk-list-toolbar">
             <div className="bulk-filter-bar">
               <Input aria-label="Search recurrences" placeholder="Search student or group" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
               <div className="bulk-period"><DateRangePicker label="Class period" value={{ from: from ? new Date(from + "T12:00:00") : undefined, to: until ? new Date(until + "T12:00:00") : undefined }} onValueChange={range => {
@@ -181,10 +194,9 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
 
             </div>
           </div>
-          {!visible.length ? <EmptyState title={allGroups.length ? "No matching recurrences" : "No recurring classes"} description={allGroups.length ? "Change the date range, search or planning filters." : "Create recurring classes in the Planner to apply this sequence."} /> : <Accordion value={expanded} onValueChange={setExpanded} items={visible.map(group => ({
+          {!visible.length ? <EmptyState title={allGroups.length ? "No matching recurrences" : "No recurring classes"} description={allGroups.length ? "Change the date range, search or planning filters." : "Create recurring classes in the Planner to apply this sequence."} /> : <ul className="sequence-recurrence-options" aria-label="Available recurrences">{visible.map(group => <li key={group.id}><Card><label className="sequence-recurrence-option"><Checkbox aria-label={`Select recurrence ${group.title}`} checked={selected.includes(group.id)} onCheckedChange={checked => setSelected(current => checked === true ? [...current.filter(id => id !== group.id), group.id] : current.filter(id => id !== group.id))} /><span><strong>{group.title}</strong><small>{group.classes.length} {group.classes.length === 1 ? 'class' : 'classes'} in period · {dateLabel(group.classes[0].date)} onwards</small></span></label></Card></li>)}</ul>}</>}
+          {step === 'distribute' && <>{!chosen.length ? <EmptyState title="Selected recurrences are no longer available" description="Go back and choose another recurrence." /> : <Accordion value={expanded} onValueChange={setExpanded} items={chosen.map(group => ({
             value: group.id,
-            selected: selected.includes(group.id),
-            actions: <label className="sequence-select"><Switch aria-label={"Apply sequence to " + group.title} checked={selected.includes(group.id)} onChange={event => { const checked = event.target.checked; setSelected(current => checked ? [...current.filter(id => id !== group.id), group.id] : current.filter(id => id !== group.id));  }} />Apply sequence</label>,
             title: <span className="sequence-series-title"><CalendarRange size={18} aria-hidden="true" /><span>{group.title}<small>{group.classes.length} classes in period · {dateLabel(group.classes[0].date)} onwards</small></span><Badge>{group.assigned + "/" + sequence.plans.length + " plans"}</Badge></span>,
             content: <div className="sequence-series-content">
               <p className="sequence-distribution-summary" role="status">{sequence.plans.length} plans · {group.assigned} classes in sequence · {skippedClassesLabel(group.rows.filter(row => row.skipped).length)} · {group.outsideRows.length} outside application{group.rows.some(row => row.alreadyApplied) ? " · " + group.rows.filter(row => row.alreadyApplied).length + " already applied" : ""}{group.rows.some(row => row.blocked) ? " · " + group.rows.filter(row => row.blocked).length + " unavailable" : ""}</p>
@@ -198,8 +210,9 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
             </div>
           }))} />}
           {unassignedCount > 0 && <p className="sequence-warning" role="status">Partial application: {unassignedCount} lesson {unassignedCount === 1 ? "plan will" : "plans will"} remain unassigned. You can apply the sequence to the available classes.</p>}
+          {chosen.length > 0 && !assignments.length && <p role="status" className="sequence-distribution-summary">No classes to update. All assigned plans are already applied, or no eligible dates remain. Skip an assigned date to use the next available class, or go back to choose other recurrences.</p>}</>}
           {error && <p role="alert">{error}</p>}
       </section>
-    </div>}
+    </div></div>}
   </Dialog>;
 }

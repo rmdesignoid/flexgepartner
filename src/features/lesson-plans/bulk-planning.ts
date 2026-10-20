@@ -15,7 +15,7 @@ const content: Record<string, { resources: string[]; procedures: string }> = {
 };
 
 export function snapshotForPlan(plan: LessonPlan): PlanSnapshot {
-  return { id: `library:${plan.id}:${plan.updatedAt}`, title: plan.title, classGoal: plan.goal, grammarTopics: [...plan.grammars], resourceTitles: [...(content[plan.id]?.resources ?? [])], procedures: content[plan.id]?.procedures ?? '', sourceId: plan.id, sourceVersion: plan.updatedAt };
+  return { id: `library:${plan.id}:${plan.updatedAt}`, title: plan.title, classGoal: plan.goal, grammarTopics: [...plan.grammars], resourceTitles: [...(plan.resources ?? content[plan.id]?.resources ?? [])], procedures: plan.procedures ?? content[plan.id]?.procedures ?? '', sourceId: plan.id, sourceVersion: plan.updatedAt };
 }
 export function classFingerprint(item: PlannerClass) {
   return JSON.stringify([item.id, item.date, item.startMinutes, item.duration, item.status, item.classStatus, item.planId, item.version]);
@@ -29,7 +29,6 @@ export function unavailableReason(item: PlannerClass, plan: LessonPlan) {
   if (plan.status !== 'Published') return 'Publish this plan before applying it.';
   if (['Canceled', 'Student no-show', 'Reschedule pending'].includes(item.classStatus ?? '')) return `Class status: ${item.classStatus}.`;
   if (!Number.isFinite(Date.parse(item.date + 'T00:00:00Z')) || !Number.isInteger(item.startMinutes) || item.startMinutes < 0 || item.startMinutes >= 1440) return 'Class date or time is unavailable.';
-  if (item.sourceId === plan.id && item.sourceVersion === plan.updatedAt) return 'This version is already applied.';
   return '';
 }
 export function needsReplacement(item: PlannerClass) {

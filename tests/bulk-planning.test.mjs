@@ -39,10 +39,13 @@ test('changes after selection and deleted classes return per-class failures', ()
   assert.equal(results.length, 2);
   assert.equal(results.every(result => !result.success), true);
 });
-test('duplicate requests and already applied versions do not reapply', () => {
+test('duplicate requests are deduplicated and the same plan version can overwrite existing planning', () => {
   assert.equal(reviewApplications([lesson], plan, [request(lesson), request(lesson)]).length, 1);
   const applied = { ...lesson, sourceId: plan.id, sourceVersion: plan.updatedAt };
-  assert.equal(reviewApplications([applied], plan, [request(applied)])[0].success, false);
+  assert.equal(unavailableReason(applied, plan), '');
+  assert.equal(reviewApplications([applied], plan, [request(applied)])[0].success, true);
+  assert.equal(reviewApplications([{ ...applied, version: '2' }], plan, [request(applied)])[0].success, false);
+  assert.ok(unavailableReason({ ...applied, classStatus: 'Canceled' }, plan));
 });
 test('snapshots keep independent arrays and source content', () => {
   const snapshot = snapshotForPlan(plan);

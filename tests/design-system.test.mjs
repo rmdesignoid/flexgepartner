@@ -14,6 +14,29 @@ runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.Rea
 const api = context.exports;
 const render = (component, props, children) => renderToStaticMarkup(React.createElement(component, props, children));
 
+test('stepper exposes one current stage and labels completed stages without adding navigation controls', () => {
+  const items = [{ value: 'select', label: 'Select recurrences' }, { value: 'distribute', label: 'Distribute lesson plans' }];
+  const html = render(api.Stepper, { items, value: 'distribute', label: 'Sequence planning progress' });
+  assert.match(html, /aria-label="Sequence planning progress"/);
+  assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
+  assert.match(html, /is-complete/);
+  assert.match(html, /Completed/);
+  assert.doesNotMatch(html, /<button|<a /);
+  const first = render(api.Stepper, { items, value: 'select' });
+  assert.doesNotMatch(first, /is-complete/);
+});
+
+test('compact accordions preserve disclosure semantics without leaking density to the DOM', () => {
+  const items = [{ value: 'resources', title: 'Resources (2)', content: 'Vocabulary cards' }, { value: 'summary', title: 'Class summary', content: 'Partner interview' }];
+  const html = render(api.Accordion, { items, density: 'compact', defaultValue: ['resources'] });
+  assert.match(html, /ds-accordion--compact/);
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /role="region"/);
+  assert.doesNotMatch(html, /density=/);
+  assert.doesNotMatch(render(api.Accordion, { items }), /ds-accordion--compact/);
+});
+
 test('headerless dialogs retain titles and blocking dialogs prevent dismissal', () => {
   let contentProps;
   const primitive = tag => ({ children, asChild, ...props }) => React.createElement(tag, props, children);

@@ -2586,6 +2586,11 @@
           "path": "src/design-system/motion.css",
           "type": "registry:style",
           "target": "@ui/motion.css"
+        },
+        {
+          "path": "src/design-system/stepper.stories.tsx",
+          "type": "registry:file",
+          "target": "@ui/stepper.stories.tsx"
         }
       ],
       "dependencies": [
