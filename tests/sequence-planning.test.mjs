@@ -16,6 +16,15 @@ const plans = [1, 2, 3].map(i => ({ id: "lp" + i, title: "LP" + i, status: "Publ
 const classes = ["A", "B", "C", "D"].map((id, i) => ({ id, title: "Group", date: "2026-10-" + (20 + i), startMinutes: 600, duration: 60, status: "To Plan", classStatus: "Scheduled", version: "1", recurrence: { repeats: true, seriesId: "series-1" } }));
 const mapping = rows => Array.from(rows, row => [row.item.id, row.plan?.id ?? null]);
 const emptyFilters = { group: [], teacher: [], student: [], classStatus: [], planningStatus: [] };
+
+test("two selected recurrences can apply six plans including an existing planning replacement", () => {
+  const destinations = [...classes.map(item => item.id === "A" ? { ...item, status: "Planned", planId: "existing", planTitle: "Previous plan" } : item), ...classes.map(item => ({ ...item, id: "second-" + item.id, recurrence: { repeats: true, seriesId: "series-2" } }))];
+  const previews = recurringSeries(destinations).map(group => distributeSequence(group.classes, plans, new Set()));
+  assert.equal(previews.flat().filter(row => row.replacement).length, 1);
+  const assignments = previews.flatMap(sequenceAssignments);
+  assert.equal(assignments.length, 6);
+  assert.equal(bulk.reviewSequenceApplications(destinations, assignments).every(result => result.success), true);
+});
 test("period filters bound the entire distribution, including plans shifted past ignored classes", () => {
   const filtered = filterSequenceClasses(classes, { from: "2026-10-21", until: "2026-10-23", filters: emptyFilters, hideCanceled: false });
   assert.deepEqual(mapping(distributeSequence(filtered, plans, new Set(["C"]))), [["B", "lp1"], ["C", null], ["D", "lp2"]]);
@@ -62,6 +71,24 @@ test("insufficient classes leave the remaining plans unassigned", () => {
   const rows = distributeSequence(classes, plans, new Set(["A", "B"]));
   assert.equal(rows.filter(row => row.plan).length, 2);
   assert.deepEqual(Array.from(sequenceAssignments(rows), entry => entry.plan.id), ["lp1", "lp2"]);
+});
+
+test("a complete recurrence and a partial recurrence apply their available ordered plans together", () => {
+  const shortSeries = classes.slice(0, 2).map(item => ({ ...item, id: "short-" + item.id, recurrence: { repeats: true, seriesId: "short-series" } }));
+  const destinations = [...classes, ...shortSeries];
+  const assignments = recurringSeries(destinations).flatMap(group => sequenceAssignments(distributeSequence(group.classes, plans, new Set())));
+  assert.equal(assignments.length, 5);
+  assert.deepEqual(Array.from(assignments.filter(entry => entry.request.id.startsWith("short-")), entry => entry.plan.id), ["lp1", "lp2"]);
+  assert.equal(bulk.reviewSequenceApplications(destinations, assignments).every(result => result.success), true);
+});
+
+test("partial application skips ignored and canceled classes while still rejecting changed destinations", () => {
+  const destinations = classes.map(item => item.id === "B" ? { ...item, classStatus: "Canceled" } : item);
+  const assignments = sequenceAssignments(distributeSequence(destinations, plans, new Set(["A"])));
+  assert.deepEqual(Array.from(assignments, entry => [entry.request.id, entry.plan.id]), [["C", "lp1"], ["D", "lp2"]]);
+  assert.equal(bulk.reviewSequenceApplications(destinations, assignments).every(result => result.success), true);
+  const changed = destinations.map(item => item.id === "C" ? { ...item, version: "2" } : item);
+  assert.equal(bulk.reviewSequenceApplications(changed, assignments).every(result => !result.success), true);
 });
 test("a longer recurrence applies each sequence plan once and excludes all surplus classes", () => {
   const longer = Array.from({ length: 8 }, (_, index) => ({ ...classes[0], id: String.fromCharCode(65 + index), date: "2026-10-" + (20 + index) }));

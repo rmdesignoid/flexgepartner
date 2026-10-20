@@ -14,6 +14,47 @@ runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.Rea
 const api = context.exports;
 const render = (component, props, children) => renderToStaticMarkup(React.createElement(component, props, children));
 
+test('headerless dialogs retain titles and blocking dialogs prevent dismissal', () => {
+  let contentProps;
+  const primitive = tag => ({ children, asChild, ...props }) => React.createElement(tag, props, children);
+  const dialog = { Root: ({ children }) => children, Portal: ({ children }) => children, Trigger: primitive('span'), Overlay: primitive('div'), Content: ({ children, ...props }) => { contentProps = props; return React.createElement('div', props, children); }, Title: primitive('h2'), Description: primitive('p'), Close: ({ children }) => children };
+  const localContext = createContext({ exports: {}, require: name => name === '@radix-ui/react-dialog' ? dialog : name.endsWith('.css') ? {} : require(name) });
+  runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, localContext);
+  const html = render(localContext.exports.Dialog, { hideHeader: true, dismissible: false, title: 'Applying sequence', description: 'Preparing classes', trigger: React.createElement('button', null, 'Open') }, 'Progress');
+  assert.match(html, /<header class="ds-visually-hidden">/);
+  assert.match(html, /Applying sequence/);
+  assert.match(html, /Preparing classes/);
+  assert.match(html, /disabled=""/);
+  let prevented = 0;
+  contentProps.onEscapeKeyDown({ preventDefault() { prevented++; } });
+  contentProps.onPointerDownOutside({ preventDefault() { prevented++; } });
+  assert.equal(prevented, 2);
+});
+
+test('dialog footer popovers inherit the same overlay layer as body popovers', () => {
+  const layers = [];
+  const passthrough = ({ children }) => children;
+  const primitive = tag => ({ children, asChild, ...props }) => React.createElement(tag, props, children);
+  const dialog = { Root: passthrough, Portal: passthrough, Trigger: passthrough, Overlay: primitive('div'), Content: primitive('div'), Title: primitive('h2'), Description: primitive('p'), Close: passthrough };
+  const popover = { Root: passthrough, Portal: passthrough, Trigger: passthrough, Content: ({ children, style }) => { layers.push(style?.zIndex); return React.createElement('div', { style }, children); } };
+  const localContext = createContext({ exports: {}, require: name => name === '@radix-ui/react-dialog' ? dialog : name === '@radix-ui/react-popover' ? popover : name.endsWith('.css') ? {} : require(name) });
+  runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, localContext);
+  const { Dialog, Popover } = localContext.exports;
+  const selection = label => React.createElement(Popover, { label, trigger: React.createElement('button', null, label) }, 'Selection details');
+  render(Dialog, { title: 'Planning', trigger: React.createElement('button', null, 'Open'), footer: selection('Footer selection') }, selection('Body selection'));
+  assert.equal(layers.length, 2);
+  assert.ok(layers[0] > 1301);
+  assert.equal(layers[1], layers[0]);
+});
+
+test('muted cards use a subdued surface without disabling recovery controls', () => {
+  const html = render(api.Card, { tone: 'muted' }, React.createElement(api.Switch, { defaultChecked: true, 'aria-label': 'Skip class' }));
+  assert.match(html, /ds-card--muted/);
+  assert.match(html, /role="switch"/);
+  assert.doesNotMatch(html, /aria-disabled|disabled=""|tone="/);
+  assert.doesNotMatch(render(api.Card, {}, 'Default'), /ds-card--muted/);
+});
+
 test('core registry consumers receive every imported stylesheet, including motion', () => {
   const registry = JSON.parse(readFileSync(new URL('../registry/registry.json', import.meta.url), 'utf8'));
   const importedStyles = [...source.matchAll(/import "\.\/(.+\.css)"/g)].map(match => `src/design-system/${match[1]}`);
@@ -319,4 +360,13 @@ test('accordion header actions are outside the trigger and selection does not ex
   assert.match(html, /<\/button><\/h3><div class="ds-accordion-actions"><span class="ds-switch-shell"><input/);
   assert.match(html, /aria-label="Apply sequence to A2 Group"/);
   assert.doesNotMatch(html, /<button[^>]*>(?:(?!<\/button>)[\s\S])*<input/);
+});
+
+test('accordion heading spans the header with independent actions before the trailing chevron', () => {
+  const css = readFileSync(new URL('../src/design-system/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ds-accordion-header\s*\{[^}]*grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(css, /\.ds-accordion-heading\s*\{[^}]*grid-column:1 \/ -1;grid-row:1/);
+  assert.match(css, /\.ds-accordion-trigger\s*\{[^}]*grid-column:1 \/ -1;[^}]*grid-template-columns:subgrid/);
+  assert.match(css, /\.ds-accordion-actions\s*\{[^}]*position:relative;grid-column:2;grid-row:1/);
+  assert.match(css, /\.ds-accordion-chevron\s*\{[^}]*grid-column:3/);
 });

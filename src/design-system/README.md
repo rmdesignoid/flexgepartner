@@ -134,4 +134,12 @@ em alterações próprias e revisadas visualmente.
 Use `size="wide"` with `layout="workspace"` for dense selection workflows. The workspace uses up to 960px of height, leaving space-6 margins above and below on shorter viewports. The core keeps the header and footer visible and gives the body the remaining height. Features compose their own list and filters inside the body; do not override `.ds-dialog*` selectors.
 
 ### Accordion
-Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders beside the heading button, or inside the content; never nest controls inside `title`. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
+Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders independently above the full-width heading button, before the trailing chevron, or inside the content; never nest controls inside `title`. The entire header toggles expansion except the action controls. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
+
+### Muted cards
+Use `Card tone="muted"` for a subdued surface without a shadow. This is a visual treatment only; recovery controls remain enabled. Set actual disabled states on individual controls when appropriate. See the muted Card stories for light and dark themes.
+
+### Dialog header visibility and dismissal
+Use `hideHeader` for centered task states with a visible title in the body; the dialog keeps its accessible title and description. `dismissible={false}` disables the close control and prevents Escape/outside-click dismissal during a short blocking task. Restore dismissal after completion or failure.
+
+Popover and menu controls in a Dialog footer inherit the same overlay layer as controls in its body. Use `side="top"` for footer popovers so their contents open above the actions. See `DialogFooterPopover` in the extended stories.

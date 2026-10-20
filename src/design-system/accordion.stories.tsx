@@ -23,4 +23,5 @@ function HeaderSelectionExample({ dark = false }: { dark?: boolean }) {
 }
 export const HeaderSelection: Story = { args: { items }, render: () => <HeaderSelectionExample /> };
 export const HeaderSelectionDark: Story = { args: { items }, render: () => <HeaderSelectionExample dark /> };
+export const LongHeaderWithAction: Story = { args: { items: [{ value: "long", title: "Recurring classes with a longer title that wraps on narrower screens", actions: <label><Switch aria-label="Apply sequence to recurring classes" /> Apply sequence</label>, content: <p>The heading fills the header; the independent switch appears before the trailing chevron.</p> }] } };
 export const DisabledHeaderAction: Story = { args: { items: [{ value: "unavailable", title: "Unavailable recurrence", disabled: true, actions: <Switch disabled aria-label="Apply sequence to unavailable recurrence" />, content: null }] } };

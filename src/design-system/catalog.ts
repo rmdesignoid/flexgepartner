@@ -11,7 +11,7 @@ export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: s
 export const figmaFile = "https://www.figma.com/design/5sIAwYrLHz2GQnKg7cU9SX/Flexge-Design-System-2.0";
 
 export const coreCatalog: CatalogEntry[] = [
-{ name: "Accordion", group: "Structure", description: "Expandable sections with accessible headings and independent panels.", variants: "multiple · controlled · uncontrolled · header actions · selected · disabled · dark", props: "items: { value, title, content, disabled, actions, selected }[] / value, defaultValue, onValueChange + div props", example: '<Accordion items={items} value={expanded} onValueChange={setExpanded} />', guidance: "Enter and Space toggle each panel. Arrow keys, Home and End move between enabled headings. Use actions for switches beside the heading or put controls inside the panel, outside the trigger. Use selected for independent selection highlighting. Panel IDs and accessible labels are generated automatically.", figmaNode: "" },
+{ name: "Accordion", group: "Structure", description: "Expandable sections with accessible headings and independent panels.", variants: "multiple · controlled · uncontrolled · header actions · selected · disabled · dark", props: "items: { value, title, content, disabled, actions, selected }[] / value, defaultValue, onValueChange + div props", example: '<Accordion items={items} value={expanded} onValueChange={setExpanded} />', guidance: "Enter and Space toggle each panel. Arrow keys, Home and End move between enabled headings. The heading button spans the header, with its chevron at the end. Use actions for independent switches before the chevron, outside the trigger, or put controls inside the panel. Use selected for independent selection highlighting. Panel IDs and accessible labels are generated automatically.", figmaNode: "" },
 {
   "name": "Sidebar",
   "group": "Structure",
@@ -95,11 +95,11 @@ export const coreCatalog: CatalogEntry[] = [
 
   "variants": "controlled \u00b7 uncontrolled / title \u00b7 description \u00b7 body \u00b7 footer",
 
-  "props": "trigger, title, description, children, footer, size (default | wide), layout (default | workspace), open, onOpenChange / DialogClose",
+  "props": "trigger, title, description, children, footer, size (default | wide), layout (default | workspace), hideHeader, dismissible, open, onOpenChange / DialogClose",
 
   "example": "<Dialog title=\"Edit name\" trigger={<Button>Edit</Button>}><FormField label=\"Name\"><Input /></FormField></Dialog>",
 
-  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Use AlertDialog for confirmations.",
+  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Use hideHeader when the visible title is placed in the body; the accessible title remains present. Set dismissible=false during short blocking tasks to prevent dismissal. Use AlertDialog for destructive confirmations.",
 
   "figmaNode": ""
 
@@ -813,13 +813,13 @@ export const coreCatalog: CatalogEntry[] = [
 
     "description": "A surface for related content.",
 
-    "variants": "1 Slot · 2 Slots · 3 Slots / radius 6px",
+    "variants": "1 Slot · 2 Slots · 3 Slots / default · muted / radius 6px",
 
-    "props": "header, footer, children + section props",
+    "props": "header, footer, children, tone: default | muted + section props",
 
     "example": "<Card header={<div><h3>Lesson resources</h3><p>Materials attached to this lesson.</p></div>} footer={<div><Button variant=\"outline\">Browse resources</Button><Button>Add resource</Button></div>}>\n  <ul><li>Daily routines — Reading · A1</li><li>Introducing yourself — Speaking · A1</li></ul>\n</Card>",
 
-    "guidance": "Use the header for the title, supporting description and optional status. Keep content and metadata in the body. Place secondary and primary actions together in the footer, in that order. These examples follow the Planner and Resources hierarchy.",
+    "guidance": "Use the header for the title, supporting description and optional status. Keep content and metadata in the body. Place secondary and primary actions together in the footer, in that order. Use tone=muted for subdued surfaces while keeping recovery controls operable; it does not disable the card. These examples follow the Planner and Resources hierarchy.",
 
     "figmaNode": "179:29234"
 
