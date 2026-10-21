@@ -55,3 +55,10 @@ yarn-error.log*
 
 /.output/
 /.nitro/
+
+# Local cleanup and recovery artifacts
+/.local-archive/
+/.site-package/
+/.publish-stage/
+/tmp/
+/.codex-*.json

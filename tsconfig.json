@@ -25,5 +25,24 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    ".local-archive",
+    ".github-export",
+    ".sites-*",
+    ".site-package",
+    ".oral-*-package",
+    ".publish-stage",
+    ".vercel",
+    ".vinext",
+    ".wrangler",
+    "dist",
+    "out",
+    "output",
+    "outputs",
+    "storybook-static",
+    "tmp",
+    "tmp_pdf_example",
+    "figma-organization"
+  ]
 }

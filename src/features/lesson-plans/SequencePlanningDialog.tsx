@@ -36,7 +36,6 @@ function SequenceClassRow({ row, thumbnail, groupTitle, onIgnoredChange }: { thu
         {row.outside && <Badge>Outside sequence</Badge>}
         {!row.skipped && <p>{row.outside ? currentPlanLabel(row.item) + " · No changes" : row.reason}</p>}
       </div> : null}
-      {row.replacement && <small className="sequence-warning">Will replace: {currentPlanLabel(row.item)}</small>}
     </div></Card>
   </li>;
 }
@@ -197,7 +196,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
           {!visible.length ? <EmptyState title={allGroups.length ? "No matching recurrences" : "No recurring classes"} description={allGroups.length ? "Change the date range, search or planning filters." : "Create recurring classes in the Planner to apply this sequence."} /> : <ul className="sequence-recurrence-options" aria-label="Available recurrences">{visible.map(group => <li key={group.id}><Card><label className="sequence-recurrence-option"><Checkbox aria-label={`Select recurrence ${group.title}`} checked={selected.includes(group.id)} onCheckedChange={checked => setSelected(current => checked === true ? [...current.filter(id => id !== group.id), group.id] : current.filter(id => id !== group.id))} /><span><strong>{group.title}</strong><small>{group.classes.length} {group.classes.length === 1 ? 'class' : 'classes'} in period · {dateLabel(group.classes[0].date)} onwards</small></span></label></Card></li>)}</ul>}</>}
           {step === 'distribute' && <>{!chosen.length ? <EmptyState title="Selected recurrences are no longer available" description="Go back and choose another recurrence." /> : <Accordion value={expanded} onValueChange={setExpanded} items={chosen.map(group => ({
             value: group.id,
-            title: <span className="sequence-series-title"><CalendarRange size={18} aria-hidden="true" /><span>{group.title}<small>{group.classes.length} classes in period · {dateLabel(group.classes[0].date)} onwards</small></span><Badge>{group.assigned + "/" + sequence.plans.length + " plans"}</Badge></span>,
+            title: <span className="sequence-series-title"><CalendarRange size={18} aria-hidden="true" /><span>{group.title}<small>{group.classes.length} classes in period · {dateLabel(group.classes[0].date)} onwards</small></span></span>,
             content: <div className="sequence-series-content">
               <p className="sequence-distribution-summary" role="status">{sequence.plans.length} plans · {group.assigned} classes in sequence · {skippedClassesLabel(group.rows.filter(row => row.skipped).length)} · {group.outsideRows.length} outside application{group.rows.some(row => row.alreadyApplied) ? " · " + group.rows.filter(row => row.alreadyApplied).length + " already applied" : ""}{group.rows.some(row => row.blocked) ? " · " + group.rows.filter(row => row.blocked).length + " unavailable" : ""}</p>
               {group.missing > 0 && <p className="sequence-warning" role="status">Partial application: {group.assigned} of {sequence.plans.length} lesson plans assigned. {group.missing} will remain unassigned.</p>}
