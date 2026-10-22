@@ -90,6 +90,16 @@ test('select options stay above dialogs in body, footer and nested dialogs', () 
   assert.equal(layers[3].zIndex, layers[1].zIndex);
 });
 
+test('outline accordion toggles have a named button independent from header controls', () => {
+  const html = render(api.Accordion, { toggleVariant: 'outline', defaultValue: ['group'], items: [{ value: 'group', title: 'A2 Group', actions: React.createElement('input', { 'aria-label': 'Starting date' }), content: 'Lesson plans' }] });
+  assert.match(html, /ds-button--outline/);
+  assert.match(html, /ds-accordion-trigger--outline/);
+  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /aria-labelledby="[^"]+-title"/);
+  assert.doesNotMatch(html, /<button[^>]*>[^]*?<input[^]*?<\/button>/);
+  assert.doesNotMatch(html, /toggleVariant=/);
+});
+
 test('muted cards use a subdued surface without disabling recovery controls', () => {
   const html = render(api.Card, { tone: 'muted' }, React.createElement(api.Switch, { defaultChecked: true, 'aria-label': 'Skip class' }));
   assert.match(html, /ds-card--muted/);

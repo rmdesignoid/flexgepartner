@@ -219,7 +219,7 @@ export function Stepper({ items, value, label = "Progress", className, ...props 
   const current = Math.max(0, items.findIndex(item => item.value === value));
   return <nav {...props} aria-label={label} className={cx("ds-stepper", className)}><ol>{items.map((item, index) => <li key={item.value} aria-current={index === current ? "step" : undefined} className={cx(index < current && "is-complete", index === current && "is-current")}><span className="ds-stepper-marker" aria-hidden="true">{index < current ? <Check size={14} /> : index + 1}</span><span>{item.label}{index < current && <span className="ds-visually-hidden"> — Completed</span>}</span></li>)}</ol></nav>;
 }
-export function Accordion({ items, value, onValueChange, defaultValue = [], density = "regular", className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void; density?: "regular" | "compact" }) {
+export function Accordion({ items, value, onValueChange, defaultValue = [], density = "regular", toggleVariant = "ghost", className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void; density?: "regular" | "compact"; toggleVariant?: "ghost" | "outline" }) {
   const id = useId();
   const [internal, setInternal] = useState(defaultValue);
   const expanded = value ?? internal;
@@ -233,12 +233,12 @@ export function Accordion({ items, value, onValueChange, defaultValue = [], dens
     const open = expanded.includes(item.value);
     const triggerId = `${id}-trigger-${index}`, panelId = `${id}-panel-${index}`;
     return <section className={cx("ds-accordion-item", item.selected && "is-selected")} key={item.value}>
-      <div className="ds-accordion-header"><h3 className="ds-accordion-heading"><Button ref={node => { refs.current[index] = node; }} variant="ghost" className="ds-accordion-trigger" disabled={item.disabled} id={triggerId} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.value)} onKeyDown={event => {
+      <div className="ds-accordion-header"><h3 className="ds-accordion-heading">{toggleVariant === "outline" && <span className="ds-accordion-title" id={`${triggerId}-title`}>{item.title}</span>}<Button ref={node => { refs.current[index] = node; }} variant={toggleVariant} className={cx("ds-accordion-trigger", toggleVariant === "outline" && "ds-accordion-trigger--outline")} disabled={item.disabled} id={triggerId} aria-labelledby={toggleVariant === "outline" ? `${triggerId}-title` : undefined} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.value)} onKeyDown={event => {
         const enabled = items.map((entry, i) => entry.disabled ? -1 : i).filter(i => i !== -1);
         const current = enabled.indexOf(index);
         const target = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : event.key === "ArrowDown" ? enabled[(current + 1) % enabled.length] : event.key === "ArrowUp" ? enabled[(current - 1 + enabled.length) % enabled.length] : undefined;
         if (target !== undefined) { event.preventDefault(); refs.current[target]?.focus(); }
-      }}><span>{item.title}</span><ChevronRight className="ds-accordion-chevron" size={16} aria-hidden="true" /></Button></h3>{item.actions && <div className="ds-accordion-actions">{item.actions}</div>}</div>
+      }}>{toggleVariant !== "outline" && <span>{item.title}</span>}<ChevronRight className="ds-accordion-chevron" size={16} aria-hidden="true" /></Button></h3>{item.actions && <div className="ds-accordion-actions">{item.actions}</div>}</div>
       <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!open} className="ds-accordion-panel">{item.content}</div>
     </section>;
   })}</div>;

@@ -939,6 +939,9 @@
 .ds-accordion-trigger[aria-expanded="true"] .ds-accordion-chevron { transform:rotate(90deg); }
 .ds-accordion-panel { padding:var(--ds-space-4);border-top:1px solid var(--ds-border); }
 .ds-accordion-panel[hidden] { display:none; }
+.ds-accordion-title { grid-column:1;min-width:0;padding:var(--ds-space-3) 0 var(--ds-space-3) var(--ds-space-4); }
+.ds-accordion-trigger--outline { grid-column:3;grid-template-columns:1fr;align-self:center;justify-self:center;width:var(--ds-control-height);height:var(--ds-control-height);min-height:var(--ds-control-height);padding:0; }
+.ds-accordion-trigger--outline .ds-accordion-chevron { grid-column:1; }
 .ds-accordion--compact { gap:var(--ds-space-1); }
 .ds-accordion--compact .ds-accordion-header { grid-template-columns:minmax(0,1fr) auto calc(var(--ds-space-4) * 2); }
 .ds-accordion--compact .ds-accordion-trigger { min-height:var(--ds-control-height);padding:var(--ds-space-1) 0; }
