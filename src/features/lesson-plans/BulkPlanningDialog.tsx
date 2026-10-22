@@ -10,7 +10,7 @@ import { PlannerClassStatuses } from "../planner/status";
 import { PlanningApplicationFeedback } from "./PlanningApplicationFeedback";
 import { useSimulatedApplication } from "./useSimulatedApplication";
 import type { LessonPlan } from './data';
-import { classFingerprint, currentPlanLabel, planningClock, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
+import { classFingerprint, currentPlanLabel, matchesClassSearch, planningClock, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
 import './bulk-planning.css';
 
 export type BulkPlanningProps = {
@@ -59,7 +59,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const selectedIds = new Set(selected.map(request => request.id));
   const chronological = (a: PlannerClass, b: PlannerClass) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id);
   const selectedClasses = classes.filter(item => selectedIds.has(item.id)).sort(chronological);
-  const visible = classes.filter(item => (!from || item.date >= from) && (!until || item.date <= until) && item.title.toLowerCase().includes(query.trim().toLowerCase()) && matchesCalendarFilters(item, filters)).sort(chronological);
+  const visible = classes.filter(item => (!from || item.date >= from) && (!until || item.date <= until) && matchesClassSearch(item, query) && matchesCalendarFilters(item, filters)).sort(chronological);
   const records = applications.filter(item => item.snapshot.sourceId === plan.id).slice().reverse();
   function choose(item: PlannerClass, checked: boolean) {
     if (!checked && selected.length === 1) setSelectionOpen(false);
@@ -147,7 +147,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         {step === 'select' && <>
           <div className="bulk-list-toolbar">
           <div className="bulk-filter-bar">
-            <Input ref={searchRef} aria-label="Search classes" placeholder="Search student or group" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
+            <Input ref={searchRef} aria-label="Search classes by student, group or event name" placeholder="Search student, group or event name" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
             <div className="bulk-period"><DateRangePicker label="Class period" value={{ from: from ? new Date(`${from}T12:00:00`) : undefined, to: until ? new Date(`${until}T12:00:00`) : undefined }} onValueChange={range => { setFrom(range?.from ? localDate(range.from) : ''); setUntil(range?.to ? localDate(range.to) : ''); }} presets={[7, 30, 90].map(days => { const start = new Date(periodAnchor); start.setHours(12, 0, 0, 0); const end = new Date(start); end.setDate(end.getDate() + days); return { label: `Next ${days} days`, value: { from: start, to: end } }; })} /></div>
             <CalendarFilterPopover filters={filters} onApply={setFilters} options={optionsFromClasses(classes)} />
           </div>

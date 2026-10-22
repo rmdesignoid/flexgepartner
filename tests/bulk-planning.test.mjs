@@ -12,6 +12,14 @@ const plan = { id: 'sports', title: 'Sports', goal: 'Talk about sports', levels:
 const lesson = { id: 'a', title: 'A1 Group', date: '2026-10-16', startMinutes: 600, duration: 60, status: 'To Plan', classStatus: 'Scheduled', version: '1' };
 const request = item => ({ id: item.id, fingerprint: classFingerprint(item) });
 
+test('class search includes the original event name independently of the display name', () => {
+  const item = { ...lesson, title: 'Ana Costa', eventName: 'Speaking practice', studentName: 'Ana Costa', groupName: 'A2 Group' };
+  for (const query of [' speaking ', 'PRACTICE', 'ana', 'A2 group', '']) assert.equal(context.exports.matchesClassSearch(item, query), true);
+  assert.equal(context.exports.matchesClassSearch(item, 'unrelated'), false);
+  assert.equal(context.exports.matchesClassSearch(lesson, 'A1'), true);
+  assert.equal(context.exports.matchesClassSearch(lesson, 'practice'), false);
+});
+
 test('clock retains Sao Paulo date boundaries for the default period', () => {
   assert.equal(planningClock(new Date('2026-10-16T01:00:00Z')).date, '2026-10-15');
   assert.equal(planningClock(new Date('2026-10-16T04:00:00Z')).date, '2026-10-16');

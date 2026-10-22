@@ -6,6 +6,7 @@ import type { BulkPlanningProps } from "./BulkPlanningDialog";
 import type { Sequence } from "./sequence-data";
 import { SequenceThumbnail } from "./SequenceThumbnail";
 import { recurringSeries, scheduleSequencePlans } from "./sequence-planning";
+import { matchesClassSearch } from "./bulk-planning";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlanningApplicationFeedback } from "./PlanningApplicationFeedback";
@@ -67,7 +68,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
   const chosen = groups.filter(group => selected.includes(group.id));
   const assignments = chosen.flatMap(group => group.assignments);
   const unassignedCount = chosen.reduce((count, group) => count + group.missing, 0);
-  const visible = groups.filter(group => group.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const visible = groups.filter(group => group.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()) || group.classes.some(item => matchesClassSearch(item, query)));
   const hasInvalidStart = chosen.some(group => group.selectedCount > 0 && !group.validStart);
   const selectionSummary = `${chosen.length} ${chosen.length === 1 ? "recurrence" : "recurrences"} · ${assignments.length} classes to update · ${unassignedCount} lesson plans without a class`;
 
@@ -99,7 +100,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
   }
   function continueToDistribution() {
     if (!chosen.length) return;
-    setExpanded(chosen.slice(0, 1).map(group => group.id));
+    setExpanded([]);
     setSelectionOpen(false); setError(''); setStep('distribute');
   }
   function backToSelection() { setSelectionOpen(false); setError(''); setStep('select'); }
@@ -154,7 +155,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
           {step === 'distribute' && <div className="sequence-step-heading"><p ref={distributionHelpRef} tabIndex={-1}>{classSelectionHelp}</p></div>}
           {step === 'select' && <><div className="sequence-toolbar bulk-list-toolbar">
             <div className="bulk-filter-bar">
-              <Input ref={recurrenceSearchRef} aria-label="Search recurrences" placeholder="Search student or group" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
+              <Input ref={recurrenceSearchRef} aria-label="Search recurrences by student, group or event name" placeholder="Search student, group or event name" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
               <CalendarFilterPopover filters={filters} onApply={next => { setFilters(next); resetSelection(); }} options={optionsFromClasses(allGroups.flatMap(group => group.classes))} />
             </div>
             <div className="bulk-selection-bar sequence-selection-bar">
@@ -166,16 +167,14 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
           {step === 'distribute' && <>{!chosen.length ? <EmptyState title="Selected recurrences are no longer available" description="Go back and choose another recurrence." /> : <Accordion value={expanded} onValueChange={setExpanded} items={chosen.map(group => ({
             value: group.id,
             title: <span className="sequence-series-title"><CalendarRange size={18} aria-hidden="true" /><span>{group.title}<small>{group.classes.length} classes · {dateLabel(group.classes[0].date)} onwards</small></span></span>,
-            content: <div className="sequence-series-content">
-              <div className="sequence-plan-toolbar">
-                <div className="sequence-plan-summary"><strong>Lesson plans</strong><p className="sequence-distribution-summary" role="status">{group.selectedCount} selected · {group.assigned} scheduled{group.rows.some(row => row.alreadyApplied) ? " · " + group.rows.filter(row => row.alreadyApplied).length + " already applied" : ""}</p></div>
-                <div className="sequence-start-field"><FormField label="Start sequence on" orientation="horizontal" error={group.selectedCount > 0 && !group.validStart ? "Choose an available starting class." : undefined}>
+            actions: <div className="sequence-start-field"><FormField label="Start sequence on" orientation="horizontal" error={group.selectedCount > 0 && !group.validStart ? "Choose an available starting class." : undefined}>
                   <Select aria-label={"Start sequence on for " + group.title} value={group.startClassId} disabled={!group.startClasses.length} onChange={event => changeStart(group.id, event.target.value)}>
                     {!group.validStart && <option value={group.startClassId}>{group.startClassId ? "Selected class is no longer available" : "No eligible classes"}</option>}
                     {group.startClasses.map(item => <option key={item.id} value={item.id}>{classDateLabel(item)}</option>)}
                   </Select>
-                </FormField></div>
-              </div>
+                </FormField></div>,
+            content: <div className="sequence-series-content">
+              <div className="sequence-plan-summary"><strong>Lesson plans</strong><p className="sequence-distribution-summary" role="status">{group.selectedCount} selected · {group.assigned} scheduled{group.rows.some(row => row.alreadyApplied) ? " · " + group.rows.filter(row => row.alreadyApplied).length + " already applied" : ""}</p></div>
               {group.missing > 0 && <p className="sequence-warning" role="status">{group.missing} selected lesson {group.missing === 1 ? "plan has" : "plans have"} no eligible class from this starting date. Choose an earlier start or select fewer plans.</p>}
               {!group.selectedCount && <p className="sequence-distribution-summary" role="status">No lesson plans selected for this recurrence.</p>}
               <ol className="sequence-distribution" aria-label={"Lesson plans to apply for " + group.title}>{group.rows.map(row => <SequencePlanRow key={row.plan.id} row={row} groupTitle={group.title} onIncludedChange={(planId, included) => changeIncluded(group.id, planId, included)} />)}</ol>

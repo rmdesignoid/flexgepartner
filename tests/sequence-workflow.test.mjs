@@ -46,6 +46,22 @@ function nodes(node, predicate, output = []) {
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
 
+test('event-name search finds recurrences without trimming their class distribution', () => {
+  const available = classes.map(item => ({ ...item, eventName: item.id === 'group-a-1' ? 'Speaking workshop' : 'Regular class' }));
+  const { render } = harness(available);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Input')[0].props.onChange({ target: { value: ' WORKSHOP ' } }); tree = render();
+  const recurrences = controls(tree, 'Checkbox');
+  assert.equal(recurrences.length, 1);
+  assert.equal(recurrences[0].props['aria-label'], 'Select recurrence A2 Group');
+  recurrences[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  const group = controls(tree, 'Accordion')[0].props.items[0];
+  assert.equal(nodes(group.content, node => node.props?.row)[0].props.row.item.id, 'group-a-0');
+  assert.equal(controls(group.actions, 'Select')[0].props.children[1].length, 3);
+  assert.equal(controls(group.content, 'Select').length, 0);
+});
+
 test('recurrence selection includes classes beyond thirty days without a period filter', () => {
   const later = { ...classes[0], id: 'later-class', title: 'Later group', date: '2026-12-15', recurrence: { repeats: true, seriesId: 'later-series' } };
   const { render } = harness([...classes, later]);
@@ -66,13 +82,13 @@ test('lesson plan selection and starting classes are independent for each recurr
   controls(tree, 'Checkbox').forEach(node => node.props.onCheckedChange(true)); tree = render();
   button(tree, 'Continue').props.onClick(); tree = render();
   let groups = controls(tree, 'Accordion')[0].props.items;
-  controls(groups[0].content, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
+  controls(groups[0].actions, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
   const firstPlan = nodes(groups[0].content, node => node.props?.row)[0];
   controls(firstPlan.type(firstPlan.props), 'Checkbox')[0].props.onCheckedChange(false);
-  controls(groups[1].content, 'Select')[0].props.onChange({ target: { value: 'group-b-2' } }); tree = render();
+  controls(groups[1].actions, 'Select')[0].props.onChange({ target: { value: 'group-b-2' } }); tree = render();
   groups = controls(tree, 'Accordion')[0].props.items;
-  assert.equal(controls(groups[0].content, 'Select')[0].props.value, 'group-a-1');
-  assert.equal(controls(groups[1].content, 'Select')[0].props.value, 'group-b-2');
+  assert.equal(controls(groups[0].actions, 'Select')[0].props.value, 'group-a-1');
+  assert.equal(controls(groups[1].actions, 'Select')[0].props.value, 'group-b-2');
   assert.equal(nodes(groups[0].content, node => node.props?.row)[0].props.row.selected, false);
   assert.equal(nodes(groups[1].content, node => node.props?.row)[0].props.row.selected, true);
   const apply = controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence');
@@ -93,18 +109,19 @@ test('recurrence selection precedes distribution, Back preserves plan selection 
   assert.equal(applied.length, 0);
   button(tree, 'Continue').props.onClick(); tree = render();
   assert.equal(controls(tree, 'Stepper')[0].props.value, 'distribute');
+  assert.equal(controls(tree, 'Accordion')[0].props.value.length, 0);
   assert.equal(button(tree, 'Cancel'), undefined);
   assert.equal(controls(tree, 'Checkbox').length, 0);
   assert.equal(controls(tree, 'CalendarFilterPopover').length, 0);
   const group = controls(tree, 'Accordion')[0].props.items[0];
   assert.equal(controls(tree, 'Accordion')[0].props.items.length, 1);
-  assert.equal(group.actions, undefined);
+  assert.equal(controls(group.actions, 'Select')[0].props['aria-label'], 'Start sequence on for A2 Group');
   const row = nodes(group.content, node => node.props?.row)[0];
   const rowTree = row.type(row.props);
   const include = controls(rowTree, 'Checkbox')[0];
   assert.equal(include.props.checked, true);
   assert.match(include.props['aria-label'], /Include lesson plan/);
-  controls(group.content, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
+  controls(group.actions, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
   assert.equal(controls(rowTree, 'Switch').length, 0);
   include.props.onCheckedChange(false); tree = render();
   const skippedRow = nodes(controls(tree, 'Accordion')[0].props.items[0].content, node => node.props?.row)[0];

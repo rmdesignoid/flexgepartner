@@ -1,12 +1,17 @@
 import type { LessonPlan } from './data';
 
 export type PlanSnapshot = { id: string; title: string; classGoal: string; grammarTopics: string[]; resourceTitles: string[]; procedures: string; sourceId: string; sourceVersion: string };
-export type PlannerClass = { recurrence?: { repeats: boolean; seriesId?: string }; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
+export type PlannerClass = { recurrence?: { repeats: boolean; seriesId?: string }; eventName?: string; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
 export type Application = { id: string; batchId: string; eventId: string; eventVersion: string; classTitle: string; date: string; startMinutes: number; appliedAt: string; snapshot: PlanSnapshot };
 export type SequenceAssignment = { plan: LessonPlan; request: ApplicationRequest };
 export type ApplicationRequest = { id: string; fingerprint: string };
 export type ApplicationResult = { id: string; title: string; date: string; success: boolean; message: string };
 export const applicationStorageKey = 'flexge-lesson-plan-applications-v1';
+
+export function matchesClassSearch(item: PlannerClass, query: string) {
+  const search = query.trim().toLocaleLowerCase();
+  return !search || [item.title, item.eventName, item.studentName, item.groupName].some(value => value?.toLocaleLowerCase().includes(search));
+}
 
 const content: Record<string, { resources: string[]; procedures: string }> = {
   sports: { resources: ['Sports vocabulary cards', 'Abilities interview worksheet'], procedures: 'Warm-up: name familiar sports. Model can / can’t and like / dislike. Students interview a partner about abilities and preferences, then share their findings. Finish with feedback and an exit question.' },
