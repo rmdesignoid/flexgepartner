@@ -10,12 +10,52 @@ function load(path, dependencies = {}) {
 }
 const bulk = load("../src/features/lesson-plans/bulk-planning.ts");
 const filterModel = load("../src/features/planner/filter-model.ts");
-const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
+const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments, scheduleSequencePlans } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
 const now = new Date("2026-10-19T12:00:00Z");
 const plans = [1, 2, 3].map(i => ({ id: "lp" + i, title: "LP" + i, status: "Published", updatedAt: "2026-10-01", levels: ["A1"], grammars: [], tags: [] }));
 const classes = ["A", "B", "C", "D"].map((id, i) => ({ id, title: "Group", date: "2026-10-" + (20 + i), startMinutes: 600, duration: 60, status: "To Plan", classStatus: "Scheduled", version: "1", recurrence: { repeats: true, seriesId: "series-1" } }));
 const mapping = rows => Array.from(rows, row => [row.item.id, row.plan?.id ?? null]);
 const emptyFilters = { group: [], teacher: [], student: [], classStatus: [], planningStatus: [] };
+
+test('excluded lesson plans leave no gaps and preserve original plan positions', () => {
+  const preview = scheduleSequencePlans(classes, plans, new Set(['lp2']), 'B');
+  assert.deepEqual(Array.from(preview.rows, row => [row.plan.id, row.position, row.selected, row.item?.id ?? null]), [['lp1', 1, true, 'B'], ['lp2', 2, false, null], ['lp3', 3, true, 'C']]);
+  assert.deepEqual(Array.from(preview.assignments, entry => [entry.plan.id, entry.request.id]), [['lp1', 'B'], ['lp3', 'C']]);
+  assert.equal(preview.missing, 0);
+});
+
+test('late starts report only selected plans without a class and never wrap to earlier dates', () => {
+  const preview = scheduleSequencePlans(classes, plans, new Set(), 'D');
+  assert.equal(preview.missing, 2);
+  assert.deepEqual(Array.from(preview.assignments, entry => entry.request.id), ['D']);
+  assert.equal(preview.rows[1].selected, true);
+  assert.equal(preview.rows[1].item, undefined);
+});
+
+test('unavailable classes are skipped and cannot be chosen as a sequence start', () => {
+  const examples = classes.map(item => item.id === 'C' ? { ...item, classStatus: 'Canceled' } : item);
+  const preview = scheduleSequencePlans(examples, plans, new Set(['lp3']), 'B');
+  assert.deepEqual(Array.from(preview.assignments, entry => entry.request.id), ['B', 'D']);
+  assert.equal(preview.startClasses.some(item => item.id === 'C'), false);
+  const stale = scheduleSequencePlans(examples, plans, new Set(), 'C');
+  assert.equal(stale.validStart, false);
+  assert.equal(stale.assignments.length, 0);
+});
+
+test('all plans can be excluded without creating assignments or false missing-plan warnings', () => {
+  const preview = scheduleSequencePlans(classes, plans, new Set(plans.map(plan => plan.id)));
+  assert.equal(preview.selectedCount, 0);
+  assert.equal(preview.missing, 0);
+  assert.equal(preview.assignments.length, 0);
+});
+
+test('already applied plans retain their slot while excluded and draft plans create no writes', () => {
+  const examples = classes.map(item => item.id === 'B' ? { ...item, sourceId: 'lp1', sourceVersion: plans[0].updatedAt } : item);
+  const preview = scheduleSequencePlans(examples, [plans[0], { ...plans[1], status: 'Draft' }, plans[2]], new Set(), 'B');
+  assert.equal(preview.rows[0].alreadyApplied, true);
+  assert.equal(preview.rows[1].selected, false);
+  assert.deepEqual(Array.from(preview.assignments, entry => [entry.plan.id, entry.request.id]), [['lp3', 'C']]);
+});
 
 test("two selected recurrences can apply six plans including an existing planning replacement", () => {
   const destinations = [...classes.map(item => item.id === "A" ? { ...item, status: "Planned", planId: "existing", planTitle: "Previous plan" } : item), ...classes.map(item => ({ ...item, id: "second-" + item.id, recurrence: { repeats: true, seriesId: "series-2" } }))];

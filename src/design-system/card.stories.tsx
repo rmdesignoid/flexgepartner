@@ -17,3 +17,5 @@ function MutedCardExample() {
 }
 export const Muted: Story = { render: () => <MutedCardExample /> };
 export const MutedDark: Story = { render: () => <div className="ds-root" data-theme="dark"><MutedCardExample /></div> };
+export const Compact: Story = { render: () => <Card density="compact">A compact surface for dense lists.</Card> };
+export const CompactDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Card density="compact" tone="muted">A compact muted surface.</Card></div> };

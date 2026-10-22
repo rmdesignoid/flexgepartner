@@ -18,11 +18,11 @@ const emptyFilters = { group: [], teacher: [], student: [], classStatus: [], pla
 const plans = [1, 2].map(i => ({ id: `plan-${i}`, title: `Plan ${i}`, status: 'Published', updatedAt: '2026-10-20', levels: [], grammars: [], tags: [] }));
 const sequence = { id: 'example', title: 'Example sequence', description: 'Two connected lessons', plans, thumbnails: [], levels: [], lessonCount: 2 };
 const classes = ['group-a', 'group-b'].flatMap((seriesId, index) => [0, 1, 2].map(day => ({ id: `${seriesId}-${day}`, title: index ? 'B1 Group' : 'A2 Group', date: `2026-10-${21 + day}`, startMinutes: 600, duration: 60, status: 'To Plan', classStatus: 'Scheduled', version: '1', recurrence: { repeats: true, seriesId } })));
-function harness() {
+function harness(availableClasses = classes) {
   let cursor = 0;
   const values = [], applied = [];
   const react = { ...require('react'), useId: () => 'class-selection-help', useState(initial) { const index = cursor++; if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial; return [values[index], next => { values[index] = typeof next === 'function' ? next(values[index]) : next; }]; }, useRef(initial) { const index = cursor++; return values[index] ?? (values[index] = { current: initial }); }, useEffect() { cursor++; } };
-  const ds = Object.fromEntries(['Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
+  const ds = Object.fromEntries(['Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
   const component = load('../src/features/lesson-plans/SequencePlanningDialog.tsx', {
     react, '@/src/design-system': ds,
     './SequenceThumbnail': { SequenceThumbnail: 'SequenceThumbnail' },
@@ -32,7 +32,7 @@ function harness() {
     '../planner/filter-model': filter, './PlanningApplicationFeedback': { PlanningApplicationFeedback: 'Feedback' },
     './useSimulatedApplication': { useSimulatedApplication: () => ({ isApplying: false, progress: 0, isRunning: () => false, start: callback => callback() }) },
   }).SequencePlanningDialog;
-  const render = () => { cursor = 0; return component({ sequence, classes, trigger: null, onApplySequence: assignments => { applied.push(assignments); return bulk.reviewSequenceApplications(classes, assignments); } }); };
+  const render = () => { cursor = 0; return component({ sequence, classes: availableClasses, trigger: null, onApplySequence: assignments => { applied.push(assignments); return bulk.reviewSequenceApplications(availableClasses, assignments); } }); };
   return { render, applied };
 }
 function nodes(node, predicate, output = []) {
@@ -46,7 +46,41 @@ function nodes(node, predicate, output = []) {
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
 
-test('recurrence selection precedes distribution, Back preserves skips, and only selected groups apply', () => {
+test('recurrence selection includes classes beyond thirty days without a period filter', () => {
+  const later = { ...classes[0], id: 'later-class', title: 'Later group', date: '2026-12-15', recurrence: { repeats: true, seriesId: 'later-series' } };
+  const { render } = harness([...classes, later]);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  assert.equal(controls(tree, 'DateRangePicker').length, 0);
+  assert.equal(controls(tree, 'CalendarFilterPopover').length, 1);
+  const recurrence = controls(tree, 'Checkbox').find(node => node.props['aria-label'] === 'Select recurrence Later group');
+  assert.ok(recurrence, 'recurrences after the former thirty-day window remain available');
+  recurrence.props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  const group = controls(tree, 'Accordion')[0].props.items[0];
+  assert.equal(nodes(group.content, node => node.props?.row)[0].props.row.item.id, 'later-class');
+});
+
+test('lesson plan selection and starting classes are independent for each recurrence', () => {
+  const { render, applied } = harness();
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox').forEach(node => node.props.onCheckedChange(true)); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  let groups = controls(tree, 'Accordion')[0].props.items;
+  controls(groups[0].content, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
+  const firstPlan = nodes(groups[0].content, node => node.props?.row)[0];
+  controls(firstPlan.type(firstPlan.props), 'Checkbox')[0].props.onCheckedChange(false);
+  controls(groups[1].content, 'Select')[0].props.onChange({ target: { value: 'group-b-2' } }); tree = render();
+  groups = controls(tree, 'Accordion')[0].props.items;
+  assert.equal(controls(groups[0].content, 'Select')[0].props.value, 'group-a-1');
+  assert.equal(controls(groups[1].content, 'Select')[0].props.value, 'group-b-2');
+  assert.equal(nodes(groups[0].content, node => node.props?.row)[0].props.row.selected, false);
+  assert.equal(nodes(groups[1].content, node => node.props?.row)[0].props.row.selected, true);
+  const apply = controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence');
+  apply.props.onClick();
+  assert.deepEqual(Array.from(applied[0], entry => [entry.request.id, entry.plan.id]), [['group-a-1', 'plan-2'], ['group-b-2', 'plan-1']]);
+});
+
+test('recurrence selection precedes distribution, Back preserves plan selection and start class, and only selected groups apply', () => {
   const { render, applied } = harness();
   let tree = render(); tree.props.onOpenChange(true); tree = render();
   assert.equal(controls(tree, 'Stepper')[0].props.value, 'select');
@@ -69,7 +103,8 @@ test('recurrence selection precedes distribution, Back preserves skips, and only
   const rowTree = row.type(row.props);
   const include = controls(rowTree, 'Checkbox')[0];
   assert.equal(include.props.checked, true);
-  assert.match(include.props['aria-label'], /Include class on/);
+  assert.match(include.props['aria-label'], /Include lesson plan/);
+  controls(group.content, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } });
   assert.equal(controls(rowTree, 'Switch').length, 0);
   include.props.onCheckedChange(false); tree = render();
   const skippedRow = nodes(controls(tree, 'Accordion')[0].props.items[0].content, node => node.props?.row)[0];
@@ -80,5 +115,5 @@ test('recurrence selection precedes distribution, Back preserves skips, and only
   const apply = controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence');
   assert.equal(apply.props.disabled, false); apply.props.onClick();
   assert.equal(applied.length, 1);
-  assert.deepEqual(Array.from(applied[0], entry => entry.request.id), ['group-a-1', 'group-a-2']);
+  assert.deepEqual(Array.from(applied[0], entry => [entry.request.id, entry.plan.id]), [['group-a-1', 'plan-2']]);
 });

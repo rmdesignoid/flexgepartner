@@ -133,6 +133,8 @@ em alterações próprias e revisadas visualmente.
 ### Dialog workspaces
 Use `size="wide"` with `layout="workspace"` for dense selection workflows. The workspace uses up to 960px of height, leaving space-6 margins above and below on shorter viewports. The core keeps the header and footer visible and gives the body the remaining height. Features compose their own list and filters inside the body; do not override `.ds-dialog*` selectors.
 
+Use `bodyPadding="none"` with `layout="workspace"` for layouts with integrated side panels or other content that reaches the body edges. The default preserves the existing padding. Each composed content region supplies its own spacing and scrolling; the dialog retains its focus trap, accessible title and fixed header/footer. See `WorkspaceSidePanel` and `WorkspaceSidePanelDark` in the extended stories.
+
 ### Accordion
 Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders independently above the full-width heading button, before the trailing chevron, or inside the content; never nest controls inside `title`. The entire header toggles expansion except the action controls. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
 
@@ -142,9 +144,13 @@ Use `density="compact"` for narrow previews: it reduces gaps, header height and 
 Use `Stepper items={[{ value, label }]} value={currentStep}` below a task header to show ordered progress. It marks the current item with `aria-current="step"` and completed items with a checkmark and accessible status. Labels wrap on narrow screens and follow both themes. It is a read-only indicator; put Back and Continue buttons in the task footer. See `stepper.stories.tsx` and `/design-system?component=stepper`.
 
 ### Muted cards
+
+Use `Card density="compact"` for dense lists, with space-2 vertical and space-3 horizontal padding. The default `regular` density retains existing spacing. Density works with both tones and themes; see the Compact Card stories.
 Use `Card tone="muted"` for a subdued surface without a shadow. This is a visual treatment only; recovery controls remain enabled. Set actual disabled states on individual controls when appropriate. See the muted Card stories for light and dark themes.
 
 ### Dialog header visibility and dismissal
 Use `hideHeader` for centered task states with a visible title in the body; the dialog keeps its accessible title and description. `dismissible={false}` disables the close control and prevents Escape/outside-click dismissal during a short blocking task. Restore dismissal after completion or failure.
 
 Popover and menu controls in a Dialog footer inherit the same overlay layer as controls in its body. Use `side="top"` for footer popovers so their contents open above the actions. See `DialogFooterPopover` in the extended stories.
+
+Select menus also inherit the enclosing Dialog layer, in both the body and footer, keeping options visible and interactive above the modal. No feature-level z-index override is needed. See `SelectInDialog` and `SelectInDialogDark` in the Fields stories.

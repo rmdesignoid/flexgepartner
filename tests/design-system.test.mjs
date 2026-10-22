@@ -70,6 +70,26 @@ test('dialog footer popovers inherit the same overlay layer as body popovers', (
   assert.equal(layers[1], layers[0]);
 });
 
+test('select options stay above dialogs in body, footer and nested dialogs', () => {
+  const layers = [];
+  const passthrough = ({ children }) => children;
+  const primitive = tag => ({ children }) => React.createElement(tag, null, children);
+  const dialog = { Root: passthrough, Portal: passthrough, Trigger: passthrough, Overlay: primitive('div'), Content: primitive('div'), Title: primitive('h2'), Description: primitive('p'), Close: passthrough };
+  const select = Object.fromEntries(['Root', 'Portal', 'Trigger', 'Value', 'Icon', 'ScrollUpButton', 'ScrollDownButton', 'Viewport', 'Group', 'Label', 'Item', 'ItemText', 'ItemIndicator'].map(name => [name, passthrough]));
+  select.Content = ({ children, style }) => { layers.push(style); return React.createElement('div', { style }, children); };
+  const localContext = createContext({ exports: {}, require: name => name === '@radix-ui/react-dialog' ? dialog : name === '@radix-ui/react-select' ? select : name.endsWith('.css') ? {} : require(name) });
+  runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, localContext);
+  const { Dialog, Select } = localContext.exports;
+  const dates = () => React.createElement(Select, { defaultValue: 'oct6' }, React.createElement('option', { value: 'oct6' }, 'Oct 6'), React.createElement('option', { value: 'oct8' }, 'Oct 8'));
+  render(Select, {}, React.createElement('option', { value: 'outside' }, 'Outside'));
+  render(Dialog, { title: 'Sequence', trigger: React.createElement('button', null, 'Open'), footer: dates() }, [React.createElement('div', { key: 'body' }, dates()), React.createElement(Dialog, { key: 'nested', title: 'Nested', trigger: React.createElement('button', null, 'Nested') }, dates())]);
+  assert.equal(layers[0], undefined);
+  assert.ok(layers[1].zIndex > 1301);
+  assert.equal(layers[1].pointerEvents, 'auto');
+  assert.ok(layers[2].zIndex > layers[1].zIndex);
+  assert.equal(layers[3].zIndex, layers[1].zIndex);
+});
+
 test('muted cards use a subdued surface without disabling recovery controls', () => {
   const html = render(api.Card, { tone: 'muted' }, React.createElement(api.Switch, { defaultChecked: true, 'aria-label': 'Skip class' }));
   assert.match(html, /ds-card--muted/);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { CircleMinus, Search, X } from 'lucide-react';
-import { Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover } from '@/src/design-system';
+import { Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/design-system';
 import { LessonPlanSummary } from './LessonPlanSummary';
 import { LessonPlanPreviewSections } from './LessonPlanPreviewSections';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
@@ -23,6 +23,7 @@ export type BulkPlanningProps = {
 };
 const localDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const formatDate = (date: string) => date ? new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Unavailable';
+const weekday = (date: string) => date ? new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' }) : 'Unavailable';
 const time = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 export function BulkPlanningDialog({ plan, trigger, history = false, classes, applications, onApply, onOpenClass, onViewPlanner }: BulkPlanningProps & { plan: LessonPlan; trigger: ReactElement; history?: boolean }) {
@@ -111,23 +112,23 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   function classRow(item: PlannerClass) {
     const isSelected = selectedIds.has(item.id);
     const reason = unavailableReason(item, plan);
-    const Row = reason ? 'div' : 'label';
     const alreadyApplied = item.sourceId === plan.id && item.sourceVersion === plan.updatedAt;
-    return <Row aria-disabled={reason ? true : undefined} className={`bulk-class bulk-class--compact ${reason ? 'is-unavailable' : isSelected ? 'is-selected' : ''}`} key={item.id}>
-      {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true"><CircleMinus size={16} /></span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
-      <div>
-        <div className="bulk-class-overview"><strong title={item.title}>{item.title}</strong></div>
-        <p className="bulk-class-meta" title={`${formatDate(item.date)} · ${time(item.startMinutes)}–${time(item.startMinutes + item.duration)} · ${currentPlanLabel(item)}`}><span>{formatDate(item.date)} · {time(item.startMinutes)}–{time(item.startMinutes + item.duration)}</span><span aria-hidden="true"> · </span><span title={alreadyApplied ? 'This lesson plan is already applied to this class.' : undefined}>{currentPlanLabel(item)}</span></p>
-        {reason && <small className="bulk-class-unavailable-reason">Unavailable · {reason}</small>}
-      </div>
-      <PlannerClassStatuses className="bulk-class-statuses" classStatus={item.classStatus} planningStatus={item.status} />
-    </Row>;
+    return <TableRow aria-disabled={reason ? true : undefined} selected={isSelected} className="bulk-class-option" key={item.id} onClick={reason ? undefined : () => choose(item, !isSelected)}>
+      <TableCell onClick={event => event.stopPropagation()}>
+        {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true"><CircleMinus size={16} /></span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
+      </TableCell>
+      <TableCell description={`${weekday(item.date)} · ${time(item.startMinutes)}`}><time dateTime={item.date} className="bulk-class-date">{formatDate(item.date)}</time></TableCell>
+      <TableCell description={<><span className="bulk-class-plan" title={alreadyApplied ? 'This lesson plan is already applied to this class.' : currentPlanLabel(item)}>{currentPlanLabel(item)}</span>{reason && <span className="bulk-class-unavailable-reason">Unavailable · {reason}</span>}</>}>
+        <strong className="bulk-class-title" title={item.title}>{item.title}</strong>
+      </TableCell>
+      <TableCell><PlannerClassStatuses className="bulk-class-statuses" classStatus={item.classStatus} planningStatus={item.status} /></TableCell>
+    </TableRow>;
   }
   const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={event => { if (event.pointerType !== 'touch') { keepSelectionOpen(); setSelectionOpen(true); } }} onPointerLeave={closeSelectionLater}>
               <Popover label="Selected classes" className="bulk-selection-overlay" align="start" side="top" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>
                 <div ref={selectionContentRef} className="bulk-selection-popover" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
                   <div className="bulk-selection-popover-heading"><strong>Selected classes ({selected.length})</strong><Button className="bulk-selection-popover-clear" variant="ghost" size="mini" onClick={clearSelection}>Clear selection</Button></div>
-                  <ul className="bulk-selection-popover-list">{selectedClasses.map(item => <li key={item.id}><strong>{item.title}</strong><span>{formatDate(item.date)} · {time(item.startMinutes)}–{time(item.startMinutes + item.duration)}</span></li>)}</ul>
+                  <ul className="bulk-selection-popover-list">{selectedClasses.map(item => <li key={item.id}><strong>{item.title}</strong><span>{formatDate(item.date)} · {weekday(item.date)} · {time(item.startMinutes)}</span></li>)}</ul>
                 </div>
               </Popover>
               <IconButton variant="ghost" size="mini" label="Clear selected classes" title="Clear selection" icon={<X />} onClick={clearSelection} />
@@ -139,17 +140,9 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     </div></div>}
     {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
   </>;
-  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
+  return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" bodyPadding={isApplying || confirmation ? "default" : "none"} hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
     {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> :
     <div className="bulk-layout" data-step={step}>
-      <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
-        <Card>
-          <div className="bulk-preview-content">
-            <LessonPlanSummary plan={plan} layout="preview" showStatus />
-            <LessonPlanPreviewSections plan={plan} />
-          </div>
-        </Card>
-      </aside>
       <section ref={destinationsRef} className={`bulk-destinations${step === 'select' ? ' bulk-destinations--selection' : ''}`} aria-label="Destination classes">
         {step === 'select' && <>
           <div className="bulk-list-toolbar">
@@ -162,11 +155,22 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
           <h4 className="bulk-available-heading">Available classes</h4>
           {error && <p className="bulk-application-error" role="alert">{error}</p>}
           <div className="bulk-available-classes" role="region" aria-label="Filtered classes">
-            {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <div className="bulk-class-list bulk-class-list--compact">{visible.map(item => classRow(item))}</div>}
+            {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">
+              <colgroup><col style={{ width: 36 }} /><col style={{ width: 136 }} /><col /><col style={{ width: 236 }} /></colgroup>
+              <TableHeader><TableRow><TableHead><span className="ds-visually-hidden">Selection</span></TableHead><TableHead>Date &amp; start</TableHead><TableHead>Class &amp; lesson plan</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableBody>{visible.map(item => classRow(item))}</TableBody>
+            </Table>}
           </div>
         </>}
         {step === 'history' && <><h3>Application history</h3><p>One record per class and applied version. Applied does not mean taught.</p>{!records.length && <EmptyState title="No applications yet" />}{records.map(record => { const item = classes.find(candidate => candidate.id === record.eventId); return <article className="bulk-class" key={record.id}><div><strong>{item?.title ?? record.classTitle}</strong><p>{formatDate(item?.date ?? record.date)} · {time(item?.startMinutes ?? record.startMinutes)}</p><small>Version {formatDate(record.snapshot.sourceVersion)} · Applied {new Date(record.appliedAt).toLocaleString('en-US')} · Browser test</small><div className="bulk-tags"><Badge tone="success">Applied</Badge>{item?.planId !== record.snapshot.id && <Badge>Previous application</Badge>}</div></div><Button size="small" variant="outline" disabled={!item} onClick={() => openClass(record.eventId)}>Open in Planner</Button></article>; })}</>}
       </section>
+      <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
+        <h2 className="bulk-panel-title">Lesson plan details</h2>
+        <div className="bulk-preview-content">
+          <LessonPlanSummary plan={plan} layout="preview" showStatus />
+          <LessonPlanPreviewSections plan={plan} />
+        </div>
+      </aside>
     </div>}
   </Dialog>;
 }

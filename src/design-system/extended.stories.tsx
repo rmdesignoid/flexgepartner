@@ -26,3 +26,14 @@ export const WideWorkspaceDialog: Story = { render: () => <Dialog size="wide" la
 export const CenteredConfirmationDialog: Story = { render: () => <Dialog hideHeader title="Sequence applied" description="Your classes were updated." trigger={<Button>Open centered confirmation</Button>}><div style={{ display: "grid", gap: "var(--ds-space-4)", textAlign: "center" }}><h2>Sequence applied</h2><p>Your classes were updated.</p><DialogClose asChild><Button>Done</Button></DialogClose></div></Dialog> };
 export const BlockingProgressDialog: Story = { render: () => <Dialog hideHeader dismissible={false} title="Applying sequence" description="Task in progress." trigger={<Button>Open blocking progress</Button>}><h2>Applying sequence</h2><Progress label="Applying sequence" value={50} /></Dialog> };
 export const CenteredConfirmationDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Dialog hideHeader title="Sequence applied" trigger={<Button>Open centered confirmation</Button>}><h2>Sequence applied</h2><DialogClose asChild><Button>Done</Button></DialogClose></Dialog></div> };
+
+function WorkspaceSidePanelExample({ dark = false }: { dark?: boolean }) {
+  return <div className="ds-root" data-theme={dark ? "dark" : "light"}><Dialog size="wide" layout="workspace" bodyPadding="none" title="Select destination classes" description="The information panel joins the body edges and scrolls independently." trigger={<Button>Open workspace with side panel</Button>} footer={<><DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose><Button disabled>Apply to classes</Button></>}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 280px", width: "100%", minHeight: 0 }}>
+      <section aria-label="Destination classes" style={{ padding: "var(--ds-space-6)", overflow: "auto", minWidth: 0 }}><FormField label="Search classes"><Input placeholder="Student or group" /></FormField>{Array.from({ length: 20 }, (_, i) => <p key={i}>Destination class {i + 1}</p>)}</section>
+      <aside aria-label="Lesson plan details" tabIndex={0} style={{ padding: "var(--ds-space-5)", borderLeft: "1px solid var(--ds-border)", background: "var(--ds-surface)", overflow: "auto", minWidth: 0 }}><h3>Lesson plan details</h3><p>Talking About Sports</p><p>Practice sports vocabulary and speaking with your classmates.</p></aside>
+    </div>
+  </Dialog></div>;
+}
+export const WorkspaceSidePanel: Story = { render: () => <WorkspaceSidePanelExample /> };
+export const WorkspaceSidePanelDark: Story = { render: () => <WorkspaceSidePanelExample dark /> };

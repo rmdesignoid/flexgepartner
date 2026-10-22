@@ -36,3 +36,21 @@ export function distributeSequence(classes: PlannerClass[], plans: LessonPlan[],
 export function sequenceAssignments(rows: ReturnType<typeof distributeSequence>): SequenceAssignment[] {
   return rows.flatMap(row => row.plan && !row.alreadyApplied ? [{ plan: row.plan, request: { id: row.item.id, fingerprint: classFingerprint(row.item) } }] : []);
 }
+
+export function scheduleSequencePlans(classes: PlannerClass[], plans: LessonPlan[], excludedPlanIds: ReadonlySet<string>, startClassId = "") {
+  const ordered = [...classes].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id));
+  const published = plans.filter(plan => plan.status === 'Published');
+  const startClasses = ordered.filter(item => published.some(plan => !unavailableReason(item, plan)));
+  const resolvedStartId = startClassId || startClasses[0]?.id || "";
+  const validStart = startClasses.some(item => item.id === resolvedStartId);
+  const startIndex = validStart ? ordered.findIndex(item => item.id === resolvedStartId) : -1;
+  const included = plans.filter(plan => plan.status === 'Published' && !excludedPlanIds.has(plan.id));
+  const distribution = distributeSequence(startIndex < 0 ? [] : ordered.slice(startIndex), included, new Set());
+  const rows = plans.map((plan, index) => {
+    const selected = plan.status === 'Published' && !excludedPlanIds.has(plan.id);
+    const assigned = selected ? distribution.find(row => row.plan?.id === plan.id) : undefined;
+    return { plan, position: index + 1, selected, item: assigned?.item, alreadyApplied: assigned?.alreadyApplied ?? false };
+  });
+  const assigned = rows.filter(row => row.item).length;
+  return { rows, startClasses, startClassId: resolvedStartId, validStart, selectedCount: included.length, assigned, missing: included.length - assigned, assignments: sequenceAssignments(distribution) };
+}

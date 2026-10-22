@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Check, Eye, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { FormField, Input, SearchInput, Select, Textarea } from ".";
+import { Button, Dialog, FormField, Input, SearchInput, Select, Textarea } from ".";
 
 const meta = { title: "Components/Core/Fields", tags: ["autodocs"], parameters: { layout: "centered" } } satisfies Meta;
 export default meta;
@@ -11,6 +11,9 @@ const frame = (children: ReactNode) => <div style={{ width: 320, display: "grid"
 export const Default: Story = { render: () => frame(<FormField label="Name" required hint="Use the student's full name."><Input placeholder="Enter a name" /></FormField>) };
 export const Search: Story = { render: () => frame(<FormField label="Search"><SearchInput placeholder="Search resources" /></FormField>) };
 export const SelectField: Story = { render: () => frame(<FormField label="Level"><Select defaultValue="A1"><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option></Select></FormField>) };
+const startingDates = <FormField label="Start sequence on"><Select defaultValue="2026-10-06"><option value="2026-10-06">Oct 6, 2026 · Tue · 11:00</option><option value="2026-10-08">Oct 8, 2026 · Thu · 11:00</option><option value="2026-10-13">Oct 13, 2026 · Tue · 11:00</option></Select></FormField>;
+export const SelectInDialog: Story = { render: () => <Dialog title="Choose starting class" trigger={<Button>Open starting dates</Button>}>{startingDates}</Dialog> };
+export const SelectInDialogDark: Story = { render: () => <div data-theme="dark"><Dialog title="Choose starting class" trigger={<Button>Open starting dates</Button>}>{startingDates}</Dialog></div> };
 export const Invalid: Story = { render: () => frame(<FormField label="Instructions" error="This field is required."><Textarea invalid placeholder="Describe how this resource should be used" /></FormField>) };
 export const Disabled: Story = { render: () => frame(<FormField label="Name"><Input disabled value="Locked value" readOnly /></FormField>) };
 export const States: Story = { render: () => frame(<>
