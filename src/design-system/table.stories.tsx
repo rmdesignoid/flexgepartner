@@ -12,4 +12,5 @@ function Example({ twoLines = false }: { twoLines?: boolean }) {
 }
 export const Default: Story = { render: () => <Example /> };
 export const TwoLines: Story = { render: () => <Example twoLines /> };
+export const WidePadding: Story = { render: () => <Table cellPadding="wide"><TableHeader><TableRow><TableHead>Sequence</TableHead><TableHead align="right">Lesson plans</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Travel and Getting Around</TableCell><TableCell align="right">6 Lesson Plans</TableCell></TableRow></TableBody></Table> };
 export const CellStates: Story = { render: () => <Table><TableCaption>Cell states and compositions</TableCaption><TableHeader><TableRow><TableHead>State</TableHead><TableHead>Editable value</TableHead></TableRow></TableHeader><TableBody>{(["default", "hover", "active", "selected"] as const).map(state => <TableRow state={state} key={state}><TableCell>{state}</TableCell><TableCell><Input aria-label={`Value for ${state}`} defaultValue="Editable" /></TableCell></TableRow>)}</TableBody></Table> };

@@ -123,6 +123,8 @@ em alterações próprias e revisadas visualmente.
 
 ## Comandos
 
+For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Library lateral spacing: space-6 in headers and cells, with body cells reducing to space-4 at viewport widths up to 1200px. See the WidePadding Table story. The default table spacing is unchanged.
+
 - `npm run storybook`: abrir a documentação local.
 - `npm run build-storybook`: gerar a versão estática.
 - `npm run test:design-system`: validar componentes e paleta.

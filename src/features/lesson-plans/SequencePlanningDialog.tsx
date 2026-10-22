@@ -33,10 +33,12 @@ function SequencePlanRow({ row, groupTitle, onIncludedChange }: { row: ReturnTyp
 export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequence, onViewPlanner }: BulkPlanningProps & { sequence: Sequence; trigger: ReactElement }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<'select' | 'distribute'>('select');
-  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const distributionHelpRef = useRef<HTMLParagraphElement>(null);
+  const recurrenceSearchRef = useRef<HTMLInputElement>(null);
   const destinationsRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    stepHeadingRef.current?.focus();
+    if (step === 'select') recurrenceSearchRef.current?.focus();
+    else distributionHelpRef.current?.focus();
     if (destinationsRef.current) destinationsRef.current.scrollTop = 0;
   }, [step]);
   const [query, setQuery] = useState("");
@@ -149,10 +151,10 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
     {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying sequence" applyingDescription="Preparing lesson plans for the selected classes." successTitle={confirmation?.unassigned ? "Sequence partially applied" : "Sequence applied"} successMessage={confirmation ? sequence.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class" : " classes") + " across " + confirmation.recurrences + (confirmation.recurrences === 1 ? " recurrence." : " recurrences.") + (confirmation.unassigned ? " " + confirmation.unassigned + (confirmation.unassigned === 1 ? " lesson plan was" : " lesson plans were") + " left unassigned." : "") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> : <div className="sequence-planning-workflow"><div className="bulk-layout">
       <section ref={destinationsRef} className="sequence-destinations" aria-label={step === 'select' ? 'Recurring classes' : 'Lesson plan distribution'}>
           <Stepper label="Sequence planning progress" value={step} items={[{ value: 'select', label: 'Select recurrences' }, { value: 'distribute', label: 'Distribute lesson plans' }]} />
-          <div className="sequence-step-heading"><h3 ref={stepHeadingRef} tabIndex={-1}>{step === 'select' ? 'Select recurrences' : 'Distribute lesson plans'}</h3><p>{step === 'select' ? 'Choose one or more students or groups.' : classSelectionHelp}</p></div>
+          {step === 'distribute' && <div className="sequence-step-heading"><p ref={distributionHelpRef} tabIndex={-1}>{classSelectionHelp}</p></div>}
           {step === 'select' && <><div className="sequence-toolbar bulk-list-toolbar">
             <div className="bulk-filter-bar">
-              <Input aria-label="Search recurrences" placeholder="Search student or group" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
+              <Input ref={recurrenceSearchRef} aria-label="Search recurrences" placeholder="Search student or group" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
               <CalendarFilterPopover filters={filters} onApply={next => { setFilters(next); resetSelection(); }} options={optionsFromClasses(allGroups.flatMap(group => group.classes))} />
             </div>
             <div className="bulk-selection-bar sequence-selection-bar">
@@ -167,12 +169,12 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
             content: <div className="sequence-series-content">
               <div className="sequence-plan-toolbar">
                 <div className="sequence-plan-summary"><strong>Lesson plans</strong><p className="sequence-distribution-summary" role="status">{group.selectedCount} selected · {group.assigned} scheduled{group.rows.some(row => row.alreadyApplied) ? " · " + group.rows.filter(row => row.alreadyApplied).length + " already applied" : ""}</p></div>
-                <FormField label="Start sequence on" error={group.selectedCount > 0 && !group.validStart ? "Choose an available starting class." : undefined}>
+                <div className="sequence-start-field"><FormField label="Start sequence on" orientation="horizontal" error={group.selectedCount > 0 && !group.validStart ? "Choose an available starting class." : undefined}>
                   <Select aria-label={"Start sequence on for " + group.title} value={group.startClassId} disabled={!group.startClasses.length} onChange={event => changeStart(group.id, event.target.value)}>
                     {!group.validStart && <option value={group.startClassId}>{group.startClassId ? "Selected class is no longer available" : "No eligible classes"}</option>}
                     {group.startClasses.map(item => <option key={item.id} value={item.id}>{classDateLabel(item)}</option>)}
                   </Select>
-                </FormField>
+                </FormField></div>
               </div>
               {group.missing > 0 && <p className="sequence-warning" role="status">{group.missing} selected lesson {group.missing === 1 ? "plan has" : "plans have"} no eligible class from this starting date. Choose an earlier start or select fewer plans.</p>}
               {!group.selectedCount && <p className="sequence-distribution-summary" role="status">No lesson plans selected for this recurrence.</p>}

@@ -6,10 +6,10 @@
 .lesson-sequences-topic { width:227px; }
 .lesson-sequences-list { min-height:0;overflow:auto; }
 .lesson-sequences-table { width:100%;min-width:900px;table-layout:fixed; }
-.lesson-sequences-table .ds-table-head { height:40px;padding:2px var(--ds-space-4);font-weight:400; }
+.lesson-sequences-table .ds-table-head { height:40px;padding-block:2px;font-weight:400; }
 .lesson-sequences-table .ds-table-head:nth-child(2) { width:216px; }
 .lesson-sequences-table .ds-table-head:nth-child(3) { width:204px; }
-.lesson-sequences-table .ds-table-cell { height:144px;padding:var(--ds-space-4); }
+.lesson-sequences-table .ds-table-cell { height:144px;padding-block:var(--ds-space-4); }
 .lesson-sequence-identity { display:flex;align-items:center;gap:var(--ds-space-2);min-width:0; }
 .lesson-sequence-copy { display:flex;flex:1;flex-direction:column;gap:var(--ds-space-1);min-width:0; }
 .lesson-sequence-copy strong { overflow:hidden;color:var(--ds-foreground);font-size:var(--ds-font-size-sm);font-weight:var(--ds-font-weight-medium);text-overflow:ellipsis;white-space:nowrap; }

@@ -560,7 +560,7 @@ export const coreCatalog: CatalogEntry[] = [
 
     "example": "<Table><TableCaption>Students</TableCaption><TableHeader><TableRow><TableHead>Name</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Ana Martins</TableCell></TableRow></TableBody></Table>",
 
-    "guidance": "Table provides structure and styles. Consumers control data, sorting and selection. TableHead uses scope and aria-sort; name checkboxes and actions. Use description for a second line and compose cells with Avatar, Badge, Button or Input. Small screens support horizontal scrolling.",
+    "guidance": "Table provides structure and styles. Use cellPadding=wide for page lists: space-6 horizontal padding, with body cells using space-4 at viewport widths up to 1200px. Consumers control data, sorting and selection. TableHead uses scope and aria-sort; name checkboxes and actions. Use description for a second line and compose cells with Avatar, Badge, Button or Input. Small screens support horizontal scrolling.",
 
     "figmaNode": "288:172340"
 

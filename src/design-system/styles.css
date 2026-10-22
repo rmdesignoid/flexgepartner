@@ -321,6 +321,8 @@
 .ds-table { width:100%;border-collapse:collapse;border-spacing:0;color:var(--ds-foreground);font-family:var(--ds-font-sans);font-size:14px;line-height:21px;letter-spacing:.005em; }
 
 .ds-table-head,.ds-table-cell { height:36px;padding:7.5px 8px;vertical-align:middle;border-bottom:1px solid var(--ds-border);font-weight:400;text-align:left; }
+.ds-table--wide-padding > :is(thead,tbody,tfoot) > tr > :is(th,td) { padding-inline:var(--ds-space-6); }
+@media(max-width:1200px) { .ds-table--wide-padding > tbody > tr > td { padding-inline:var(--ds-space-4); } }
 
 .ds-table-align-right { text-align:right; }
 
