@@ -1,4 +1,5 @@
 "use client";
+import { StudentAppView } from "../src/features/student-app/StudentAppView";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../src/features/planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../src/features/planner/filter-model";
 import { createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
@@ -2124,93 +2125,6 @@ function StudentsView() {
   );
 }
 
-function StudentAppView() {
-  return (
-    <section className="student-app-screen" aria-label="Student App">
-      <header className="student-app-header">
-        <div className="student-app-header__copy">
-          <h1>Student App</h1>
-          <p>Ambiente de estudo dos seus alunos (Web e Mobile)</p>
-        </div>
-        <div className="student-app-header__actions">
-          <button className="student-app-header__icon" type="button" aria-label="Notifications"><Bell size={16} /></button>
-          <button className="student-app-header__icon" type="button" aria-label="Student App settings"><Settings size={16} /></button>
-          <button className="student-app-header__profile" type="button" aria-label="Open profile menu"><span className="avatar">AM</span><ChevronDown size={13} /></button>
-        </div>
-      </header>
-      <div className="student-app-screen__body">
-        <div className="student-app-content">
-          <div className="student-app-hero-area">
-          <section className="student-app-hero" aria-labelledby="student-app-hero-title">
-            <div className="student-app-hero__copy">
-              <h2 id="student-app-hero-title">Everything your students need<br />to keep learning</h2>
-              <p>The Student App is your students’ learning environment. They can access their course, join live classes, track their progress, and review available lessons and activities—all in one place.</p>
-              <div className="student-app-hero__actions">
-                <button className="student-app-button student-app-button--primary" type="button">Open Student App Web</button>
-                <button className="student-app-button student-app-button--outline" type="button">Preview as a student</button>
-              </div>
-              <section className="student-app-hero__share" aria-labelledby="student-app-share-title">
-                <h3 id="student-app-share-title">Share the Student App with your students</h3>
-                <div className="student-app-hero__share-list" aria-label="Student App access links">
-                  <article className="student-app-hero__share-row">
-                    <div className="student-app-hero__share-details"><span className="student-app-hero__share-icon"><img src="/student-app/figma-apple-logo.svg" alt="" /></span><span><strong>Download for iOS</strong><small>Share the App Store download link</small></span></div>
-                    <button className="student-app-hero__copy-button" type="button"><Copy size={14} />Copy App Store link</button>
-                  </article>
-                  <article className="student-app-hero__share-row">
-                    <div className="student-app-hero__share-details"><span className="student-app-hero__share-icon"><img src="/student-app/figma-android-logo.svg" alt="" /></span><span><strong>Download for Android</strong><small>Share the App Store download link</small></span></div>
-                    <button className="student-app-hero__copy-button" type="button"><Copy size={14} />Copy Google Play link</button>
-                  </article>
-                  <article className="student-app-hero__share-row">
-                    <div className="student-app-hero__share-details"><span className="student-app-hero__share-icon student-app-hero__share-icon--web"><Monitor size={16} /></span><span><strong>Access on the Web</strong><small>Share the Web App link</small></span></div>
-                    <button className="student-app-hero__copy-button" type="button"><Copy size={14} />Copy web access link</button>
-                  </article>
-                </div>
-              </section>
-            </div>
-            <div className="student-app-hero__visual" aria-hidden="true">
-              <img className="student-app-hero__composite" src="/student-app/student-app-hero-composite.png" alt="" />
-            </div>
-          </section>
-          </div>
-
-          <section className="student-app-course-library" aria-labelledby="student-app-course-library-title">
-            <div className="student-app-course-library__tabs" role="tablist" aria-label="Student App content areas">
-              <button className="student-app-course-library__tab is-active" type="button" role="tab" aria-selected="true">Flexge Courses</button>
-              <button className="student-app-course-library__tab" type="button" role="tab" aria-selected="false">Exercise library</button>
-              <button className="student-app-course-library__tab" type="button" role="tab" aria-selected="false">AI-Exercises Studio <span className="student-app-beta">BETA</span></button>
-            </div>
-            <div className="student-app-course-library__heading">
-              <div>
-                <h2 id="student-app-course-library-title">Teens/Adults courses</h2>
-                <p>Choose a level to preview the learning path available to your students.</p>
-              </div>
-              <div className="student-app-course-library__audience">Kids courses</div>
-            </div>
-            <div className="student-app-levels" role="tablist" aria-label="Course levels">
-              {['PRE A1', 'A1', 'A1+', 'A2', 'A2+', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C2', 'D', 'A'].map((level, index) => (
-                <button key={level} className={`student-app-level${index === 0 ? ' is-active' : ''}`} type="button" role="tab" aria-selected={index === 0}>{index === 0 ? <><small>PRE</small>A1</> : level}</button>
-              ))}
-            </div>
-            <div className="student-app-course-summary">
-              <div><strong>Average Course duration: 30h</strong><p>To understand very basic structures of the language, such as greetings, numbers, and personal information. Develop skills such as asking for information, buying and ordering items from a shop or restaurant, and responding to simple questions with short answers.</p></div>
-              <div className="student-app-course-summary__actions"><button className="outline-button" type="button"><FileText size={14} />Academic Plans</button><button className="outline-button" type="button"><FileText size={14} />Lesson Plans</button></div>
-            </div>
-            <div className="student-app-modules">
-              {[['Module 1', 'Let’s Practice English!', 'linear-gradient(135deg, #dff4ff, #91c7eb)'], ['Module 2', 'More About Us', 'linear-gradient(135deg, #f3e8ff, #c4b5fd)'], ['Module 3', 'Greetings and Introductions', 'linear-gradient(135deg, #e0f2fe, #60a5fa)'], ['Module 4', 'How Many Meals Do You Eat per Day?', 'linear-gradient(135deg, #dcfce7, #86efac)']].map(([label, title, background]) => (
-                <article className="student-app-module-card" key={label}>
-                  <button className="student-app-module-card__toggle" type="button" aria-label={`Expand ${label}`}><ChevronDown size={18} /></button>
-                  <div className="student-app-module-card__copy"><span>{label}</span><h3>{title}</h3></div>
-                  <div className="student-app-module-card__art" style={{ background }} aria-hidden="true"><div /><div /><div /></div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 type ScheduleDraft = { type: "individual" | "group" | "custom" | "task" | "away" | "other"; student: { name: string; email: string } | null; group: { name: string; students: number } | null; customStudents: string[]; otherStudents: string[]; otherTeachers: string[]; title: string; taskDescription: string; observation: string; teacher: string; date: string; start: string; end: string; allDay: boolean; allDayEndDate: string; repeats: boolean; repeatDays: string[]; repeatInterval: number; repeatUnit: "Week" | "Month"; endsOn: boolean; endDate: string };
 const emptyScheduleDraft = (date = "2026-09-02", start = "12:00"): ScheduleDraft => ({ type: "individual", student: null, group: null, customStudents: [], otherStudents: [], otherTeachers: [], title: "", taskDescription: "", observation: "", teacher: "", date, start, end: minutesToScheduleTime(Math.min(scheduleTimeToMinutes(start) + 60, 21 * 60)), allDay: false, allDayEndDate: date, repeats: false, repeatDays: ["W-3"], repeatInterval: 1, repeatUnit: "Week", endsOn: false, endDate: "" });
 const scheduleStudents = [
@@ -3046,7 +2960,7 @@ export default function Home() {
           }} onOpenClass={id => {
             const event = events.find(item => String(item.id) === id);
             if (event) { setActiveModule("planner"); setPlanningSelection({ event, date: reportingDate(event) }); setSelectedEvent(null); }
-          }} /> : activeModule === "aiConversation" ? <AIConversationView /> : activeModule === "classReporting" ? <ClassReportingView events={events} /> : activeModule === "teacherHours" ? <TeacherHoursView /> : activeModule === "resources" ? <ResourcesView /> : activeModule === "resourcesV2" ? <ResourcesV2View /> : activeModule === "students" ? <StudentsView /> : activeModule === "studentApp" ? <StudentAppView /> : <>
+          }} /> : activeModule === "aiConversation" ? <AIConversationView /> : activeModule === "classReporting" ? <ClassReportingView events={events} /> : activeModule === "teacherHours" ? <TeacherHoursView /> : activeModule === "resources" ? <ResourcesView /> : activeModule === "resourcesV2" ? <ResourcesV2View /> : activeModule === "students" ? <StudentsView /> : activeModule === "studentApp" ? <StudentAppView darkMode={darkMode} /> : <>
           <div className="calendar-toolbar">
             <div className="toolbar-left">
               <CalendarViewTabs value={calendarPresentation} onValueChange={changeCalendarPresentation} />

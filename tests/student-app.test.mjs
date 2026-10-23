@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
+import test from 'node:test';
+import ts from 'typescript';
+const context = createContext({ exports: {}, Set });
+runInContext(ts.transpileModule(readFileSync(new URL('../src/features/student-app/data.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
+const { phases, modules, grammarDistribution, phaseSelection, toggleHomework } = context.exports;
+test('Module 1 preserves both original phases, exercise order and checkpoints', () => {
+  assert.equal(modules.length, 4);
+  assert.equal(phases[0].exercises.length, 13);
+  assert.equal(phases[1].exercises.length, 4);
+  assert.equal(phases[0].exercises[0].title, 'First Words');
+  assert.equal(phases[0].exercises.at(-1).title, 'Let’s Write');
+  assert.equal(phases[1].exercises.at(-1).title, 'The Negative Form');
+  assert.equal(new Set(phases.flatMap(phase => phase.exercises.map(item => item.id))).size, 17);
+  for (const phase of phases) assert.ok(phase.checkpoint.length > 0);
+  for (const grammar of grammarDistribution) assert.equal(grammar.module, grammar.phase1 + grammar.phase2);
+});
+test('phase homework selection supports mixed state and does not change other phases', () => {
+  const first = Array.from(phases[0].exercises, item => item.id);
+  const second = Array.from(phases[1].exercises, item => item.id);
+  const initial = new Set([second[0]]);
+  assert.equal(phaseSelection(first, initial), false);
+  const partial = toggleHomework(initial, [first[0]], true);
+  assert.equal(phaseSelection(first, partial), 'indeterminate');
+  const selected = toggleHomework(partial, first, true);
+  assert.equal(phaseSelection(first, selected), true);
+  assert.equal(selected.has(second[0]), true);
+  const cleared = toggleHomework(selected, first, false);
+  assert.deepEqual([...cleared], [second[0]]);
+  assert.deepEqual([...initial], [second[0]], 'updates preserve the previous state');
+});
