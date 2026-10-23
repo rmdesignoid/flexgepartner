@@ -82,7 +82,7 @@ label.bulk-class { cursor:pointer; }
 .bulk-destinations--selection > .bulk-list-toolbar { flex-shrink:0;padding-bottom:0;box-shadow:none; }
 .bulk-destinations--selection .bulk-filter-bar { margin-bottom:0; }
 .bulk-planning-footer { display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-3);flex-wrap:wrap;width:100%;min-width:0; }
-.bulk-footer-selection { flex:1;min-width:0; }
+.bulk-list-summary { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--ds-space-2);min-height:var(--ds-space-8);flex-shrink:0; }
 .bulk-footer-actions { display:flex;align-items:center;justify-content:flex-end;gap:var(--ds-space-2);margin-left:auto;flex-wrap:wrap; }
 .bulk-selection-overlay { width:min(400px,calc(100vw - 24px)); }
 .bulk-selection-popover { display:grid;gap:var(--ds-space-1);min-width:0; }

@@ -7,7 +7,7 @@ import ts from 'typescript';
 const require = createRequire(import.meta.url);
 const compile = path => ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 function load(path, dependencies = {}) {
-  const context = createContext({ exports: {}, require: name => name in dependencies ? dependencies[name] : name.endsWith('.css') ? {} : require(name) });
+  const context = createContext({ exports: {}, setTimeout, clearTimeout, require: name => name in dependencies ? dependencies[name] : name.endsWith('.css') ? {} : require(name) });
   runInContext(compile(path), context);
   return context.exports;
 }
@@ -45,6 +45,24 @@ function nodes(node, predicate, output = []) {
 }
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
+
+test('dismissing the selection summary keeps the planning dialog and selected recurrences', () => {
+  const { render } = harness();
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  const summary = controls(tree, 'Popover')[0];
+  // Pointer entry must not open before the trigger click (which would close it again).
+  controls(tree, 'Badge').find(node => node.props.onPointerEnter).props.onPointerEnter({ pointerType: 'mouse' });
+  tree = render();
+  assert.equal(controls(tree, 'Popover')[0].props.open, false);
+  summary.props.onOpenChange(true); tree = render();
+  tree.props.onOpenChange(false); tree = render();
+  assert.equal(tree.props.open, true);
+  assert.equal(controls(tree, 'Popover')[0].props.open, false);
+  assert.equal(controls(tree, 'Checkbox')[0].props.checked, true);
+  tree.props.onOpenChange(false); tree = render();
+  assert.equal(tree.props.open, false);
+});
 
 test('event-name search finds recurrences without trimming their class distribution', () => {
   const available = classes.map(item => ({ ...item, eventName: item.id === 'group-a-1' ? 'Speaking workshop' : 'Regular class' }));

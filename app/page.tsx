@@ -2,7 +2,7 @@
 import { StudentAppView } from "../src/features/student-app/StudentAppView";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../src/features/planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../src/features/planner/filter-model";
-import { createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
+import { createBulkPlanningTestEvents, createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
 import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, classStatusConfig } from "../src/features/planner/status";
 
 import { Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "../src/design-system";
@@ -2418,6 +2418,9 @@ export default function Home() {
       if (Array.isArray(saved)) simulation = saved.filter(item => typeof item.id === "string" && item.id.startsWith("planner-demo-") && typeof item.scheduledDate === "string" && Number.isInteger(item.startMinutes));
       else localStorage.setItem(demoEventsStorageKey, JSON.stringify(simulation));
     } catch { /* Keep the simulation usable when browser storage is unavailable. */ }
+    // Add the script's missing destinations without replacing saved classes or planning.
+    const testDestinations = createBulkPlanningTestEvents(appNow());
+    simulation = [...simulation, ...testDestinations.filter(event => !simulation.some(saved => saved.id === event.id))];
     const currentWeek = startOfWeek(appNow());
     setDemoClasses(simulation.map(event => {
       const date = new Date(`${event.scheduledDate}T12:00:00`);

@@ -38,6 +38,16 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const [until, setUntil] = useState('');
   const [filters, setFilters] = useState<CalendarFilters>(emptyCalendarFilters);
   const [selectionOpen, setSelectionOpen] = useState(false);
+  useEffect(() => {
+    if (!selectionOpen) return;
+    // Handle the top overlay before the two Radix layer versions receive Escape.
+    const dismissSummary = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault(); event.stopImmediatePropagation(); setSelectionOpen(false);
+    };
+    window.addEventListener('keydown', dismissSummary, true);
+    return () => window.removeEventListener('keydown', dismissSummary, true);
+  }, [selectionOpen]);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const selectionContentRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -80,6 +90,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   }
   function changeOpen(next: boolean) {
     if (isRunning()) return;
+    if (!next && selectionOpen) { setSelectionOpen(false); return; }
     setOpen(next);
     if (next) {
       const current = new Date(); const today = new Date(`${planningClock(current).date}T00:00:00`); const end = new Date(today); end.setDate(end.getDate() + 30);
@@ -124,8 +135,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
       <TableCell><PlannerClassStatuses className="bulk-class-statuses" classStatus={item.classStatus} planningStatus={item.status} /></TableCell>
     </TableRow>;
   }
-  const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={event => { if (event.pointerType !== 'touch') { keepSelectionOpen(); setSelectionOpen(true); } }} onPointerLeave={closeSelectionLater}>
-              <Popover label="Selected classes" className="bulk-selection-overlay" align="start" side="top" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>
+  const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
+              <Popover label="Selected classes" className="bulk-selection-overlay" align="end" side="bottom" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>
                 <div ref={selectionContentRef} className="bulk-selection-popover" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
                   <div className="bulk-selection-popover-heading"><strong>Selected classes ({selected.length})</strong><Button className="bulk-selection-popover-clear" variant="ghost" size="mini" onClick={clearSelection}>Clear selection</Button></div>
                   <ul className="bulk-selection-popover-list">{selectedClasses.map(item => <li key={item.id}><strong>{item.title}</strong><span>{formatDate(item.date)} · {weekday(item.date)} · {time(item.startMinutes)}</span></li>)}</ul>
@@ -134,7 +145,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
               <IconButton variant="ghost" size="mini" label="Clear selected classes" title="Clear selection" icon={<X />} onClick={clearSelection} />
             </Badge>);
   const footer = isApplying || confirmation ? undefined : <>
-    {step === 'select' && <div className="bulk-planning-footer"><div className="bulk-footer-selection">{selectionBadge}</div><div className="bulk-footer-actions">
+    {step === 'select' && <div className="bulk-planning-footer"><div className="bulk-footer-actions">
       <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
       <Button ref={applyButtonRef} disabled={!selected.length} onClick={apply}>{selected.length ? "Apply to " + selected.length + (selected.length === 1 ? " class" : " classes") : "Apply to classes"}</Button>
     </div></div>}
@@ -152,7 +163,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
             <CalendarFilterPopover filters={filters} onApply={setFilters} options={optionsFromClasses(classes)} />
           </div>
           </div>
-          <h4 className="bulk-available-heading">Available classes</h4>
+          <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
           {error && <p className="bulk-application-error" role="alert">{error}</p>}
           <div className="bulk-available-classes" role="region" aria-label="Filtered classes">
             {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">

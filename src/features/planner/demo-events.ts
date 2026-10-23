@@ -1,6 +1,30 @@
 /** Browser-local simulation; never writes example classes to the calendar database. */
 export const demoEventsStorageKey = 'flexge-planner-demo-events-v1';
 
+/** Extra destinations for the usability script, isolated from real calendar data. */
+export function createBulkPlanningTestEvents(reference = new Date()) {
+  const base = createDemoEvents(reference);
+  const template = base.find(event => event.groupName === 'A2 Group' && event.weekOffset === 1)!;
+  const shortSeries = [1, 2].map(weekOffset => {
+    const date = new Date(`${template.scheduledDate}T12:00:00`);
+    date.setDate(date.getDate() + (6 - date.getDay()) + (weekOffset - 1) * 7);
+    const scheduledDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return { ...template, id: `planner-demo-bulk-short-${scheduledDate}`, title: 'A1 Short Course', groupName: 'A1 Short Course',
+      scheduledDate, day: 6, weekOffset, startMinutes: 600, status: 'To Plan' as const, classPlanId: undefined,
+      description: 'Two scheduled meetings for this short course.',
+      recurrence: { ...template.recurrence, repeatDays: ['W-6'], endDate: '', seriesId: `planner-demo-bulk-short-${template.scheduledDate}` },
+    };
+  });
+  const endDate = shortSeries[1].scheduledDate;
+  return [
+    { ...template, id: `planner-demo-bulk-canceled-${template.scheduledDate}`, title: 'A2 Review',
+      startMinutes: 900, classStatus: 'Canceled' as const, status: 'To Plan' as const, classPlanId: undefined,
+      recurrence: { ...template.recurrence, repeats: false, repeatDays: [], endsOn: false, endDate: '', seriesId: undefined },
+    },
+    ...shortSeries.map(event => ({ ...event, recurrence: { ...event.recurrence, endDate } })),
+  ];
+}
+
 export function createDemoEvents(reference = new Date()) {
   const week = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate(), 12);
   week.setDate(week.getDate() - week.getDay());
