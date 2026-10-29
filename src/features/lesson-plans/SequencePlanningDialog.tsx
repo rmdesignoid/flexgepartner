@@ -20,7 +20,6 @@ const classSelectionHelp = "Select the lesson plans to include and choose a star
 const clockLabel = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
 
 const classDateLabel = (item: { date: string; startMinutes: number }) => `${dateLabel(item.date)} · ${new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" })} · ${clockLabel(item.startMinutes)}`;
-const classScheduleLabel = (item: { date: string; startMinutes: number; duration: number }) => `${classDateLabel(item)}–${clockLabel(item.startMinutes + item.duration)}`;
 
 function SequencePlanRow({ row, groupTitle, onIncludedChange }: { row: ReturnType<typeof scheduleSequencePlans>["rows"][number]; groupTitle: string; onIncludedChange: (planId: string, included: boolean) => void }) {
   const published = row.plan.status === 'Published';
@@ -28,7 +27,7 @@ function SequencePlanRow({ row, groupTitle, onIncludedChange }: { row: ReturnTyp
     <label className="sequence-plan-choice">
       <Checkbox checked={row.selected} disabled={!published || row.unavailable} aria-label={"Include lesson plan " + row.plan.title + " for " + groupTitle} onCheckedChange={checked => onIncludedChange(row.plan.id, checked === true)} />
       {row.plan.thumbnail && <img className="sequence-plan-image" src={"/lesson-plans/" + row.plan.thumbnail} width={56} height={40} alt="" />}
-      <span className="sequence-plan-copy"><strong>{row.position}. {row.plan.title}</strong><span className="sequence-plan-date">{!published ? "Publish this lesson plan to include it" : row.unavailable ? "No eligible class available" : !row.selected ? "Not included" : row.item ? classScheduleLabel(row.item) : "No eligible class available"}</span>{row.replacement && row.item && <span className="sequence-plan-replacement">Replaces: {row.item.planTitle ?? 'Custom lesson plan'}</span>}</span>
+      <span className="sequence-plan-copy"><strong>{row.position}. {row.plan.title}</strong><span className="sequence-plan-date">{!published ? "Publish this lesson plan to include it" : row.unavailable ? "No eligible class available" : !row.selected ? "Not included" : row.item ? classDateLabel(row.item) : "No eligible class available"}</span>{row.replacement && row.item && <span className="sequence-plan-replacement">Replaces: {row.item.planTitle ?? 'Custom lesson plan'}</span>}</span>
     </label>
   </Card></li>;
 }
