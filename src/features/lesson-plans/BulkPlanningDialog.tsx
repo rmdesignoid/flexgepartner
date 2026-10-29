@@ -8,6 +8,8 @@ import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/Calendar
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlannerClassStatuses } from "../planner/status";
 import { PlanningApplicationFeedback } from "./PlanningApplicationFeedback";
+import { confirmedClassSummaries, type AppliedClassSummary, type ApplicationSummaryGroup } from "./application-summary";
+import { AppliedClassesSummary } from "./AppliedClassesSummary";
 import { useSimulatedApplication } from "./useSimulatedApplication";
 import type { LessonPlan } from './data';
 import { classFingerprint, currentPlanLabel, matchesClassSearch, planningClock, unavailableReason, type Application, type ApplicationRequest, type ApplicationResult, type PlannerClass } from './bulk-planning';
@@ -52,8 +54,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const selectionContentRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
-  const [confirmation, setConfirmation] = useState<{ classes: number; firstClassId: string } | null>(null);
-  const completedResults = useRef<ApplicationResult[]>([]);
+  const [confirmation, setConfirmation] = useState<{ classes: number; firstClassId: string; groups: ApplicationSummaryGroup[] } | null>(null);
+  const [completedResults, setCompletedResults] = useState<AppliedClassSummary[]>([]);
   const [error, setError] = useState("");
   const applyButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (error) applyButtonRef.current?.focus(); }, [error]);
@@ -95,7 +97,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     if (next) {
       const current = new Date(); const today = new Date(`${planningClock(current).date}T00:00:00`); const end = new Date(today); end.setDate(end.getDate() + 30);
       setPeriodAnchor(today); setFrom(localDate(today)); setUntil(localDate(end)); setQuery(''); setFilters(emptyCalendarFilters);
-      setSelected([]); setConfirmation(null); completedResults.current = []; setError(""); setSelectionOpen(false); setStep(history ? 'history' : 'select');
+      setSelected([]); setConfirmation(null); setCompletedResults([]); setError(""); setSelectionOpen(false); setStep(history ? 'history' : 'select');
     }
   }
   function openClass(id: string) { setOpen(false); onOpenClass(id); }
@@ -107,7 +109,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
       try {
         const nextResults = applyRef.current(plan, requests);
         const successes = nextResults.filter(result => result.success);
-        completedResults.current = [...new Map([...completedResults.current, ...successes].map(result => [result.id, result])).values()];
+        const savedClasses = [...new Map([...completedResults, ...confirmedClassSummaries(classes, requests.map(request => ({ request, plan })), successes)].map(result => [result.id, result])).values()];
+        setCompletedResults(savedClasses);
         const failure = nextResults.find(result => !result.success);
         if (failure || nextResults.length !== requests.length || !nextResults.length) {
           const successIds = new Set(successes.map(result => result.id));
@@ -115,8 +118,8 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
           setError((successes.length ? successes.length + " of " + requests.length + " classes updated. " : "") + (failure?.message || "Could not apply the lesson plan. Review your selection and try again."));
           return;
         }
-        const completed = completedResults.current;
-        setConfirmation({ classes: completed.length, firstClassId: [...completed].sort((a, b) => a.date.localeCompare(b.date))[0].id });
+        const completed = [...savedClasses].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes);
+        setConfirmation({ classes: completed.length, firstClassId: completed[0].id, groups: [{ id: "applied", classes: completed }] });
       } catch { setError("Could not apply the lesson plan. Please try again."); }
     });
   }
@@ -152,7 +155,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" bodyPadding={isApplying || confirmation ? "default" : "none"} hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
-    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> :
+    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." groups={confirmation?.groups} onOpenClass={id => { setOpen(false); onOpenClass(id); }} successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> :
     <div className="bulk-layout" data-step={step}>
       <section ref={destinationsRef} className={`bulk-destinations${step === 'select' ? ' bulk-destinations--selection' : ''}`} aria-label="Destination classes">
         {step === 'select' && <>
@@ -164,7 +167,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
           </div>
           </div>
           <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
-          {error && <p className="bulk-application-error" role="alert">{error}</p>}
+          {error && <><p className="bulk-application-error" role="alert">{error}</p>{completedResults.length > 0 && <AppliedClassesSummary groups={[{ id: 'saved', classes: completedResults }]} onOpenClass={id => { setOpen(false); onOpenClass(id); }} />}</>}
           <div className="bulk-available-classes" role="region" aria-label="Filtered classes">
             {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">
               <colgroup><col style={{ width: 36 }} /><col style={{ width: 136 }} /><col /><col style={{ width: 236 }} /></colgroup>

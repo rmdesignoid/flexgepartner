@@ -14,6 +14,18 @@ runInContext(ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.Rea
 const api = context.exports;
 const render = (component, props, children) => renderToStaticMarkup(React.createElement(component, props, children));
 
+test('inline alerts expose urgency, preserve status override and compose readable content', () => {
+  const content = [React.createElement(api.AlertTitle, { key: 'title' }, 'Already applied'), React.createElement(api.AlertDescription, { key: 'description' }, 'No changes needed.')];
+  assert.match(render(api.Alert, {}, content), /role="alert"/);
+  const html = render(api.Alert, { role: 'status', variant: 'destructive', 'aria-label': 'Series status' }, content);
+  assert.match(html, /role="status"/);
+  assert.match(html, /ds-alert--destructive/);
+  assert.match(html, /aria-label="Series status"/);
+  assert.match(html, /<h4[^>]*>Already applied/);
+  assert.match(html, /No changes needed/);
+  assert.doesNotMatch(html, /variant=/);
+});
+
 test('stepper exposes one current stage and labels completed stages without adding navigation controls', () => {
   const items = [{ value: 'select', label: 'Select recurrences' }, { value: 'distribute', label: 'Distribute lesson plans' }];
   const html = render(api.Stepper, { items, value: 'distribute', label: 'Sequence planning progress' });

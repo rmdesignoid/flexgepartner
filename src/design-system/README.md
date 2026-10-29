@@ -157,3 +157,11 @@ Use `hideHeader` for centered task states with a visible title in the body; the 
 Popover and menu controls in a Dialog footer inherit the same overlay layer as controls in its body. Use `side="top"` for footer popovers so their contents open above the actions. See `DialogFooterPopover` in the extended stories.
 
 Select menus also inherit the enclosing Dialog layer, in both the body and footer, keeping options visible and interactive above the modal. No feature-level z-index override is needed. See `SelectInDialog` and `SelectInDialogDark` in the Fields stories.
+
+### Compact fields
+Use `FormField density="compact"` for secondary controls with a smaller, muted, regular-weight label. With `orientation="horizontal"`, the label takes its intrinsic width and sits space-2 from the control. Labels, required markers and error associations remain intact. See Compact and CompactDark in the Fields stories.
+
+### Inline alerts
+Use `Alert`, `AlertTitle` and `AlertDescription` for contextual messages beside the affected content, following the shadcn composition with Flexge tokens. Supply an optional decorative icon. The default `role="alert"` is for urgent messages; use `role="status"` for routine updates. `variant="destructive"` indicates an error. Alerts have no interactive, loading or disabled state. See `alert.stories.tsx` for default, iconless, destructive and dark examples.
+
+Use `density="compact"` for alerts inside dense accordions: space-2 vertical padding and xs typography. Use `variant="warning"` for unavailable destinations (amber background) and `variant="info"` for routine notices (primary soft background). Both variants use semantic theme tokens; see the CompactWarning/CompactInfo light and dark stories.

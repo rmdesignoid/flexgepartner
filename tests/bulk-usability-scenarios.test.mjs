@@ -60,5 +60,5 @@ test('short course applies only the first two actual sequence plans and leaves t
   assert.equal(result.rows[2].item, undefined);
   assert.ok(bulk.reviewSequenceApplications(classes, result.assignments).every(item => item.success));
   const applied = short.map((item, index) => ({ ...item, sourceId: routines.plans[index].id, sourceVersion: routines.plans[index].updatedAt }));
-  assert.equal(scheduleSequencePlans(applied, routines.plans, new Set()).assignments.length, 0);
+  assert.equal(scheduleSequencePlans(applied, routines.plans, new Set()).assignments.length, 2);
 });

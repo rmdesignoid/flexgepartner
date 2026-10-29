@@ -20,20 +20,21 @@ const sequence = { id: 'example', title: 'Example sequence', description: 'Two c
 const classes = ['group-a', 'group-b'].flatMap((seriesId, index) => [0, 1, 2].map(day => ({ id: `${seriesId}-${day}`, title: index ? 'B1 Group' : 'A2 Group', date: `2026-10-${21 + day}`, startMinutes: 600, duration: 60, status: 'To Plan', classStatus: 'Scheduled', version: '1', recurrence: { repeats: true, seriesId } })));
 function harness(availableClasses = classes) {
   let cursor = 0;
-  const values = [], applied = [];
+  const values = [], applied = [], opened = [];
   const react = { ...require('react'), useId: () => 'class-selection-help', useState(initial) { const index = cursor++; if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial; return [values[index], next => { values[index] = typeof next === 'function' ? next(values[index]) : next; }]; }, useRef(initial) { const index = cursor++; return values[index] ?? (values[index] = { current: initial }); }, useEffect() { cursor++; } };
-  const ds = Object.fromEntries(['Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
+  const ds = Object.fromEntries(['Alert', 'AlertTitle', 'AlertDescription', 'Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
   const component = load('../src/features/lesson-plans/SequencePlanningDialog.tsx', {
     react, '@/src/design-system': ds,
     './SequenceThumbnail': { SequenceThumbnail: 'SequenceThumbnail' },
     './sequence-planning': sequenceModel, './bulk-planning': { ...bulk, planningClock: () => ({ date: '2026-10-20', minutes: 600 }) },
+    './application-summary': load('../src/features/lesson-plans/application-summary.ts'),
     '../planner/status': { PlannerClassStatuses: 'PlannerClassStatuses' },
     '../planner/CalendarFilterPopover': { CalendarFilterPopover: 'CalendarFilterPopover', emptyCalendarFilters: emptyFilters },
     '../planner/filter-model': filter, './PlanningApplicationFeedback': { PlanningApplicationFeedback: 'Feedback' },
     './useSimulatedApplication': { useSimulatedApplication: () => ({ isApplying: false, progress: 0, isRunning: () => false, start: callback => callback() }) },
   }).SequencePlanningDialog;
-  const render = () => { cursor = 0; return component({ sequence, classes: availableClasses, trigger: null, onApplySequence: assignments => { applied.push(assignments); return bulk.reviewSequenceApplications(availableClasses, assignments); } }); };
-  return { render, applied };
+  const render = () => { cursor = 0; return component({ sequence, classes: availableClasses, trigger: null, onOpenClass: id => opened.push(id), onApplySequence: assignments => { applied.push(assignments); return bulk.reviewSequenceApplications(availableClasses, assignments); } }); };
+  return { render, applied, opened };
 }
 function nodes(node, predicate, output = []) {
   if (Array.isArray(node)) { node.forEach(child => nodes(child, predicate, output)); return output; }
@@ -45,6 +46,61 @@ function nodes(node, predicate, output = []) {
 }
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
+
+test('plans without dates are unchecked and disabled, then recover when an earlier plan is excluded', () => {
+  const { render, applied } = harness([classes[0]]);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  let group = controls(tree, 'Accordion')[0].props.items[0];
+  let rows = nodes(group.content, node => node.props?.row);
+  const overflow = controls(rows[1].type(rows[1].props), 'Checkbox')[0];
+  assert.equal(overflow.props.checked, false);
+  assert.equal(overflow.props.disabled, true);
+  assert.equal(controls(group.content, 'Alert')[0].props.variant, 'info');
+  controls(rows[0].type(rows[0].props), 'Checkbox')[0].props.onCheckedChange(false);
+  tree = render(); group = controls(tree, 'Accordion')[0].props.items[0];
+  rows = nodes(group.content, node => node.props?.row);
+  const recovered = rows.find(node => node.props.row.plan.id === 'plan-2');
+  assert.equal(controls(recovered.type(recovered.props), 'Checkbox')[0].props.checked, true);
+  assert.equal(controls(recovered.type(recovered.props), 'Checkbox')[0].props.disabled, false);
+  controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
+  assert.deepEqual(Array.from(applied[0], entry => entry.plan.id), ['plan-2']);
+});
+
+test('opening a confirmed lesson closes the sequence dialog and targets that class planning', () => {
+  const { render, opened } = harness();
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
+  tree = render(); controls(tree, 'Feedback')[0].props.onOpenClass('group-a-1');
+  assert.deepEqual(opened, ['group-a-1']);
+  assert.equal(render().props.open, false);
+});
+
+test('matching plans can be reapplied without an already-applied warning', () => {
+  const existing = classes.map((item, index) => ({ ...item, sourceId: plans[index % 3]?.id, sourceVersion: plans[index % 3]?.updatedAt }));
+  const { render, applied } = harness(existing);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  const group = controls(tree, 'Accordion')[0].props.items[0];
+  assert.equal(controls(group.content, 'Alert').length, 0);
+  assert.doesNotMatch(JSON.stringify(tree), /already applied/i);
+  const apply = controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence');
+  assert.equal(apply.props.disabled, false);
+  apply.props.onClick();
+  assert.deepEqual(Array.from(applied[0], entry => [entry.request.id, entry.plan.id]), [['group-a-0', 'plan-1'], ['group-a-1', 'plan-2']]);
+  assert.equal(controls(render(), 'Feedback')[0].props.groups[0].classes.length, 2);
+  assert.doesNotMatch(JSON.stringify(tree), /No classes to update\./);
+  tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  for (const row of nodes(controls(tree, 'Accordion')[0].props.items[0].content, node => node.props?.row)) controls(row.type(row.props), 'Checkbox')[0].props.onCheckedChange(false);
+  tree = render();
+  assert.equal(controls(controls(tree, 'Accordion')[0].props.items[0].content, 'AlertTitle')[0].props.children, 'No lesson plans selected');
+});
 
 test('dismissing the selection summary keeps the planning dialog and selected recurrences', () => {
   const { render } = harness();
@@ -71,7 +127,7 @@ test('event-name search finds recurrences without trimming their class distribut
   controls(tree, 'Input')[0].props.onChange({ target: { value: ' WORKSHOP ' } }); tree = render();
   const recurrences = controls(tree, 'Checkbox');
   assert.equal(recurrences.length, 1);
-  assert.equal(recurrences[0].props['aria-label'], 'Select recurrence A2 Group');
+  assert.equal(recurrences[0].props['aria-label'], 'Select class series A2 Group');
   recurrences[0].props.onCheckedChange(true); tree = render();
   button(tree, 'Continue').props.onClick(); tree = render();
   const group = controls(tree, 'Accordion')[0].props.items[0];
@@ -86,7 +142,7 @@ test('recurrence selection includes classes beyond thirty days without a period 
   let tree = render(); tree.props.onOpenChange(true); tree = render();
   assert.equal(controls(tree, 'DateRangePicker').length, 0);
   assert.equal(controls(tree, 'CalendarFilterPopover').length, 1);
-  const recurrence = controls(tree, 'Checkbox').find(node => node.props['aria-label'] === 'Select recurrence Later group');
+  const recurrence = controls(tree, 'Checkbox').find(node => node.props['aria-label'] === 'Select class series Later group');
   assert.ok(recurrence, 'recurrences after the former thirty-day window remain available');
   recurrence.props.onCheckedChange(true); tree = render();
   button(tree, 'Continue').props.onClick(); tree = render();
@@ -151,4 +207,21 @@ test('recurrence selection precedes distribution, Back preserves plan selection 
   assert.equal(apply.props.disabled, false); apply.props.onClick();
   assert.equal(applied.length, 1);
   assert.deepEqual(Array.from(applied[0], entry => [entry.request.id, entry.plan.id]), [['group-a-1', 'plan-2']]);
+  const feedback = controls(render(), 'Feedback')[0];
+  assert.deepEqual(Array.from(feedback.props.groups, group => [group.title, Array.from(group.classes, item => [item.id, item.planTitle])]), [['A2 Group', [['group-a-1', 'Plan 2']]]]);
+});
+
+test('completion groups confirmed classes by series identity and lists unassigned plans separately', () => {
+  const available = [classes[0], ...classes.slice(3)];
+  const { render } = harness(available);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  for (const checkbox of controls(tree, 'Checkbox')) checkbox.props.onCheckedChange(true);
+  tree = render();
+  assert.match(JSON.stringify(tree), /2 of 2 class series selected/);
+  button(tree, 'Continue').props.onClick(); tree = render();
+  controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
+  const feedback = controls(render(), 'Feedback')[0];
+  assert.equal(feedback.props.successTitle, 'Sequence partially applied');
+  assert.deepEqual(Array.from(feedback.props.groups, group => [group.title, group.classes.length, Array.from(group.unassigned)]), [['A2 Group', 1, ['Plan 2']], ['B1 Group', 2, []]]);
+  assert.deepEqual(Array.from(feedback.props.groups[1].classes, item => [item.date, item.planTitle]), [['2026-10-21', 'Plan 1'], ['2026-10-22', 'Plan 2']]);
 });

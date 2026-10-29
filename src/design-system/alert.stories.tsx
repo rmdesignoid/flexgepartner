@@ -1,0 +1,14 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Info, CircleAlert } from 'lucide-react';
+import { Alert, AlertTitle, AlertDescription } from '.';
+const meta = { title: 'Components/Core/Alert', component: Alert, tags: ['autodocs'] } satisfies Meta<typeof Alert>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default: Story = { render: () => <Alert role="status"><Info aria-hidden="true" /><AlertTitle>Already applied</AlertTitle><AlertDescription>The selected lesson plans are already applied to these classes.</AlertDescription></Alert> };
+export const WithoutIcon: Story = { render: () => <Alert><AlertTitle>No lesson plans selected</AlertTitle><AlertDescription>Select a lesson plan to include in this series.</AlertDescription></Alert> };
+export const Destructive: Story = { render: () => <Alert variant="destructive"><CircleAlert aria-hidden="true" /><AlertTitle>Could not save changes</AlertTitle><AlertDescription>Try again.</AlertDescription></Alert> };
+export const Dark: Story = { render: () => <div className="ds-root" data-theme="dark"><Alert role="status"><Info aria-hidden="true" /><AlertTitle>Already applied</AlertTitle><AlertDescription>The selected lesson plans are already applied to these classes.</AlertDescription></Alert></div> };
+export const CompactWarning: Story = { render: () => <Alert role="status" density="compact" variant="warning"><Info aria-hidden="true" /><AlertTitle>1 lesson plan needs a class</AlertTitle><AlertDescription>Choose an earlier starting class or select fewer lesson plans.</AlertDescription></Alert> };
+export const CompactWarningDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Alert role="status" density="compact" variant="warning"><Info aria-hidden="true" /><AlertTitle>1 lesson plan needs a class</AlertTitle><AlertDescription>Choose an earlier starting class or select fewer lesson plans.</AlertDescription></Alert></div> };
+export const CompactInfo: Story = { render: () => <Alert role="status" density="compact" variant="info"><Info aria-hidden="true" /><AlertTitle>Already applied</AlertTitle><AlertDescription>The selected lesson plans are already applied to these classes.</AlertDescription></Alert> };
+export const CompactInfoDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Alert role="status" density="compact" variant="info"><Info aria-hidden="true" /><AlertTitle>Already applied</AlertTitle><AlertDescription>The selected lesson plans are already applied to these classes.</AlertDescription></Alert></div> };

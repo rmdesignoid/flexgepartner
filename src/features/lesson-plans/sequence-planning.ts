@@ -25,16 +25,15 @@ export function distributeSequence(classes: PlannerClass[], plans: LessonPlan[],
   return [...classes].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id)).map(item => {
     const plan = plans[cursor];
     const reason = plan ? unavailableReason(item, plan) : "";
-    const alreadyApplied = Boolean(plan && item.sourceId === plan.id && item.sourceVersion === plan.updatedAt);
     const blocked = Boolean(reason);
     const skipped = ignored.has(item.id);
-    if (skipped || blocked || !plan) return { item, plan: undefined, position: undefined, skipped, blocked, reason, alreadyApplied: false, replacement: false, outside: !plan && !skipped };
+    if (skipped || blocked || !plan) return { item, plan: undefined, position: undefined, skipped, blocked, reason, replacement: false, outside: !plan && !skipped };
     cursor++;
-    return { item, plan, position: cursor, skipped: false, blocked: false, reason: "", alreadyApplied, replacement: !alreadyApplied && needsReplacement(item), outside: false };
+    return { item, plan, position: cursor, skipped: false, blocked: false, reason: "", replacement: needsReplacement(item), outside: false };
   });
 }
 export function sequenceAssignments(rows: ReturnType<typeof distributeSequence>): SequenceAssignment[] {
-  return rows.flatMap(row => row.plan && !row.alreadyApplied ? [{ plan: row.plan, request: { id: row.item.id, fingerprint: classFingerprint(row.item) } }] : []);
+  return rows.flatMap(row => row.plan ? [{ plan: row.plan, request: { id: row.item.id, fingerprint: classFingerprint(row.item) } }] : []);
 }
 
 export function scheduleSequencePlans(classes: PlannerClass[], plans: LessonPlan[], excludedPlanIds: ReadonlySet<string>, startClassId = "") {
@@ -47,10 +46,39 @@ export function scheduleSequencePlans(classes: PlannerClass[], plans: LessonPlan
   const included = plans.filter(plan => plan.status === 'Published' && !excludedPlanIds.has(plan.id));
   const distribution = distributeSequence(startIndex < 0 ? [] : ordered.slice(startIndex), included, new Set());
   const rows = plans.map((plan, index) => {
-    const selected = plan.status === 'Published' && !excludedPlanIds.has(plan.id);
-    const assigned = selected ? distribution.find(row => row.plan?.id === plan.id) : undefined;
-    return { plan, position: index + 1, selected, item: assigned?.item, alreadyApplied: assigned?.alreadyApplied ?? false };
+    const requested = plan.status === 'Published' && !excludedPlanIds.has(plan.id);
+    const assigned = requested ? distribution.find(row => row.plan?.id === plan.id) : undefined;
+    return { plan, position: index + 1, selected: Boolean(assigned?.item), unavailable: requested && !assigned?.item, item: assigned?.item };
   });
   const assigned = rows.filter(row => row.item).length;
-  return { rows, startClasses, startClassId: resolvedStartId, validStart, selectedCount: included.length, assigned, missing: included.length - assigned, assignments: sequenceAssignments(distribution) };
+  const availableClasses = startIndex < 0 ? 0 : ordered.slice(startIndex).filter(item => included.some(plan => !unavailableReason(item, plan))).length;
+  const canScheduleMoreEarlier = validStart && assigned < included.length && startIndex > 0
+    && sequenceAssignments(distributeSequence(ordered, included, new Set())).length > assigned;
+  return { rows, startClasses, startClassId: resolvedStartId, validStart, requestedCount: included.length, selectedCount: assigned, assigned, missing: included.length - assigned, availableClasses, canScheduleMoreEarlier, assignments: sequenceAssignments(distribution) };
+}
+
+export function sequenceDistributionNotice(group: ReturnType<typeof scheduleSequencePlans>) {
+  if (!group.requestedCount) return { title: 'No lesson plans selected', description: 'Select a lesson plan below to include it in this series.' };
+  if (!group.validStart) return { title: 'No starting class available', description: 'Choose an available starting class for this series.' };
+  if (group.missing) return {
+    title: `${group.availableClasses} ${group.availableClasses === 1 ? 'class' : 'classes'} available from the selected start`,
+    description: `${group.selectedCount} of ${group.requestedCount} lesson plans are selected. The remaining ${group.missing} ${group.missing === 1 ? 'is' : 'are'} unselected because no eligible classes are available.${group.canScheduleMoreEarlier ? ' Choose an earlier starting class to apply more lesson plans.' : ''}`,
+  };
+  return null;
+}
+
+export function sequenceUnchangedClasses(classes: PlannerClass[], rows: ReturnType<typeof scheduleSequencePlans>['rows']) {
+  const scheduledIds = new Set(rows.flatMap(row => row.item ? [row.item.id] : []));
+  return classes.filter(item => !scheduledIds.has(item.id))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id));
+}
+
+export function sequenceClassRows(classes: PlannerClass[], rows: ReturnType<typeof scheduleSequencePlans>['rows']) {
+  type Entry = { kind: 'plan'; row: typeof rows[number] } | { kind: 'class'; item: PlannerClass };
+  const assigned = new Map(rows.flatMap(row => row.item ? [[row.item.id, row] as const] : []));
+  const excluded: Entry[] = rows.filter(row => !row.selected && !row.unavailable).map(row => ({ kind: 'plan', row }));
+  const missing: Entry[] = rows.filter(row => row.unavailable).map(row => ({ kind: 'plan', row }));
+  const dated: Entry[] = [...classes].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id))
+    .map(item => { const row = assigned.get(item.id); return row ? { kind: 'plan', row } : { kind: 'class', item }; });
+  return [...excluded, ...dated, ...missing];
 }

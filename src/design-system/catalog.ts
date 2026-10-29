@@ -1,6 +1,6 @@
 export type CatalogGroup = "Actions" | "Forms" | "Identity" | "Structure" | "Feedback";
 
-export type CoreName = "Stepper" | "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
+export type CoreName = "Alert" | "Stepper" | "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
 
 export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: string; variants: string; props: string; example: string; guidance: string; figmaNode: string; figmaFile?: string };
 
@@ -11,6 +11,7 @@ export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: s
 export const figmaFile = "https://www.figma.com/design/5sIAwYrLHz2GQnKg7cU9SX/Flexge-Design-System-2.0";
 
 export const coreCatalog: CatalogEntry[] = [
+{ name: "Alert", group: "Feedback", description: "Inline contextual message with an icon, title and description.", variants: "default · destructive · info · warning / regular · compact / no icon · dark", props: "variant: default | destructive | info | warning / density: regular | compact / role + div props / AlertTitle / AlertDescription", example: '<Alert role="status"><AlertTitle>Already applied</AlertTitle><AlertDescription>No changes needed.</AlertDescription></Alert>', guidance: "Use next to the affected content. Compose an optional decorative icon, AlertTitle and AlertDescription. Use role=status for routine planning updates; the default role=alert is for urgent messages. This is informational, without disabled/loading states or keyboard interaction. See alert.stories.tsx.", figmaNode: "" },
 { name: "Stepper", group: "Structure", description: "Progress through ordered task stages.", variants: "current · completed · upcoming · dark · wrapping labels", props: "items: { value, label }[] / value / label + nav props", example: '<Stepper items={steps} value="select" label="Sequence planning progress" />', guidance: "Use below the task header. The current stage exposes aria-current=step; completed stages include an accessible status. This indicator does not navigate. Provide Back and Continue actions in the task footer.", figmaNode: "" },
 { name: "Accordion", group: "Structure", description: "Expandable sections with accessible headings and independent panels.", variants: "regular · compact · multiple · controlled · uncontrolled · header actions · selected · disabled · dark", props: "items: { value, title, content, disabled, actions, selected }[] / density: regular | compact / toggleVariant: ghost | outline / value, defaultValue, onValueChange + div props", example: '<Accordion items={items} density="compact" value={expanded} onValueChange={setExpanded} />', guidance: "Enter and Space toggle each panel. Arrow keys, Home and End move between enabled headings. The heading button spans the header, with its chevron at the end. Use actions for independent switches before the chevron, outside the trigger, or put controls inside the panel. Use compact density in narrow previews to reduce header, panel and section spacing. Use selected for independent selection highlighting. Panel IDs and accessible labels are generated automatically.", figmaNode: "" },
 {
@@ -714,13 +715,13 @@ export const coreCatalog: CatalogEntry[] = [
 
     "description": "A label, control and supporting message, implemented as FormField.",
 
-    "variants": "vertical · horizontal / hint · error · required",
+    "variants": "vertical · horizontal / regular · compact / hint · error · required",
 
-    "props": "label, hint, error, required, orientation, id, children",
+    "props": "label, hint, error, required, orientation, density: regular | compact, id, children",
 
     "example": "<FormField label=\"Name\" required hint=\"Full name\"><Input required /></FormField>",
 
-    "guidance": "Import FormField to use Field. Compose one Input, Select or Textarea per field. Labels, required state, invalid state and supporting messages are associated automatically. A field is a single labeled control, not a group of fields.",
+    "guidance": "Import FormField to use Field. Compose one Input, Select or Textarea per field. Labels, required state, invalid state and supporting messages are associated automatically. A field is a single labeled control, not a group of fields. Use compact density for a smaller, muted label; horizontal compact fields keep an intrinsic label width and space-2 gap before the control.",
 
     "figmaNode": "120:13754"
 
@@ -1376,3 +1377,5 @@ export function resolveComponentFamily(component = "button") {
   return componentFamilies.find(entry => entry.id === id) ?? componentFamilies.find(entry => entry.id === "button")!;
 }
 
+
+componentFamilies.push({ id: "alert", label: "Alert", members: ["Alert"] });

@@ -22,6 +22,16 @@ export type AvatarSize = "extra-tiny" | "tiny" | "small" | "regular" | "sm" | "m
 const cx = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" ");
 const controlSize = (size: ControlSize) => ({ sm: "small", md: "small", lg: "large" }[size as "sm" | "md" | "lg"] ?? size);
 const avatarSize = (size: AvatarSize) => ({ sm: "tiny", md: "small", lg: "regular" }[size as "sm" | "md" | "lg"] ?? size);
+
+export function Alert({ className, variant = "default", density = "regular", ...props }: HTMLAttributes<HTMLDivElement> & { variant?: "default" | "destructive" | "info" | "warning"; density?: "regular" | "compact" }) {
+  return <div role="alert" {...props} className={cx("ds-alert", variant !== "default" && `ds-alert--${variant}`, density === "compact" && "ds-alert--compact", className)} />;
+}
+export function AlertTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h4 {...props} className={cx("ds-alert-title", className)} />;
+}
+export function AlertDescription({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div {...props} className={cx("ds-alert-description", className)} />;
+}
 export type IconSlots = { startIcon?: ReactNode; endIcon?: ReactNode };
 export type SidebarProps = HTMLAttributes<HTMLElement> & { collapsed?: boolean };
 export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ collapsed = false, className, children, ...props }, ref) {
@@ -195,9 +205,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <select {...props} ref={node => { native.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }} id={undefined} style={undefined} className="ds-select-native" tabIndex={-1} aria-hidden="true" disabled={disabled} required={required} value={currentValue} onFocus={() => trigger.current?.focus()} onInvalid={event => { event.preventDefault(); trigger.current?.focus(); props.onInvalid?.(event); }} onChange={event => { setLocalValue(event.target.value); onChange?.(event); }}>{children}</select>
   </span>;
 });
-export function FormField({ label, hint, error, required, children, orientation = "vertical", id: suppliedId }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode; orientation?: "vertical" | "horizontal"; id?: string }) {
+export function FormField({ label, hint, error, required, children, orientation = "vertical", density = "regular", id: suppliedId }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode; orientation?: "vertical" | "horizontal"; density?: "regular" | "compact"; id?: string }) {
   const generated = useId(); const child = Children.toArray(children).find(node => isValidElement<{ id?: string }>(node) && node.props.id); const childId = isValidElement<{ id?: string }>(child) ? child.props.id : undefined; const id = suppliedId ?? childId ?? `field-${generated}`; const message = error || hint;
-  return <FieldContext.Provider value={{ id, required, invalid: !!error, describedBy: message ? `${id}-message` : undefined }}><div className={cx("ds-field", orientation === "horizontal" && "ds-field--horizontal")}><label htmlFor={id} className="ds-field__label">{label}{required && <span aria-hidden="true"> *</span>}</label><div className="ds-field__control">{children}{message && <span id={`${id}-message`} className={error ? "ds-field__error" : "ds-field__hint"}>{message}</span>}</div></div></FieldContext.Provider>;
+  return <FieldContext.Provider value={{ id, required, invalid: !!error, describedBy: message ? `${id}-message` : undefined }}><div className={cx("ds-field", orientation === "horizontal" && "ds-field--horizontal", density === "compact" && "ds-field--compact")}><label htmlFor={id} className="ds-field__label">{label}{required && <span aria-hidden="true"> *</span>}</label><div className="ds-field__control">{children}{message && <span id={`${id}-message`} className={error ? "ds-field__error" : "ds-field__hint"}>{message}</span>}</div></div></FieldContext.Provider>;
 }
 export type BadgeTone = "neutral" | "danger" | "success" | "info" | "warning";
 export function Badge({ children, startIcon, endIcon, tone = "neutral", emphasis = "subtle", className, ...props }: HTMLAttributes<HTMLSpanElement> & IconSlots & { tone?: BadgeTone; emphasis?: "subtle" | "strong" }) { return <span {...props} className={cx("ds-badge", `ds-badge--${tone}`, `ds-badge--${emphasis}`, className)}><IconSlot size={12}>{startIcon}</IconSlot>{children}<IconSlot size={12}>{endIcon}</IconSlot></span>; }
