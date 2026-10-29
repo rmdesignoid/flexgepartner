@@ -48,7 +48,7 @@ export function scheduleSequencePlans(classes: PlannerClass[], plans: LessonPlan
   const rows = plans.map((plan, index) => {
     const requested = plan.status === 'Published' && !excludedPlanIds.has(plan.id);
     const assigned = requested ? distribution.find(row => row.plan?.id === plan.id) : undefined;
-    return { plan, position: index + 1, selected: Boolean(assigned?.item), unavailable: requested && !assigned?.item, item: assigned?.item };
+    return { plan, position: index + 1, selected: Boolean(assigned?.item), unavailable: requested && !assigned?.item, item: assigned?.item, replacement: assigned?.replacement ?? false };
   });
   const assigned = rows.filter(row => row.item).length;
   const availableClasses = startIndex < 0 ? 0 : ordered.slice(startIndex).filter(item => included.some(plan => !unavailableReason(item, plan))).length;
@@ -67,18 +67,3 @@ export function sequenceDistributionNotice(group: ReturnType<typeof scheduleSequ
   return null;
 }
 
-export function sequenceUnchangedClasses(classes: PlannerClass[], rows: ReturnType<typeof scheduleSequencePlans>['rows']) {
-  const scheduledIds = new Set(rows.flatMap(row => row.item ? [row.item.id] : []));
-  return classes.filter(item => !scheduledIds.has(item.id))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id));
-}
-
-export function sequenceClassRows(classes: PlannerClass[], rows: ReturnType<typeof scheduleSequencePlans>['rows']) {
-  type Entry = { kind: 'plan'; row: typeof rows[number] } | { kind: 'class'; item: PlannerClass };
-  const assigned = new Map(rows.flatMap(row => row.item ? [[row.item.id, row] as const] : []));
-  const excluded: Entry[] = rows.filter(row => !row.selected && !row.unavailable).map(row => ({ kind: 'plan', row }));
-  const missing: Entry[] = rows.filter(row => row.unavailable).map(row => ({ kind: 'plan', row }));
-  const dated: Entry[] = [...classes].sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id))
-    .map(item => { const row = assigned.get(item.id); return row ? { kind: 'plan', row } : { kind: 'class', item }; });
-  return [...excluded, ...dated, ...missing];
-}

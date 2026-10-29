@@ -10,7 +10,7 @@ function load(path, dependencies = {}) {
 }
 const bulk = load("../src/features/lesson-plans/bulk-planning.ts");
 const filterModel = load("../src/features/planner/filter-model.ts");
-const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments, scheduleSequencePlans, sequenceDistributionNotice, sequenceUnchangedClasses, sequenceClassRows } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
+const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments, scheduleSequencePlans, sequenceDistributionNotice } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
 const now = new Date("2026-10-19T12:00:00Z");
 const plans = [1, 2, 3].map(i => ({ id: "lp" + i, title: "LP" + i, status: "Published", updatedAt: "2026-10-01", levels: ["A1"], grammars: [], tags: [] }));
 const classes = ["A", "B", "C", "D"].map((id, i) => ({ id, title: "Group", date: "2026-10-" + (20 + i), startMinutes: 600, duration: 60, status: "To Plan", classStatus: "Scheduled", version: "1", recurrence: { repeats: true, seriesId: "series-1" } }));
@@ -201,26 +201,13 @@ test("a changed destination rejects the entire sequence batch to preserve its or
 });
 
 
-test('all twelve series classes remain visible across excluded plans, canceled dates and later starts', () => {
+test('sequence rows retain plan order and target only eligible dates from the selected start', () => {
   const series = Array.from({ length: 12 }, (_, index) => ({ ...classes[0], id: 'class-' + index, date: '2026-11-' + String(index + 1).padStart(2, '0'), classStatus: index === 3 ? 'Canceled' : 'Scheduled', planTitle: 'Existing planning' }));
-  const preview = scheduleSequencePlans(series, plans, new Set(['lp1']));
-  const other = sequenceUnchangedClasses(series, preview.rows);
-  assert.equal(preview.rows.filter(row => row.item).length, 2);
-  assert.equal(other.length, 10);
-  assert.equal(other.some(item => item.id === 'class-3' && item.classStatus === 'Canceled'), true);
-  assert.equal(other.every(item => item.planTitle === 'Existing planning'), true);
+  const before = JSON.stringify(series);
+  const preview = scheduleSequencePlans(series, plans, new Set(['lp2']), 'class-2');
+  assert.deepEqual(Array.from(preview.rows, row => [row.plan.id, row.item?.id ?? null]), [['lp1', 'class-2'], ['lp2', null], ['lp3', 'class-4']]);
+  assert.equal(preview.rows.filter(row => row.replacement).length, 2);
   const later = scheduleSequencePlans(series, plans, new Set(['lp1']), 'class-7');
   assert.deepEqual(Array.from(later.rows.filter(row => row.item), row => row.item.id), ['class-7', 'class-8']);
-  assert.equal(sequenceUnchangedClasses(series, later.rows).some(item => item.id === 'class-0'), true);
-  assert.equal(sequenceUnchangedClasses(series, scheduleSequencePlans(series, plans, new Set(plans.map(plan => plan.id))).rows).length, 12);
-});
-
-
-test('unified list interleaves unchanged classes with assigned plans in date order', () => {
-  const scheduled = scheduleSequencePlans(classes, plans, new Set(['lp1']), 'C');
-  const entries = sequenceClassRows(classes, scheduled.rows);
-  assert.equal(entries[0].row.plan.id, 'lp1');
-  assert.deepEqual(Array.from(entries.slice(1), entry => entry.kind === 'plan' ? entry.row.item.id : entry.item.id), ['A', 'B', 'C', 'D']);
-  assert.equal(entries.filter(entry => entry.kind === 'plan').length, 3);
-  assert.equal(entries.filter(entry => entry.kind === 'class').length, 2);
+  assert.equal(JSON.stringify(series), before);
 });

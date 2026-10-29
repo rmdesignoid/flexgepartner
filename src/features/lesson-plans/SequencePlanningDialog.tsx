@@ -5,8 +5,8 @@ import { Alert, AlertTitle, AlertDescription, Accordion, Badge, Button, Card, Ch
 import type { BulkPlanningProps } from "./BulkPlanningDialog";
 import type { Sequence } from "./sequence-data";
 import { SequenceThumbnail } from "./SequenceThumbnail";
-import { recurringSeries, scheduleSequencePlans, sequenceDistributionNotice, sequenceClassRows } from "./sequence-planning";
-import { currentPlanLabel, matchesClassSearch } from "./bulk-planning";
+import { recurringSeries, scheduleSequencePlans, sequenceDistributionNotice } from "./sequence-planning";
+import { matchesClassSearch } from "./bulk-planning";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
 import { PlanningApplicationFeedback } from "./PlanningApplicationFeedback";
@@ -28,7 +28,7 @@ function SequencePlanRow({ row, groupTitle, onIncludedChange }: { row: ReturnTyp
     <label className="sequence-plan-choice">
       <Checkbox checked={row.selected} disabled={!published || row.unavailable} aria-label={"Include lesson plan " + row.plan.title + " for " + groupTitle} onCheckedChange={checked => onIncludedChange(row.plan.id, checked === true)} />
       {row.plan.thumbnail && <img className="sequence-plan-image" src={"/lesson-plans/" + row.plan.thumbnail} width={56} height={40} alt="" />}
-      <span className="sequence-plan-copy"><strong>{row.position}. {row.plan.title}</strong><span className="sequence-plan-date">{!published ? "Publish this lesson plan to include it" : row.unavailable ? "No eligible class available" : !row.selected ? "Not included" : row.item ? classScheduleLabel(row.item) : "No eligible class available"}</span></span>
+      <span className="sequence-plan-copy"><strong>{row.position}. {row.plan.title}</strong><span className="sequence-plan-date">{!published ? "Publish this lesson plan to include it" : row.unavailable ? "No eligible class available" : !row.selected ? "Not included" : row.item ? classScheduleLabel(row.item) : "No eligible class available"}</span>{row.replacement && row.item && <span className="sequence-plan-replacement">Replaces: {row.item.planTitle ?? 'Custom lesson plan'}</span>}</span>
     </label>
   </Card></li>;
 }
@@ -198,7 +198,7 @@ export function SequencePlanningDialog({ sequence, trigger, classes, onApplySequ
               <div className="sequence-plan-summary"><strong>Lesson plans</strong><p className="sequence-distribution-summary" role="status">{group.selectedCount} selected · {group.assigned} scheduled</p></div>
               {sequenceDistributionNotice(group) && <Alert role="status" density="compact" variant={group.requestedCount > 0 && !group.validStart ? "warning" : "info"}><Info aria-hidden="true" /><AlertTitle>{sequenceDistributionNotice(group)!.title}</AlertTitle><AlertDescription>{sequenceDistributionNotice(group)!.description}</AlertDescription></Alert>}
               
-              <ol className="sequence-distribution" aria-label={"Lesson plans to apply for " + group.title}>{sequenceClassRows(group.classes, group.rows).map(entry => entry.kind === 'plan' ? <SequencePlanRow key={'plan-' + entry.row.plan.id} row={entry.row} groupTitle={group.title} onIncludedChange={(planId, included) => changeIncluded(group.id, planId, included)} /> : <li key={'class-' + entry.item.id}><Card density="compact" tone="muted"><div className="sequence-other-class sequence-plan-copy"><strong>{currentPlanLabel(entry.item)}</strong><span className="sequence-plan-date">{classScheduleLabel(entry.item)}</span></div></Card></li>)}</ol>
+              <ol className="sequence-distribution" aria-label={"Lesson plans to apply for " + group.title}>{group.rows.map(row => <SequencePlanRow key={row.plan.id} row={row} groupTitle={group.title} onIncludedChange={(planId, included) => changeIncluded(group.id, planId, included)} />)}</ol>
             </div>
           }))} />}
           </>}

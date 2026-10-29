@@ -47,6 +47,25 @@ function nodes(node, predicate, output = []) {
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
 
+test('distribution displays only sequence plans in order and updates dates when start or inclusion changes', () => {
+  const available = classes.map(item => ({ ...item, planTitle: 'Existing planning' }));
+  const { render } = harness(available);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  controls(tree, 'Checkbox')[0].props.onCheckedChange(true); tree = render();
+  button(tree, 'Continue').props.onClick(); tree = render();
+  let group = controls(tree, 'Accordion')[0].props.items[0];
+  controls(group.actions, 'Select')[0].props.onChange({ target: { value: 'group-a-1' } }); tree = render();
+  group = controls(tree, 'Accordion')[0].props.items[0];
+  let rows = nodes(group.content, node => node.props?.row);
+  assert.deepEqual(Array.from(rows, node => [node.props.row.plan.id, node.props.row.item?.id]), [['plan-1', 'group-a-1'], ['plan-2', 'group-a-2']]);
+  assert.equal(nodes(group.content, node => node.type === 'li').length, 0, 'no standalone calendar class cards');
+  assert.match(JSON.stringify(rows[0].type(rows[0].props)), /Replaces:/);
+  controls(rows[0].type(rows[0].props), 'Checkbox')[0].props.onCheckedChange(false); tree = render();
+  group = controls(tree, 'Accordion')[0].props.items[0]; rows = nodes(group.content, node => node.props?.row);
+  assert.deepEqual(Array.from(rows, node => [node.props.row.plan.id, node.props.row.item?.id ?? null]), [['plan-1', null], ['plan-2', 'group-a-1']]);
+  assert.doesNotMatch(JSON.stringify(rows[0].type(rows[0].props)), /Replaces:/);
+});
+
 test('plans without dates are unchecked and disabled, then recover when an earlier plan is excluded', () => {
   const { render, applied } = harness([classes[0]]);
   let tree = render(); tree.props.onOpenChange(true); tree = render();
