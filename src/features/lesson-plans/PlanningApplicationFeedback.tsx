@@ -12,7 +12,7 @@ export function PlanningApplicationFeedback({ isApplying, progress, applyingTitl
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { titleRef.current?.focus(); }, [isApplying]);
   return <div className={`planning-feedback${!isApplying ? ' planning-feedback--results' : ''}`} aria-busy={isApplying}><div className="planning-feedback-group">
-    {!isApplying && <CircleCheck className="planning-feedback-icon" size={48} aria-hidden="true" />}
+    {!isApplying && <CircleCheck className="planning-feedback-icon" size={20} aria-hidden="true" />}
     <h2 ref={titleRef} tabIndex={-1}>{isApplying ? applyingTitle : successTitle}</h2>
     <p role={isApplying ? undefined : "status"}>{isApplying ? applyingDescription : successMessage}</p>
     {isApplying && <><Progress label={applyingTitle} value={progress} /><span className="planning-feedback-percent" aria-hidden="true">{Math.round(progress)}%</span></>}
@@ -20,7 +20,7 @@ export function PlanningApplicationFeedback({ isApplying, progress, applyingTitl
     {/* Keyboard focus lets teachers scroll long result lists without leaving the summary. */}
     {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
     <section className="planning-feedback-results" aria-label="Applied classes" tabIndex={0}><AppliedClassesSummary groups={groups} onOpenClass={onOpenClass} /></section><div className="planning-feedback-actions">
-      {onViewPlanner && <Button variant="outline" onClick={onViewPlanner}>View in Planner</Button>}
-      <Button onClick={onDone}>Done</Button>
+      <Button variant="outline" onClick={onDone}>Close</Button>
+      {onViewPlanner && <Button onClick={onViewPlanner}>View in Planner</Button>}
     </div></>}</div>;
 }

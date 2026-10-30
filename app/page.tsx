@@ -5,7 +5,10 @@ import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from
 import { createBulkPlanningTestEvents, createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
 import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, classStatusConfig } from "../src/features/planner/status";
 
-import { Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "../src/design-system";
+import { Button, Select, Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "@/src/design-system";
+import { PlanningReviewBanner } from "@/src/features/planner/PlanningReviewBanner";
+import { reviewDateKeys, reviewPeriodDates, reviewScheduleEvents, type ApplicationSource, type PlanningReview } from "@/src/features/lesson-plans/application-history";
+import "@/src/features/planner/planning-review.css";
 
 import {
   AlignJustify,
@@ -1069,14 +1072,12 @@ const editorTools = [Bold, Italic, Underline, Strikethrough, AlignLeft, AlignJus
 type CalendarPresentation = "calendar" | "schedule";
 
 function CalendarViewTabs({ value, onValueChange }: { value: CalendarPresentation; onValueChange: (value: CalendarPresentation) => void }) {
-  return <label className="calendar-view-select" aria-label="Planner view">
-    <CalendarDays size={16} aria-hidden="true" />
-    <select value={value} onChange={(event) => onValueChange(event.target.value as CalendarPresentation)}>
+  return <div className="planner-view-control">
+    <Select aria-label="Planner view" size="small" startIcon={<CalendarDays />} value={value} onChange={(event) => onValueChange(event.target.value as CalendarPresentation)}>
       <option value="calendar">Week</option>
       <option value="schedule">Schedule</option>
-    </select>
-    <ChevronDown size={15} aria-hidden="true" />
-  </label>;
+    </Select>
+  </div>;
 }
 
 function StackedClassCard({ item, date, selectedEvent, onSelectedEventChange, onViewPlan, onEdit, onDelete, onStatusChange, isFullEnglish = false }: { item: PlannerEvent; date: Date; selectedEvent: PlannerEvent | null; onSelectedEventChange: (event: PlannerEvent | null) => void; onViewPlan: (event: PlannerEvent, date: Date) => void; onEdit: (event: PlannerEvent) => void; onDelete: (event: PlannerEvent) => void; onStatusChange?: (status: ClassStatus) => void; isFullEnglish?: boolean }) {
@@ -1130,21 +1131,23 @@ function PlanningTools({ activeTool, onToolChange }: { activeTool: string | null
   </aside>;
 }
 
-function ScheduleAgendaView({ days, events, weekOffset, selectedEvent, onSelectedEventChange, onViewPlan, onEdit, onDelete, onStatusChange, isFullEnglish = false }: { days: { date: Date; index: number }[]; events: PlannerEvent[]; weekOffset: number; selectedEvent: PlannerEvent | null; onSelectedEventChange: (event: PlannerEvent | null) => void; onViewPlan: (event: PlannerEvent, date: Date) => void; onEdit: (event: PlannerEvent) => void; onDelete: (event: PlannerEvent) => void; onStatusChange: (event: PlannerEvent, status: ClassStatus) => void; isFullEnglish?: boolean }) {
-  const dayGroups = days.map(({ date, index }) => ({ date, index, events: events.filter((event) => event.weekOffset === weekOffset && event.day === index).sort((left, right) => left.startMinutes - right.startMinutes) })).filter((group) => group.events.length);
-  return <section className="schedule-agenda schedule-agenda--enter" id="schedule-view-panel" role="tabpanel" aria-labelledby="schedule-view-tab">
-    {dayGroups.length ? dayGroups.map(({ date, index, events: dayEvents }) => <section className="schedule-agenda__day" key={date.toISOString()} aria-label={date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}>
-      <header className="schedule-agenda__date"><strong>{date.getDate()}</strong><span>{date.toLocaleDateString("en-US", { weekday: "short", month: "short" })}</span></header>
+function ScheduleAgendaView({ periodDates, reviewIds, days, events, weekOffset, selectedEvent, onSelectedEventChange, onViewPlan, onEdit, onDelete, onStatusChange, isFullEnglish = false }: { periodDates: string[]; reviewIds: Set<string>; days: { date: Date; index: number }[]; events: PlannerEvent[]; weekOffset: number; selectedEvent: PlannerEvent | null; onSelectedEventChange: (event: PlannerEvent | null) => void; onViewPlan: (event: PlannerEvent, date: Date) => void; onEdit: (event: PlannerEvent) => void; onDelete: (event: PlannerEvent) => void; onStatusChange: (event: PlannerEvent, status: ClassStatus) => void; isFullEnglish?: boolean }) {
+  const reviewEvents = reviewScheduleEvents(events, periodDates, reportingDateKey);
+  const reviewDays = reviewDateKeys(reviewEvents, reportingDateKey);
+  const dayGroups = periodDates.length ? reviewDays.map(key => ({ date: new Date(key + "T12:00:00"), events: reviewEvents.filter(event => reportingDateKey(event) === key).sort((a, b) => a.startMinutes - b.startMinutes) })) : days.map(({ date, index }) => ({ date, events: events.filter((event) => event.weekOffset === weekOffset && event.day === index).sort((left, right) => left.startMinutes - right.startMinutes) })).filter((group) => group.events.length);
+  return <section className="schedule-agenda schedule-agenda--enter" id="schedule-view-panel" role="region" aria-label="Class schedule">
+    {dayGroups.length ? dayGroups.map(({ date, events: dayEvents }) => <section className="schedule-agenda__day" key={date.toISOString()} aria-label={date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}>
+      <header className="schedule-agenda__date"><time className="schedule-agenda__day-number" dateTime={isoDate(date)}>{date.getDate()}</time><span>{date.toLocaleDateString("en-US", { weekday: "short", month: "short" })}</span></header>
       <div className="schedule-agenda__events">{dayEvents.map((event) => {
         const allDay = event.allDay || event.duration >= 24 * 60;
         const detail = event.studentName ?? event.groupName ?? event.teacherNames?.[0] ?? event.description;
-        return <Popover.Root key={event.id} open={selectedEvent?.id === event.id} onOpenChange={(open) => onSelectedEventChange(open ? event : null)}><Popover.Trigger asChild><button type="button" className={`schedule-agenda__row schedule-agenda__row--status-${statusSlug(event.status)}`} aria-haspopup="dialog" aria-expanded={selectedEvent?.id === event.id}>
+        return <div key={event.id} className={`schedule-agenda__item${reviewIds.has(String(event.id)) ? " planning-review-updated" : ""}`}><Popover.Root open={selectedEvent?.id === event.id} onOpenChange={(open) => onSelectedEventChange(open ? event : null)}><Popover.Trigger asChild><Button variant="ghost" className={`schedule-agenda__row schedule-agenda__row--status-${statusSlug(event.status)}`} aria-haspopup="dialog" aria-expanded={selectedEvent?.id === event.id}>
           <span className="schedule-agenda__identity"><EventIdentity event={event} compact /></span>
           <span className="schedule-agenda__time">{allDay ? "All day" : `${formatTime(event.startMinutes)} – ${formatTime(event.startMinutes + event.duration)}`}</span>
-          <span className="schedule-agenda__title"><strong>{eventDisplayName(event)}</strong></span>
-          <span className="schedule-agenda__detail">{detail ?? "—"}</span>
+          <span className="schedule-agenda__title"><span className="schedule-agenda__name">{eventDisplayName(event)}</span>{isClassEvent(event) && <span className="schedule-agenda__plan">{reviewIds.has(String(event.id)) && <span className="planning-review-dot" role="img" aria-label="Planning updated in this application" title="Planning updated in this application" />}{classPlanForEvent(event)?.title ?? "No lesson plan assigned"}</span>}</span>
+          <span className="schedule-agenda__detail">{detail === eventDisplayName(event) ? null : detail}</span>
           {isClassEvent(event) ? <span className="schedule-agenda__statuses"><ClassStatusIndicator status={event.classStatus} showLabel /><span className={`planning-status-label planning-status-label--${statusSlug(event.status)}`}><PlanningStatusIndicator status={event.status} /><span>{event.status}</span></span></span> : null}
-        </button></Popover.Trigger><Popover.Portal><Popover.Content className="event-popover-positioner event-popover-positioner--agenda" side="bottom" align="end" sideOffset={8} collisionPadding={16} sticky="always" avoidCollisions hideWhenDetached><EventDetailPopover event={event} date={date} onClose={() => onSelectedEventChange(null)} onViewPlan={() => { onSelectedEventChange(null); onViewPlan(event, date); }} onEdit={() => onEdit(event)} onDelete={() => onDelete(event)} onStatusChange={(status) => onStatusChange(event, status)} isFullEnglish={isFullEnglish} /></Popover.Content></Popover.Portal></Popover.Root>;
+        </Button></Popover.Trigger><Popover.Portal><Popover.Content className="event-popover-positioner event-popover-positioner--agenda" side="bottom" align="end" sideOffset={8} collisionPadding={16} sticky="always" avoidCollisions hideWhenDetached><EventDetailPopover event={event} date={date} onClose={() => onSelectedEventChange(null)} onViewPlan={() => { onSelectedEventChange(null); onViewPlan(event, date); }} onEdit={() => onEdit(event)} onDelete={() => onDelete(event)} onStatusChange={(status) => onStatusChange(event, status)} isFullEnglish={isFullEnglish} /></Popover.Content></Popover.Portal></Popover.Root></div>;
       })}</div>
     </section>) : <div className="schedule-agenda__empty">No events in this period.</div>}
   </section>;
@@ -2439,16 +2442,16 @@ export default function Home() {
     version: eventVersion([...plannerEvents, ...demoClasses].find(original => String(original.id) === String(event.id)) ?? event), sourceId: event.appliedPlan?.sourceId, sourceVersion: event.appliedPlan?.sourceVersion,
   }));
   function applyLessonPlan(plan: LessonPlan, requests: ApplicationRequest[]) {
-    return applyPlannedLessons(requests.map(request => ({ plan, request })), false);
+    return applyPlannedLessons(requests.map(request => ({ plan, request })), { kind: "plan", sourceId: plan.id, title: plan.title }, false);
   }
-  function applyPlannedLessons(assignments: SequenceAssignment[], atomic = true) {
+  function applyPlannedLessons(assignments: SequenceAssignment[], source?: ApplicationSource, atomic = true) {
     assignments = [...new Map(assignments.map(entry => [entry.request.id, entry])).values()];
     const results = atomic ? reviewSequenceApplications(planningClasses, assignments) : assignments.map(({ plan, request }) => reviewApplications(planningClasses, plan, [request])[0]);
     const batchId = crypto.randomUUID();
     const appliedAt = new Date().toISOString();
     const records: Application[] = results.filter(result => result.success).map(result => {
       const item = planningClasses.find(candidate => candidate.id === result.id)!;
-      return { id: crypto.randomUUID(), batchId, eventId: item.id, eventVersion: item.version, classTitle: item.title, date: item.date, startMinutes: item.startMinutes, appliedAt, snapshot: snapshotForPlan(assignments.find(entry => entry.request.id === result.id)!.plan) };
+      return { id: crypto.randomUUID(), source, batchId, eventId: item.id, eventVersion: item.version, classTitle: item.title, date: item.date, startMinutes: item.startMinutes, appliedAt, snapshot: snapshotForPlan(assignments.find(entry => entry.request.id === result.id)!.plan) };
     });
     if (!records.length) return results;
     try {
@@ -2465,6 +2468,27 @@ export default function Home() {
   const filteredEvents = events.filter(event => matchesCalendarFilters(event, calendarFilters));
   const [selectedEvent, setSelectedEvent] = useState<PlannerEvent | null>(null);
   const [calendarPresentation, setCalendarPresentation] = useState<CalendarPresentation>("calendar");
+  const [planningReview, setPlanningReview] = useState<PlanningReview | null>(null);
+
+  const reviewHeadingRef = useRef<HTMLDivElement>(null);
+
+  const reviewIds = new Set(planningReview?.classIds ?? []);
+  const reviewEvents = events.filter(event => reviewIds.has(String(event.id)));
+  const [reviewDates, setReviewDates] = useState<string[]>([]);
+  function endPlanningReview() {
+    setPlanningReview(null); setSelectedEvent(null);
+
+  }
+  function startPlanningReview(classIds: string[], title: string, unassigned?: string[]) {
+    const first = events.filter(item => classIds.includes(String(item.id))).sort((a, b) => reportingDateKey(a).localeCompare(reportingDateKey(b)) || a.startMinutes - b.startMinutes)[0];
+    if (!first) return;
+
+    setReviewDates(reviewPeriodDates(events.filter(item => classIds.includes(String(item.id))), reportingDateKey));
+    setPlanningReview({ classIds, title, unassigned });
+    setWeekOffset(first.weekOffset); setPlanningSelection(null); setSelectedEvent(null);
+    setCalendarPresentation("schedule"); setCalendarFilters(emptyCalendarFilters); setActiveModule("planner");
+    requestAnimationFrame(() => reviewHeadingRef.current?.focus());
+  }
   const [showSaturday, setShowSaturday] = useState(true);
   const [showSunday, setShowSunday] = useState(true);
   const [showNationalHolidays, setShowNationalHolidays] = useState(false);
@@ -2544,8 +2568,10 @@ export default function Home() {
 
   function changeCalendarPresentation(value: CalendarPresentation) {
     if (value === calendarPresentation) return;
+    setReviewDates([]);
 
     const updatePresentation = () => {
+
       setSelectedEvent(null);
       setCalendarPresentation(value);
       window.localStorage.setItem("planner-calendar-view", value);
@@ -2557,12 +2583,14 @@ export default function Home() {
   }
 
   function changeWeek(delta: number) {
+    setReviewDates([]);
     setSelectedEvent(null);
     setWeekMotionDirection(delta > 0 ? "next" : "previous");
     setWeekOffset((current) => current + delta);
   }
 
   function returnToCurrentWeek() {
+    setReviewDates([]);
     if (weekOffset !== 0) setWeekMotionDirection(weekOffset < 0 ? "next" : "previous");
     setSelectedEvent(null);
     setWeekOffset(0);
@@ -2841,7 +2869,7 @@ export default function Home() {
   return (
     <>
       <DesktopOnly />
-      <main className={`planner-shell ${sidebarCollapsed ? "is-sidebar-collapsed" : ""} ${activeModule === "aiConversation" ? "is-ai-studio" : ""} ${planningSelection && planningSelection.source !== "report" ? "is-planning" : ""} ${darkMode ? "theme-dark" : ""}`}>
+      <main data-theme={darkMode ? "dark" : "light"} className={`planner-shell ${sidebarCollapsed ? "is-sidebar-collapsed" : ""} ${activeModule === "aiConversation" ? "is-ai-studio" : ""} ${planningSelection && planningSelection.source !== "report" ? "is-planning" : ""} ${darkMode ? "theme-dark" : ""}`}>
         <Sidebar collapsed={sidebarCollapsed}>
           <SidebarMain>
             <div className="brand-row">
@@ -2867,6 +2895,8 @@ export default function Home() {
               activeId={({ lessonPlans: "My Lesson Plans", planner: "Planner", plannerFullEnglish: "Planner FullEnglish", classReporting: "Lesson Log", teacherHours: "Teacher Hours", resources: "My Resources", resourcesV2: "My Resources v2", students: "Students", studentApp: "Student App", aiConversation: "AI Studio" } as Record<string, string>)[activeModule]}
               groups={navGroups.map(group => ({ label: group.label, items: group.items.map(([label, Icon]) => ({ id: label, label, icon: <Icon size={18} strokeWidth={1.7} aria-hidden="true" /> })) }))}
               onItemSelect={label => {
+                            setReviewDates([]);
+                            if (planningReview) endPlanningReview();
                             if (label === "Planner") {
                               setActiveModule("planner");
                               setSelectedEvent(null);
@@ -2957,30 +2987,28 @@ export default function Home() {
               onNavigateReport={(item) => setPlanningSelection({ event: item, date: reportingDate(item), source: "report" })}
               onBack={() => setPlanningSelection(null)}
             />
-          ) : activeModule === "lessonPlans" ? <LessonPlansView darkMode={darkMode} classes={planningClasses} applications={planApplications} onApply={applyLessonPlan} onApplySequence={applyPlannedLessons} onViewPlanner={id => {
-            const event = events.find(item => String(item.id) === id);
-            if (event) { setWeekOffset(event.weekOffset); setPlanningSelection(null); setSelectedEvent(null); setCalendarPresentation("calendar"); setCalendarFilters(emptyCalendarFilters); setActiveModule("planner"); }
-          }} onOpenClass={id => {
+          ) : activeModule === "lessonPlans" ? <LessonPlansView darkMode={darkMode} classes={planningClasses} applications={planApplications} onApply={applyLessonPlan} onApplySequence={applyPlannedLessons} onViewPlanner={startPlanningReview} onOpenClass={id => {
             const event = events.find(item => String(item.id) === id);
             if (event) { setActiveModule("planner"); setPlanningSelection({ event, date: reportingDate(event) }); setSelectedEvent(null); }
           }} /> : activeModule === "aiConversation" ? <AIConversationView /> : activeModule === "classReporting" ? <ClassReportingView events={events} /> : activeModule === "teacherHours" ? <TeacherHoursView /> : activeModule === "resources" ? <ResourcesView /> : activeModule === "resourcesV2" ? <ResourcesV2View /> : activeModule === "students" ? <StudentsView /> : activeModule === "studentApp" ? <StudentAppView darkMode={darkMode} /> : <>
           <div className="calendar-toolbar">
             <div className="toolbar-left">
               <CalendarViewTabs value={calendarPresentation} onValueChange={changeCalendarPresentation} />
-              <button className="outline-button" onClick={returnToCurrentWeek}>Today</button>
+              <button className="outline-button" onClick={() => { if (planningReview) endPlanningReview(); returnToCurrentWeek(); }}>Today</button>
               <div className="week-arrows">
                 <button className="icon-button icon-button--plain" onClick={() => changeWeek(-1)} aria-label="Previous week"><ChevronLeft size={18} /></button>
                 <button className="icon-button icon-button--plain" onClick={() => changeWeek(1)} aria-label="Next week"><ChevronRight size={18} /></button>
               </div>
-              <button className="date-button">{dateRange}<ChevronDown size={15} /></button>
+              <button className="date-button">{calendarPresentation === "schedule" && reviewDates.length ? `${new Date(reviewDates[0] + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} – ${new Date(reviewDates[reviewDates.length - 1] + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}` : dateRange}<ChevronDown size={15} /></button>
             </div>
             <div className="toolbar-right">
-              <CalendarFilterPopover filters={calendarFilters} onApply={setCalendarFilters} options={optionsFromClasses(planningClasses)} />
+              <CalendarFilterPopover filters={calendarFilters} onApply={next => { setReviewDates([]); if (planningReview) endPlanningReview(); setCalendarFilters(next); }} options={optionsFromClasses(planningClasses)} />
               <button className="primary-button" type="button" onClick={() => { setEditingEvent(null); setNewEventDefaults(null); setIsSchedulingEvent(true); }}><Plus size={16} />New Schedule</button>
               <Popover.Root><Popover.Trigger asChild><button className="icon-button" aria-label="Planner settings"><Settings size={17} /></button></Popover.Trigger><Popover.Portal><Popover.Content className="planner-settings-menu" side="bottom" align="end" sideOffset={6} aria-label="Calendar settings"><span className="planner-settings-menu__label">Integrations</span><div className="planner-settings-menu__integrations"><button type="button"><img className="google-meet-integration-icon" src="/google-meet.svg" alt="" aria-hidden="true" /><span>Google Meet</span></button><button type="button"><span className="zoom-integration-icon" aria-hidden="true"><img src="/zoom-mark.svg" alt="" /><img src="/zoom-wordmark.svg" alt="" /></span><span>Zoom</span></button></div><div className="planner-settings-menu__divider" /><span className="planner-settings-menu__label">Weekend visibility</span><div className="planner-settings-menu__toggles"><button type="button" className="planner-settings-menu__toggle-row" onClick={() => setShowSaturday((value) => !value)}><span className={showSaturday ? "planner-switch is-on" : "planner-switch"} aria-hidden="true"><span /></span><span>Show Saturday</span></button><button type="button" className="planner-settings-menu__toggle-row" onClick={() => setShowSunday((value) => !value)}><span className={showSunday ? "planner-switch is-on" : "planner-switch"} aria-hidden="true"><span /></span><span>Show Sunday</span></button></div><div className="planner-settings-menu__divider" /><span className="planner-settings-menu__label">Calendar</span><div className="planner-settings-menu__toggles"><button type="button" className="planner-settings-menu__toggle-row" onClick={() => setShowNationalHolidays((value) => !value)}><span className={showNationalHolidays ? "planner-switch is-on" : "planner-switch"} aria-hidden="true"><span /></span><span>Show national holidays</span></button></div></Popover.Content></Popover.Portal></Popover.Root>
             </div>
           </div>
 
+          {planningReview && <PlanningReviewBanner review={planningReview} availableCount={reviewEvents.length} onEnd={endPlanningReview} headingRef={reviewHeadingRef} />}
           {calendarPresentation === "calendar" ? <section
             className="calendar calendar--enter"
             id="calendar-view-panel"
@@ -3044,14 +3072,14 @@ export default function Home() {
                         >
                           <Popover.Trigger asChild>
                             <button
-                              className={`event-card event-card--status-${statusSlug(item.status)} ${allDay ? "event-card--all-day" : ""} ${isAllDayAway ? "event-card--away-all-day" : ""} ${compact ? "event-card--compact" : ""} ${overlapCount > 1 ? "event-card--overlapping" : ""} ${item.isPending ? "event-card--pending" : ""} ${individual ? `event-card--individual event-card--individual-${item.duration}` : ""}`}
+                              className={`event-card event-card--status-${statusSlug(item.status)} ${allDay ? "event-card--all-day" : ""} ${isAllDayAway ? "event-card--away-all-day" : ""} ${compact ? "event-card--compact" : ""} ${overlapCount > 1 ? "event-card--overlapping" : ""} ${item.isPending ? "event-card--pending" : ""} ${planningReview && reviewIds.has(String(item.id)) ? "planning-review-updated" : ""} ${individual ? `event-card--individual event-card--individual-${item.duration}` : ""}`}
                               style={{ top: isAllDayAway ? "0" : allDay ? "4px" : `${(item.startMinutes / 60) * calendarHourHeight + 4}px`, height: isAllDayAway ? "100%" : allDay ? "36px" : `${Math.max((item.duration / 60) * calendarHourHeight - 8, 28)}px`, left: isAllDayAway ? "0" : `calc(4px + ${stackIndex * 12}px)`, right: isAllDayAway ? "0" : `calc(4px + ${(overlapCount - 1 - stackIndex) * 12}px)`, zIndex: isAllDayAway ? 1 : 2 + stackIndex }}
-                              aria-label={`${displayTitle}, ${allDay ? "all day" : `${formatTime(item.startMinutes)} to ${formatTime(item.startMinutes + item.duration)}`}${overlapCount > 1 ? ", overlaps another event" : ""}`}
+                              aria-label={`${displayTitle}, ${allDay ? "all day" : `${formatTime(item.startMinutes)} to ${formatTime(item.startMinutes + item.duration)}`}${overlapCount > 1 ? ", overlaps another event" : ""}${planningReview && reviewIds.has(String(item.id)) ? ", planning updated in this application" : ""}`}
                               aria-haspopup="dialog"
                               aria-busy={item.isPending || undefined}
                               aria-expanded={selectedEvent?.id === item.id}
                             >
-                              {isAllDayAway ? <span className="event-card__all-day-badge"><CalendarX2 size={14} aria-hidden="true" /><span>{displayTitle}</span></span> : <><div className="event-card__title"><EventIdentity event={item} compact={compact} /><span className="event-card__name">{displayTitle}{compact ? "," : null}</span>{compact && <small>{formatTime(item.startMinutes)}</small>}</div>
+                              {isAllDayAway ? <span className="event-card__all-day-badge"><CalendarX2 size={14} aria-hidden="true" /><span>{displayTitle}</span></span> : <><div className="event-card__title"><EventIdentity event={item} compact={compact} /><span className="event-card__name">{displayTitle}{planningReview && reviewIds.has(String(item.id)) && <span className="planning-review-dot" role="img" aria-label="Planning updated in this application" />}{compact ? "," : null}</span>{compact && <small>{formatTime(item.startMinutes)}</small>}</div>
                               {!compact && <div className="event-card__meta"><small>{allDay ? "All day" : `${formatTime(item.startMinutes)} – ${formatTime(item.startMinutes + item.duration)}`}</small></div>}
                               {!compact && showClassStatuses && <div className="event-card__statuses"><ClassStatusIndicator status={item.classStatus} showLabel /><span className="event-card__status-separator" aria-hidden="true" /><span className={`planning-status-label planning-status-label--${statusSlug(item.status)}`}><PlanningStatusIndicator status={item.status} /><span>{item.status}</span></span></div>}
                               {compact && showClassStatuses && (individual && item.duration >= 30 ? <b className="event-card__status-tag"><ClassStatusIndicator status={item.classStatus} />{item.classStatus ? <span className="event-card__status-separator" aria-hidden="true" /> : null}<PlanningStatusIndicator status={item.status} /></b> : <span className="event-card__compact-status"><ClassStatusIndicator status={item.classStatus} />{item.classStatus ? <span className="event-card__status-separator" aria-hidden="true" /> : null}<PlanningStatusIndicator status={item.status} /></span>)}</>}
@@ -3082,7 +3110,7 @@ export default function Home() {
               </div>
             </div>
             </div>
-          </section> : calendarPresentation === "schedule" ? <ScheduleAgendaView days={visibleCalendarDays} events={filteredEvents} weekOffset={weekOffset} selectedEvent={selectedEvent} onSelectedEventChange={setSelectedEvent} onViewPlan={(event, date) => setPlanningSelection({ event, date })} onEdit={openEditEvent} onDelete={requestDeleteEvent} onStatusChange={(event, status) => void updateClassStatus(event, status)} isFullEnglish={isFullEnglishPlanner} /> : <section className="classes-week classes-week--enter" id="classes-view-panel" role="tabpanel" aria-label={`Aulas para ${dateRange}`} style={{ "--calendar-visible-days": visibleCalendarDays.length } as CSSProperties}>
+          </section> : calendarPresentation === "schedule" ? <ScheduleAgendaView periodDates={reviewDates} reviewIds={reviewIds} days={visibleCalendarDays} events={filteredEvents} weekOffset={weekOffset} selectedEvent={selectedEvent} onSelectedEventChange={setSelectedEvent} onViewPlan={(event, date) => setPlanningSelection({ event, date })} onEdit={openEditEvent} onDelete={requestDeleteEvent} onStatusChange={(event, status) => void updateClassStatus(event, status)} isFullEnglish={isFullEnglishPlanner} /> : <section className="classes-week classes-week--enter" id="classes-view-panel" role="tabpanel" aria-label={`Aulas para ${dateRange}`} style={{ "--calendar-visible-days": visibleCalendarDays.length } as CSSProperties}>
             <div className="classes-week__header">
               {visibleCalendarDays.map(({ date, index }) => {
                 const isToday = date.toDateString() === currentTime.toDateString();

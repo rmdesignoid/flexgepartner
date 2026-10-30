@@ -1,37 +1,23 @@
 .planning-feedback { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-space-4);width:100%;height:100%;min-height:0;text-align:center; }
 .planning-feedback p { margin:0;font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm); }
-.planning-feedback-icon { color:var(--ds-success); }
-
-.planning-feedback-group { display:flex;flex-direction:column;align-items:center;gap:var(--ds-space-4);width:100%;max-width:32rem; }
-.planning-feedback-group h2 { margin:0;font-size:var(--ds-font-size-xl);line-height:var(--ds-line-height-lg);font-weight:var(--ds-font-weight-semibold); }
-.planning-feedback-actions { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--ds-space-2);margin-top:var(--ds-space-2); }
+.planning-feedback-icon { color:var(--ds-success);flex-shrink:0; }
+.planning-feedback-group { display:flex;flex-direction:column;align-items:center;gap:var(--ds-space-3);width:100%;max-width:32rem; }
+.planning-feedback-group h2 { margin:0;font-size:var(--ds-font-size-lg);line-height:var(--ds-line-height-lg);font-weight:var(--ds-font-weight-semibold); }
 .planning-feedback-percent { color:var(--ds-muted);font-size:var(--ds-font-size-xs); }
-.planning-feedback--results { justify-content:flex-start;text-align:left;align-items:stretch;overflow:hidden; }
-.planning-feedback--results .planning-feedback-group { max-width:none;align-items:flex-start;flex:none;padding-right:var(--ds-space-6); }
-.planning-feedback--results .planning-feedback-icon { width:var(--ds-space-8);height:var(--ds-space-8); }
+.planning-feedback--results { height:100%;justify-content:flex-start;text-align:left;align-items:stretch;gap:var(--ds-space-5); }
+.planning-feedback--results .planning-feedback-group { display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;column-gap:var(--ds-space-2);row-gap:var(--ds-space-1);max-width:none;flex:none;padding-right:var(--ds-space-6); }
+.planning-feedback--results .planning-feedback-icon { grid-column:1;grid-row:1;margin-top:var(--ds-space-1); }
+.planning-feedback--results .planning-feedback-group h2 { grid-column:2; }
+.planning-feedback--results .planning-feedback-group > p { grid-column:2;color:var(--ds-muted); }
 .planning-feedback-results { flex:1;min-height:0;overflow:auto;overscroll-behavior:contain; }
-.planning-feedback--results .planning-feedback-actions { flex:none;justify-content:flex-end;border-top:1px solid var(--ds-border);padding-top:var(--ds-space-4); }
+.planning-feedback-actions { display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--ds-space-2);flex:none;border-top:1px solid var(--ds-border);padding-top:var(--ds-space-4); }
 .planning-result-groups { display:grid;gap:var(--ds-space-4); }
-.planning-result-group-heading,.planning-result-title { margin:0;font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:var(--ds-font-weight-semibold); }
-.planning-result-group-heading { display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:var(--ds-space-3); }
-.planning-result-group-heading > span { color:var(--ds-muted);font-weight:var(--ds-font-weight-normal); }
-.planning-result-classes { list-style:none;padding:0;margin:0;display:grid;gap:var(--ds-space-6); }
-.planning-result-classes > li + li { border-top:1px solid var(--ds-border);padding-top:var(--ds-space-6); }
-.planning-result-lesson { display:grid;grid-template-columns:96px minmax(0,1fr);align-items:start;gap:var(--ds-space-4); }
-.planning-result-lesson--no-thumbnail { grid-template-columns:minmax(0,1fr); }
-.planning-result-thumbnail { width:96px;height:72px;object-fit:cover;border-radius:var(--ds-radius-md); }
-.planning-result-details { display:grid;gap:var(--ds-space-4);min-width:0; }
-.planning-result-heading { display:grid;gap:var(--ds-space-1); }
-.planning-result-schedule { display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-4); }
-.planning-result-identity { display:grid;gap:var(--ds-space-1);min-width:0; }
-.planning-result-date,.planning-result-class-title,.planning-result-resources { color:var(--ds-muted); }
-.planning-result-fields { display:grid;gap:var(--ds-space-3);margin:0;font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm); }
-.planning-result-fields > div { display:grid;gap:var(--ds-space-1); }
-.planning-result-fields dt { color:var(--ds-muted);font-size:var(--ds-font-size-xs);font-weight:var(--ds-font-weight-medium); }
-.planning-result-fields dd { margin:0;overflow-wrap:anywhere; }
-.planning-result-grammars { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-space-2); }
-.planning-result-resource-meta { display:inline-flex;align-items:center;gap:var(--ds-space-2);color:var(--ds-muted);white-space:nowrap; }
-@media (max-width:600px) {
-  .planning-result-lesson { grid-template-columns:minmax(0,1fr); }
-  .planning-result-schedule { flex-wrap:wrap;gap:var(--ds-space-2); }
-}
+.planning-result-group-heading { margin:0 0 var(--ds-space-2);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:var(--ds-font-weight-medium); }
+.planning-result-classes { list-style:none;padding:0;margin:0; }
+.planning-result-classes > li { display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:var(--ds-space-3);padding:var(--ds-space-3) 0; }
+.planning-result-classes > li + li { border-top:1px solid var(--ds-border); }
+.planning-result-classes > .planning-result-row--text { grid-template-columns:minmax(0,1fr) auto; }
+.planning-result-thumbnail { width:56px;height:40px;object-fit:cover;border-radius:var(--ds-radius-sm); }
+.planning-result-details { display:grid;gap:var(--ds-space-1);min-width:0;overflow-wrap:anywhere; }
+.planning-result-title { margin:0;font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:var(--ds-font-weight-medium); }
+.planning-result-details .planning-result-date,.planning-result-details .planning-result-class-title,.planning-result-details .planning-result-goal { color:var(--ds-muted);font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-xs); }

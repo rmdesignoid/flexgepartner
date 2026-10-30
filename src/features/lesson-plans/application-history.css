@@ -1,0 +1,12 @@
+.lesson-plans-collection-bar { display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-3);padding-right:var(--ds-space-6);flex-wrap:wrap; }
+.application-history { display:flex;flex-direction:column;gap:var(--ds-space-4);width:100%;min-height:0; }
+.application-history-timeline { overflow:auto;min-height:0;display:grid;align-content:start;gap:var(--ds-space-5); }
+.application-history-note { margin:0;color:var(--ds-muted);font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-xs);font-weight:var(--ds-font-weight-normal); }
+.application-history-date { display:flex;align-items:baseline;gap:var(--ds-space-3);flex-wrap:wrap;margin:0 0 var(--ds-space-2);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:var(--ds-font-weight-semibold); }
+.application-history-date > span { color:var(--ds-muted);font-size:var(--ds-font-size-xs);font-weight:var(--ds-font-weight-normal); }
+.application-history-operation { display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:baseline;gap:var(--ds-space-3);font-weight:var(--ds-font-weight-normal);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);white-space:normal; }
+.application-history-operation > time { color:var(--ds-muted);font-variant-numeric:tabular-nums; }
+.application-history-name { min-width:0;overflow-wrap:anywhere; }
+.application-history-meta { color:var(--ds-muted);font-size:var(--ds-font-size-xs); }
+.application-history-details { display:grid;gap:var(--ds-space-3); }
+@media (max-width:640px) { .application-history-operation { grid-template-columns:40px minmax(0,1fr);gap:var(--ds-space-2); } .application-history-meta { grid-column:2; } }

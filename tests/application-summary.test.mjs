@@ -30,7 +30,7 @@ test('summary captures lesson thumbnail, objective, grammar and resource count w
   assert.equal(row.resourceCount, 2);
 });
 
-test('each applied lesson shows its details and opens planning with its own class id', () => {
+test('condensed review preserves lesson objective and class navigation without secondary metadata', () => {
   const require = createRequire(import.meta.url);
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
@@ -38,8 +38,7 @@ test('each applied lesson shows its details and opens planning with its own clas
     'react/jsx-runtime': require('react/jsx-runtime'),
     'lucide-react': { ArrowUpRight: () => null },
     '@/src/design-system': {
-      Badge: ({ children }) => React.createElement('span', null, children),
-      Card: ({ header, children }) => React.createElement('section', null, header, children),
+      IconButton: ({ variant, size, icon, label, ...props }) => React.createElement('button', { ...props, 'aria-label': label }),
       Button: ({ variant, size, endIcon, ...props }) => React.createElement('button', props),
     },
   };
@@ -51,16 +50,16 @@ test('each applied lesson shows its details and opens planning with its own clas
   groups.push({ id: 'empty-series', title: 'Series without applied lessons', classes: [], unassigned: ['Another unscheduled lesson'] });
   const tree = ui.exports.AppliedClassesSummary({ groups, onOpenClass: id => opened.push(id) });
   const markup = renderToStaticMarkup(tree);
-  assert.equal((markup.match(/Open planning<\/button>/g) ?? []).length, 2);
+  assert.equal((markup.match(/aria-label="Open planning for /g) ?? []).length, 2);
+  assert.doesNotMatch(markup, /classes updated|class updated/);
   assert.match(markup, /\/lesson-plans\/lesson-trip.png/);
   assert.match(markup, /Compare destinations/);
-  assert.match(markup, /Comparatives/);
-  assert.match(markup, /1 resource/); assert.match(markup, /2 resources/);
+  assert.doesNotMatch(markup, /Grammar|Comparatives|\d resources?/);
   assert.doesNotMatch(markup, /Not applied|Unscheduled lesson|Another unscheduled lesson|Series without applied lessons/);
   function walk(node) {
     if (Array.isArray(node)) return node.forEach(walk);
     if (!node?.props) return;
-    if (node.type === deps['@/src/design-system'].Button) node.props.onClick();
+    if (node.type === deps['@/src/design-system'].IconButton) node.props.onClick();
     walk(node.props.children);
   }
   walk(tree);

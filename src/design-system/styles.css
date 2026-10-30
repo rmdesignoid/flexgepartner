@@ -572,6 +572,8 @@
 
 .ds-dialog { position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1301;width:480px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border-radius:var(--ds-radius-md); }
 
+.ds-dialog-header-content { margin-top:var(--ds-space-4); }
+
 .ds-dialog-title { margin:0 32px 8px 0;font-size:var(--ds-font-size-lg);font-weight:600; }
 
 .ds-dialog-description { margin:0 0 20px;color:var(--ds-muted); }
@@ -921,6 +923,8 @@
 .ds-dialog[data-size="wide"] { width:min(1180px,calc(100vw - var(--ds-space-4) * 2)); }
 .ds-dialog[data-layout="workspace"] { height:min(960px,calc(100dvh - var(--ds-space-6) * 2));display:flex;flex-direction:column;overflow:hidden;padding:0; }
 .ds-dialog[data-layout="workspace"] > .ds-dialog-header { flex-shrink:0;padding:var(--ds-space-5) var(--ds-space-6);border-bottom:1px solid var(--ds-border);background:var(--ds-surface); }
+.ds-dialog[data-layout="workspace"] > .ds-dialog-header:has(> .ds-dialog-header-content) { padding-bottom:0; }
+.ds-dialog[data-layout="workspace"] .ds-dialog-header-content .ds-tabs { border-bottom:0; }
 .ds-dialog[data-layout="workspace"] .ds-dialog-description { margin:0; }
 .ds-dialog[data-layout="workspace"] > .ds-dialog-body { display:flex;flex:1;min-width:0;min-height:0;overflow:auto;padding:var(--ds-space-5) var(--ds-space-6);background:var(--ds-surface-soft); }
 .ds-dialog[data-layout="workspace"][data-body-padding="none"] > .ds-dialog-body { padding:0; }

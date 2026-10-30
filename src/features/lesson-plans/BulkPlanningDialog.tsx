@@ -16,8 +16,8 @@ import { classFingerprint, currentPlanLabel, matchesClassSearch, planningClock, 
 import './bulk-planning.css';
 
 export type BulkPlanningProps = {
-  onViewPlanner?: (classId: string) => void;
-  onApplySequence: (assignments: import("./bulk-planning").SequenceAssignment[]) => ApplicationResult[];
+  onViewPlanner?: (classIds: string[], title: string, unassigned?: string[]) => void;
+  onApplySequence: (assignments: import("./bulk-planning").SequenceAssignment[], source?: import("./application-history").ApplicationSource) => ApplicationResult[];
   classes: PlannerClass[];
   applications: Application[];
   onApply: (plan: LessonPlan, requests: ApplicationRequest[]) => ApplicationResult[];
@@ -155,7 +155,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" bodyPadding={isApplying || confirmation ? "default" : "none"} hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
-    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." groups={confirmation?.groups} onOpenClass={id => { setOpen(false); onOpenClass(id); }} successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.firstClassId); } : undefined} /> :
+    {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." groups={confirmation?.groups} onOpenClass={id => { setOpen(false); onOpenClass(id); }} successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.groups.flatMap(group => group.classes.map(item => item.id)), plan.title); } : undefined} /> :
     <div className="bulk-layout" data-step={step}>
       <section ref={destinationsRef} className={`bulk-destinations${step === 'select' ? ' bulk-destinations--selection' : ''}`} aria-label="Destination classes">
         {step === 'select' && <>

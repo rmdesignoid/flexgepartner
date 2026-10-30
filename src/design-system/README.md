@@ -133,6 +133,12 @@ For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Librar
   validar rotas depois do build Vercel.
 
 ### Dialog workspaces
+Use `headerContent` for tabs or other secondary controls below the dialog title and
+description. In a workspace, this slot stays in the fixed header surface while
+the body scrolls, and tabs meet the header's lower edge without a bottom inset
+or a duplicate divider. Compose existing components in the slot; do not restyle the
+dialog header from feature CSS. See `WorkspaceHeaderTabs` and its dark story.
+
 Use `size="wide"` with `layout="workspace"` for dense selection workflows. The workspace uses up to 960px of height, leaving space-6 margins above and below on shorter viewports. The core keeps the header and footer visible and gives the body the remaining height. Features compose their own list and filters inside the body; do not override `.ds-dialog*` selectors.
 
 Use `bodyPadding="none"` with `layout="workspace"` for layouts with integrated side panels or other content that reaches the body edges. The default preserves the existing padding. Each composed content region supplies its own spacing and scrolling; the dialog retains its focus trap, accessible title and fixed header/footer. See `WorkspaceSidePanel` and `WorkspaceSidePanelDark` in the extended stories.

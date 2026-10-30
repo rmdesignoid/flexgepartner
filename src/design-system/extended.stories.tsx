@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { AlertDialog, Avatar, Breadcrumb, Button, Combobox, ContextMenu, DatePicker, DateRangePicker, Dialog, DialogClose, DropdownMenu, FormField, Input, MultiSelect, Popover, Progress, SegmentedControl, ToggleGroup, type MenuItem } from ".";
+import { AlertDialog, Avatar, Breadcrumb, Button, Combobox, ContextMenu, DatePicker, DateRangePicker, Dialog, DialogClose, DropdownMenu, FormField, Input, MultiSelect, Popover, Progress, SegmentedControl, Tabs, ToggleGroup, type MenuItem } from ".";
 const meta = { title: "Components/Core/Extended", parameters: { layout: "centered" }, tags: ["autodocs"] } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -37,3 +38,10 @@ function WorkspaceSidePanelExample({ dark = false }: { dark?: boolean }) {
 }
 export const WorkspaceSidePanel: Story = { render: () => <WorkspaceSidePanelExample /> };
 export const WorkspaceSidePanelDark: Story = { render: () => <WorkspaceSidePanelExample dark /> };
+
+function WorkspaceHeaderTabsExample({ dark = false }: { dark?: boolean }) {
+  const [tab, setTab] = useState("library");
+  return <div className="ds-root" data-theme={dark ? "dark" : "light"}><Dialog size="wide" layout="workspace" title="Application history" description="Review applications by collection." headerContent={<Tabs label="Application origin" size="small" value={tab} onChange={setTab} items={[{ value: "library", label: "Lesson Plans Library" }, { value: "sequence", label: "Lesson Plan Sequence" }]} />} trigger={<Button>Open header tabs</Button>} footer={<DialogClose asChild><Button>Close</Button></DialogClose>}><div style={{ width: "100%", minHeight: 0, overflow: "auto" }}><p>{tab === "library" ? "Library applications" : "Sequence applications"}</p>{Array.from({ length: 30 }, (_, index) => <p key={index}>Application {index + 1}</p>)}</div></Dialog></div>;
+}
+export const WorkspaceHeaderTabs: Story = { parameters: { docs: { description: { story: "Tabs sit flush against the fixed header bottom, with a single divider above the scrolling body." } } }, render: () => <WorkspaceHeaderTabsExample /> };
+export const WorkspaceHeaderTabsDark: Story = { render: () => <WorkspaceHeaderTabsExample dark /> };

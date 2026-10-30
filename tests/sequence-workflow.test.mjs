@@ -20,7 +20,7 @@ const sequence = { id: 'example', title: 'Example sequence', description: 'Two c
 const classes = ['group-a', 'group-b'].flatMap((seriesId, index) => [0, 1, 2].map(day => ({ id: `${seriesId}-${day}`, title: index ? 'B1 Group' : 'A2 Group', date: `2026-10-${21 + day}`, startMinutes: 600, duration: 60, status: 'To Plan', classStatus: 'Scheduled', version: '1', recurrence: { repeats: true, seriesId } })));
 function harness(availableClasses = classes) {
   let cursor = 0;
-  const values = [], applied = [], opened = [];
+  const values = [], applied = [], opened = [], reviews = [], sources = [];
   const react = { ...require('react'), useId: () => 'class-selection-help', useState(initial) { const index = cursor++; if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial; return [values[index], next => { values[index] = typeof next === 'function' ? next(values[index]) : next; }]; }, useRef(initial) { const index = cursor++; return values[index] ?? (values[index] = { current: initial }); }, useEffect() { cursor++; } };
   const ds = Object.fromEntries(['Alert', 'AlertTitle', 'AlertDescription', 'Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
   const component = load('../src/features/lesson-plans/SequencePlanningDialog.tsx', {
@@ -33,8 +33,8 @@ function harness(availableClasses = classes) {
     '../planner/filter-model': filter, './PlanningApplicationFeedback': { PlanningApplicationFeedback: 'Feedback' },
     './useSimulatedApplication': { useSimulatedApplication: () => ({ isApplying: false, progress: 0, isRunning: () => false, start: callback => callback() }) },
   }).SequencePlanningDialog;
-  const render = () => { cursor = 0; return component({ sequence, classes: availableClasses, trigger: null, onOpenClass: id => opened.push(id), onApplySequence: assignments => { applied.push(assignments); return bulk.reviewSequenceApplications(availableClasses, assignments); } }); };
-  return { render, applied, opened };
+  const render = () => { cursor = 0; return component({ sequence, classes: availableClasses, trigger: null, onOpenClass: id => opened.push(id), onViewPlanner: (ids, title) => reviews.push({ ids, title }), onApplySequence: (assignments, source) => { sources.push(source); applied.push(assignments); return bulk.reviewSequenceApplications(availableClasses, assignments); } }); };
+  return { render, applied, opened, reviews, sources };
 }
 function nodes(node, predicate, output = []) {
   if (Array.isArray(node)) { node.forEach(child => nodes(child, predicate, output)); return output; }
@@ -243,4 +243,23 @@ test('completion groups confirmed classes by series identity and lists unassigne
   assert.equal(feedback.props.successTitle, 'Sequence partially applied');
   assert.deepEqual(Array.from(feedback.props.groups, group => [group.title, group.classes.length, Array.from(group.unassigned)]), [['A2 Group', 1, ['Plan 2']], ['B1 Group', 2, []]]);
   assert.deepEqual(Array.from(feedback.props.groups[1].classes, item => [item.date, item.planTitle]), [['2026-10-21', 'Plan 1'], ['2026-10-22', 'Plan 2']]);
+});
+
+
+test('completion sends every confirmed destination to the Planner and persists sequence origin with missing plans', () => {
+  const { render, reviews, sources } = harness([classes[0], ...classes.slice(3)]);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  assert.equal(tree.props.layout, 'workspace');
+  for (const checkbox of controls(tree, 'Checkbox')) checkbox.props.onCheckedChange(true);
+  tree = render(); button(tree, 'Continue').props.onClick(); tree = render();
+  controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
+  assert.equal(render().props.layout, 'workspace');
+  assert.equal(render().props.size, 'wide');
+  controls(render(), 'Feedback')[0].props.onViewPlanner();
+  assert.equal(reviews[0].title, 'Example sequence');
+  assert.deepEqual(Array.from(reviews[0].ids), ['group-a-0', 'group-b-0', 'group-b-1']);
+  assert.equal(sources[0].kind, 'sequence');
+  assert.equal(sources[0].sourceId, 'example');
+  assert.deepEqual(Array.from(sources[0].unassigned), ['A2 Group: Plan 2']);
+  assert.equal(render().props.open, false);
 });

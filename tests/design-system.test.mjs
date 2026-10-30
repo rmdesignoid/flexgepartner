@@ -60,6 +60,12 @@ test('headerless dialogs retain titles and blocking dialogs prevent dismissal', 
   assert.match(html, /Applying sequence/);
   assert.match(html, /Preparing classes/);
   assert.match(html, /disabled=""/);
+  const withTabs = render(localContext.exports.Dialog, { title: 'Application history', layout: 'workspace', headerContent: React.createElement('nav', { 'aria-label': 'Application origin' }, 'Header tabs'), trigger: React.createElement('button', null, 'Open') }, 'History rows');
+  assert.match(withTabs, /<header[^>]*>[\s\S]*<nav aria-label="Application origin">Header tabs<\/nav>[\s\S]*<\/header>/);
+  assert.match(withTabs, /<div class="ds-dialog-body">History rows<\/div>/);
+  assert.doesNotMatch(withTabs, /headerContent=/);
+  // Inspect dismissal handlers on the blocking instance, not the tabbed instance.
+  render(localContext.exports.Dialog, { hideHeader: true, dismissible: false, title: 'Applying sequence', trigger: React.createElement('button', null, 'Open') }, 'Progress');
   let prevented = 0;
   contentProps.onEscapeKeyDown({ preventDefault() { prevented++; } });
   contentProps.onPointerDownOutside({ preventDefault() { prevented++; } });
