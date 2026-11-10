@@ -220,7 +220,7 @@ export function AvatarStack({ items, max = 4, size = "small" }: { items: Array<{
   const visible = items.slice(0, Math.max(0, max)); const remaining = items.length - visible.length;
   return <div className="ds-avatar-stack" aria-label={`${items.length} people`}>{visible.map((item, index) => <Avatar key={item.id ?? `${item.name}-${index}`} {...item} size={size} />)}{remaining > 0 && <span className={`ds-avatar ds-avatar--${avatarSize(size)} ds-avatar-stack__overflow`} aria-label={`${remaining} more people`}>+{remaining}</span>}</div>;
 }
-export function Card({ children, className, header, footer, tone = "default", density = "regular", ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode; tone?: "default" | "muted"; density?: "regular" | "compact" }) { return <section {...props} className={cx("ds-card", tone === "muted" && "ds-card--muted", density === "compact" && "ds-card--compact", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
+export function Card({ children, className, header, footer, tone = "default", density = "regular", bodyPadding = "default", ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode; tone?: "default" | "muted"; density?: "regular" | "compact"; bodyPadding?: "default" | "none" }) { return <section {...props} className={cx("ds-card", tone === "muted" && "ds-card--muted", density === "compact" && "ds-card--compact", bodyPadding === "none" && "ds-card--flush-body", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
 
 export type AccordionItem = { value: string; title: ReactNode; content: ReactNode; disabled?: boolean; actions?: ReactNode; selected?: boolean };
 export type StepperItem = { value: string; label: string };
@@ -229,7 +229,7 @@ export function Stepper({ items, value, label = "Progress", className, ...props 
   const current = Math.max(0, items.findIndex(item => item.value === value));
   return <nav {...props} aria-label={label} className={cx("ds-stepper", className)}><ol>{items.map((item, index) => <li key={item.value} aria-current={index === current ? "step" : undefined} className={cx(index < current && "is-complete", index === current && "is-current")}><span className="ds-stepper-marker" aria-hidden="true">{index < current ? <Check size={14} /> : index + 1}</span><span>{item.label}{index < current && <span className="ds-visually-hidden"> — Completed</span>}</span></li>)}</ol></nav>;
 }
-export function Accordion({ items, value, onValueChange, defaultValue = [], density = "regular", toggleVariant = "ghost", className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void; density?: "regular" | "compact"; toggleVariant?: "ghost" | "outline" }) {
+export function Accordion({ items, value, onValueChange, defaultValue = [], density = "regular", toggleVariant = "ghost", toggleLabel, className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "defaultValue"> & { items: AccordionItem[]; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void; density?: "regular" | "compact"; toggleVariant?: "ghost" | "outline"; toggleLabel?: string }) {
   const id = useId();
   const [internal, setInternal] = useState(defaultValue);
   const expanded = value ?? internal;
@@ -239,16 +239,16 @@ export function Accordion({ items, value, onValueChange, defaultValue = [], dens
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   }
-  return <div {...props} className={cx("ds-accordion", density === "compact" && "ds-accordion--compact", className)}>{items.map((item, index) => {
+  return <div {...props} className={cx("ds-accordion", density === "compact" && "ds-accordion--compact", toggleVariant === "outline" && toggleLabel && "ds-accordion--labeled-toggle", className)}>{items.map((item, index) => {
     const open = expanded.includes(item.value);
     const triggerId = `${id}-trigger-${index}`, panelId = `${id}-panel-${index}`;
     return <section className={cx("ds-accordion-item", item.selected && "is-selected")} key={item.value}>
-      <div className="ds-accordion-header"><h3 className="ds-accordion-heading">{toggleVariant === "outline" && <span className="ds-accordion-title" id={`${triggerId}-title`}>{item.title}</span>}<Button ref={node => { refs.current[index] = node; }} variant={toggleVariant} className={cx("ds-accordion-trigger", toggleVariant === "outline" && "ds-accordion-trigger--outline")} disabled={item.disabled} id={triggerId} aria-labelledby={toggleVariant === "outline" ? `${triggerId}-title` : undefined} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.value)} onKeyDown={event => {
+      <div className="ds-accordion-header"><h3 className="ds-accordion-heading">{toggleVariant === "outline" && <span className="ds-accordion-title" id={`${triggerId}-title`}>{item.title}</span>}<Button ref={node => { refs.current[index] = node; }} variant={toggleVariant} className={cx("ds-accordion-trigger", toggleVariant === "outline" && "ds-accordion-trigger--outline")} disabled={item.disabled} id={triggerId} aria-labelledby={toggleVariant === "outline" ? `${triggerId}-title${toggleLabel ? ` ${triggerId}-label` : ""}` : undefined} aria-expanded={open} aria-controls={panelId} onClick={() => toggle(item.value)} onKeyDown={event => {
         const enabled = items.map((entry, i) => entry.disabled ? -1 : i).filter(i => i !== -1);
         const current = enabled.indexOf(index);
         const target = event.key === "Home" ? enabled[0] : event.key === "End" ? enabled.at(-1) : event.key === "ArrowDown" ? enabled[(current + 1) % enabled.length] : event.key === "ArrowUp" ? enabled[(current - 1 + enabled.length) % enabled.length] : undefined;
         if (target !== undefined) { event.preventDefault(); refs.current[target]?.focus(); }
-      }}>{toggleVariant !== "outline" && <span>{item.title}</span>}<ChevronRight className="ds-accordion-chevron" size={16} aria-hidden="true" /></Button></h3>{item.actions && <div className="ds-accordion-actions">{item.actions}</div>}</div>
+      }}>{toggleVariant !== "outline" && <span>{item.title}</span>}{toggleVariant === "outline" && toggleLabel && <span className="ds-accordion-toggle-label" id={`${triggerId}-label`}>{toggleLabel}</span>}<ChevronRight className="ds-accordion-chevron" size={16} aria-hidden="true" /></Button></h3>{item.actions && <div className="ds-accordion-actions">{item.actions}</div>}</div>
       <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!open} className="ds-accordion-panel">{item.content}</div>
     </section>;
   })}</div>;

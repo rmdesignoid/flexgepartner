@@ -147,12 +147,11 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
               </Popover>
               <IconButton variant="ghost" size="mini" label="Clear selected classes" title="Clear selection" icon={<X />} onClick={clearSelection} />
             </Badge>);
-  const footer = isApplying || confirmation ? undefined : <>
-    {step === 'select' && <div className="bulk-planning-footer"><div className="bulk-footer-actions">
+  const footer = isApplying || confirmation || step === 'history' ? undefined : <>
+    <div className="bulk-planning-footer"><div className="bulk-footer-actions">
       <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
       <Button ref={applyButtonRef} disabled={!selected.length} onClick={apply}>{selected.length ? "Apply to " + selected.length + (selected.length === 1 ? " class" : " classes") : "Apply to classes"}</Button>
-    </div></div>}
-    {step === 'history' && <Button onClick={() => setOpen(false)}>Done</Button>}
+    </div></div>
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" bodyPadding={isApplying || confirmation ? "default" : "none"} hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
     {isApplying || confirmation ? <PlanningApplicationFeedback isApplying={isApplying} progress={progress} applyingTitle="Applying lesson plan" applyingDescription="Preparing the lesson plan for the selected classes." groups={confirmation?.groups} onOpenClass={id => { setOpen(false); onOpenClass(id); }} successTitle="Lesson plan applied" successMessage={confirmation ? plan.title + " was applied to " + confirmation.classes + (confirmation.classes === 1 ? " class." : " classes.") : ""} onDone={() => setOpen(false)} onViewPlanner={confirmation && onViewPlanner ? () => { setOpen(false); onViewPlanner(confirmation.groups.flatMap(group => group.classes.map(item => item.id)), plan.title); } : undefined} /> :
@@ -166,9 +165,9 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
             <CalendarFilterPopover filters={filters} onApply={setFilters} options={optionsFromClasses(classes)} />
           </div>
           </div>
-          <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
           {error && <><p className="bulk-application-error" role="alert">{error}</p>{completedResults.length > 0 && <AppliedClassesSummary groups={[{ id: 'saved', classes: completedResults }]} onOpenClass={id => { setOpen(false); onOpenClass(id); }} />}</>}
           <div className="bulk-available-classes" role="region" aria-label="Filtered classes">
+            <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
             {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">
               <colgroup><col style={{ width: 36 }} /><col style={{ width: 136 }} /><col /><col style={{ width: 236 }} /></colgroup>
               <TableHeader><TableRow><TableHead><span className="ds-visually-hidden">Selection</span></TableHead><TableHead>Date &amp; start</TableHead><TableHead>Class &amp; lesson plan</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>

@@ -6,8 +6,16 @@ import ts from 'typescript';
 
 const context = createContext({ exports: {} });
 runInContext(ts.transpileModule(readFileSync(new URL('../src/features/lesson-plans/application-history.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
-const { applicationBatches, applicationHistoryDays, applicationState, reviewDateKeys, reviewPeriodDates, reviewScheduleEvents } = context.exports;
+const { applicationBatches, sequenceApplicationCount, applicationHistoryDays, applicationState, reviewDateKeys, reviewPeriodDates, reviewScheduleEvents } = context.exports;
 const record = (id, changes = {}) => ({ id, batchId: 'batch-1', eventId: 'class-1', eventVersion: 'v1', appliedAt: '2026-10-30T12:00:00Z', date: '2026-11-01', startMinutes: 600, snapshot: { id: 'plan-v1', title: 'Daily Routines' }, ...changes });
+
+test('sequence counts reflect operations rather than the number of applied lessons or classes', () => {
+  const source = { kind: 'sequence', sourceId: 'sports', title: 'Sports' };
+  const records = [record('a', { source }), record('b', { source, eventId: 'class-2' }), record('c', { source, batchId: 'batch-2' }), record('d', { source: { kind: 'plan', sourceId: 'sports' } }), record('e', { source: { kind: 'sequence', sourceId: 'travel' }, batchId: 'batch-3' }), record('legacy', { batchId: undefined, source })];
+  assert.equal(sequenceApplicationCount(records, 'sports'), 3);
+  assert.equal(sequenceApplicationCount(records, 'travel'), 1);
+  assert.equal(sequenceApplicationCount(records, 'missing'), 0);
+});
 
 test('history groups sequence operations, keeps partial application details, and sorts newest first', () => {
   const records = [record('a'), record('b', { eventId: 'class-2', date: '2026-11-08' }), record('c', { batchId: 'batch-2', appliedAt: '2026-10-30T13:00:00Z', source: { title: 'Everyday Routines', unassigned: ['A2: Preferences'] } })];

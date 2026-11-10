@@ -1,6 +1,6 @@
 import type { LessonPlan } from './data';
 
-export type PlanSnapshot = { id: string; title: string; classGoal: string; grammarTopics: string[]; resourceTitles: string[]; procedures: string; sourceId: string; sourceVersion: string };
+export type PlanSnapshot = { thumbnail?: string; id: string; title: string; classGoal: string; grammarTopics: string[]; resourceTitles: string[]; procedures: string; sourceId: string; sourceVersion: string };
 export type PlannerClass = { recurrence?: { repeats: boolean; seriesId?: string }; eventName?: string; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
 export type Application = { source?: import("./application-history").ApplicationSource; id: string; batchId: string; eventId: string; eventVersion: string; classTitle: string; date: string; startMinutes: number; appliedAt: string; snapshot: PlanSnapshot };
 export type SequenceAssignment = { plan: LessonPlan; request: ApplicationRequest };
@@ -20,7 +20,7 @@ const content: Record<string, { resources: string[]; procedures: string }> = {
 };
 
 export function snapshotForPlan(plan: LessonPlan): PlanSnapshot {
-  return { id: `library:${plan.id}:${plan.updatedAt}`, title: plan.title, classGoal: plan.goal, grammarTopics: [...plan.grammars], resourceTitles: [...(plan.resources ?? content[plan.id]?.resources ?? [])], procedures: plan.procedures ?? content[plan.id]?.procedures ?? '', sourceId: plan.id, sourceVersion: plan.updatedAt };
+  return { id: `library:${plan.id}:${plan.updatedAt}`, title: plan.title, classGoal: plan.goal, thumbnail: plan.thumbnail, grammarTopics: [...plan.grammars], resourceTitles: [...(plan.resources ?? content[plan.id]?.resources ?? [])], procedures: plan.procedures ?? content[plan.id]?.procedures ?? '', sourceId: plan.id, sourceVersion: plan.updatedAt };
 }
 export function classFingerprint(item: PlannerClass) {
   return JSON.stringify([item.id, item.date, item.startMinutes, item.duration, item.status, item.classStatus, item.planId, item.version]);

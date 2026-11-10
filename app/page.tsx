@@ -5,7 +5,7 @@ import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from
 import { createBulkPlanningTestEvents, createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
 import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, classStatusConfig } from "../src/features/planner/status";
 
-import { Button, Select, Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "@/src/design-system";
+import { Button, IconButton, Select, Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "@/src/design-system";
 import { PlanningReviewBanner } from "@/src/features/planner/PlanningReviewBanner";
 import { reviewDateKeys, reviewPeriodDates, reviewScheduleEvents, type ApplicationSource, type PlanningReview } from "@/src/features/lesson-plans/application-history";
 import "@/src/features/planner/planning-review.css";
@@ -921,9 +921,9 @@ function EventDetailPopover({
       <header className="event-popover__header">
         <div className="event-popover__topline">
           <div className="event-popover__actions">
-            <button type="button" aria-label="Edit event" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onEdit(); }}><Pencil size={14} /></button>
-            <button type="button" aria-label="Delete event" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(); }}><Trash2 size={14} /></button>
-            <button type="button" aria-label="Close class details" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onClose(); }}><X size={15} /></button>
+            <IconButton variant="ghost" size="mini" label="Edit event" icon={<Pencil />} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onEdit(); }} />
+            <IconButton variant="ghost" size="mini" label="Delete event" icon={<Trash2 />} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(); }} />
+            <IconButton variant="ghost" size="mini" label="Close class details" icon={<X />} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onClose(); }} />
           </div>
         </div>
         <div className="event-popover__identity">
@@ -945,14 +945,14 @@ function EventDetailPopover({
         <section className="detail-section detail-section--meeting">
           <Video size={19} />
           {isFullEnglish && event.id === 5 ? <div className="detail-meeting-unavailable" tabIndex={0} aria-describedby="meeting-unavailable-message">
-            <button type="button" className="detail-link detail-link--disabled" disabled aria-describedby="meeting-unavailable-message">Join Google Meet<ChevronRight size={14} /></button>
+            <Button variant="outline" size="mini" disabled aria-describedby="meeting-unavailable-message" endIcon={<ChevronRight />}>Join Google Meet</Button>
             <span id="meeting-unavailable-message" role="tooltip">Lesson unavailable at the moment</span>
           </div> : <>
             <div>
-              <button type="button" className="detail-link">Join Google Meet<ChevronRight size={14} /></button>
+              <Button variant="outline" size="mini" endIcon={<ChevronRight />}>Join Google Meet</Button>
               <p>meet.google.com/qez-aaa-bbb</p>
             </div>
-            <button type="button" className="mini-action" aria-label="Copy meeting link"><Copy size={15} /></button>
+            <IconButton variant="ghost" size="mini" label="Copy meeting link" icon={<Copy />} />
           </>}
         </section>
 
@@ -1057,7 +1057,7 @@ function EventDetailPopover({
       </div>
 
       <footer className="event-popover__footer">
-        <button type="button" onClick={onViewPlan}>{classPlan ? "View Lesson Plan" : "Create Lesson Plan"}<ChevronRight size={16} /></button>
+        <Button variant="accent" endIcon={<ChevronRight />} onClick={onViewPlan}>{classPlan ? "View Lesson Plan" : "Create Lesson Plan"}</Button>
       </footer>
     </div>
   );
@@ -2545,8 +2545,14 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const previousTheme = document.body.getAttribute("data-theme");
     document.body.classList.toggle("theme-dark", darkMode);
-    return () => document.body.classList.remove("theme-dark");
+    document.body.setAttribute("data-theme", darkMode ? "dark" : "light");
+    return () => {
+      document.body.classList.remove("theme-dark");
+      if (previousTheme === null) document.body.removeAttribute("data-theme");
+      else document.body.setAttribute("data-theme", previousTheme);
+    };
   }, [darkMode]);
 
   function toggleSidebar() {

@@ -1,4 +1,5 @@
-.lesson-plans-collection-bar { display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-3);padding-right:var(--ds-space-6);flex-wrap:wrap; }
+.lesson-plans-collection-bar { display:flex;align-items:center;justify-content:space-between;gap:var(--ds-space-3);padding-right:var(--ds-space-6);flex-wrap:wrap;border-bottom:1px solid var(--ds-border); }
+.lesson-plans-collection-bar > .lesson-plans-tabs { margin-bottom:-1px; }
 .application-history { display:flex;flex-direction:column;gap:var(--ds-space-4);width:100%;min-height:0; }
 .application-history-timeline { overflow:auto;min-height:0;display:grid;align-content:start;gap:var(--ds-space-5); }
 .application-history-note { margin:0;color:var(--ds-muted);font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-xs);font-weight:var(--ds-font-weight-normal); }

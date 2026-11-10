@@ -14,14 +14,14 @@ export function LessonPlanMetadata({ plan }: { plan: LessonPlan }) {
   </div>;
 }
 
-export function LessonPlanSummary({ plan, layout = 'row', showStatus = false }: { plan: LessonPlan; layout?: 'row' | 'preview'; showStatus?: boolean }) {
-  const Heading = layout === 'preview' ? 'h3' : 'h2';
+export function LessonPlanSummary({ plan, layout = 'row', showStatus = false }: { plan: LessonPlan; layout?: 'row' | 'preview' | 'compact'; showStatus?: boolean }) {
+  const Heading = layout === 'row' ? 'h2' : 'h3';
   return <div className={`lesson-plan-detail lesson-plan-summary--${layout}`}>
     <div className="lesson-plan-thumbnail">{plan.thumbnail ? <img className="lesson-plan-cover" src={`/lesson-plans/${plan.thumbnail}`} alt="" /> : <img src="/lesson-plans/imgIcon.svg" width={20} height={20} alt="" aria-hidden="true" />}</div>
     <div className="lesson-plan-content">
       <Heading>{plan.title}</Heading>
       <p title={plan.goal}>{plan.goal}</p>
-      <LessonPlanMetadata plan={plan} />
+      {layout !== 'compact' && <LessonPlanMetadata plan={plan} />}
       {showStatus && <div className="lesson-plan-summary-status"><Badge tone={plan.status === 'Published' ? 'success' : 'neutral'}>{plan.status}</Badge><span>Last updated: {new Date(`${plan.updatedAt}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>}
     </div>
   </div>;

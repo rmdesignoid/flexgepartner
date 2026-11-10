@@ -144,6 +144,8 @@ Use `size="wide"` with `layout="workspace"` for dense selection workflows. The w
 Use `bodyPadding="none"` with `layout="workspace"` for layouts with integrated side panels or other content that reaches the body edges. The default preserves the existing padding. Each composed content region supplies its own spacing and scrolling; the dialog retains its focus trap, accessible title and fixed header/footer. See `WorkspaceSidePanel` and `WorkspaceSidePanelDark` in the extended stories.
 
 ### Accordion
+
+Combine `toggleVariant="outline"` with `toggleLabel="Options"` to give the disclosure button a visible label beside its chevron. Its accessible name includes the section title and label; independent header actions remain separate. See LabeledToggle and LabeledToggleDark.
 Use `toggleVariant="outline"` for an outlined chevron button at the right of the header. In this variant the title is a static heading; the outlined button controls expansion and keeps the same keyboard navigation and accessible title. Header actions remain independent. The default `ghost` variant keeps the full-header trigger. See OutlineToggle and OutlineToggleDark.
 Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders independently above the full-width heading button, before the trailing chevron, or inside the content; never nest controls inside `title`. The entire header toggles expansion except the action controls. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
 
@@ -153,6 +155,8 @@ Use `density="compact"` for narrow previews: it reduces gaps, header height and 
 Use `Stepper items={[{ value, label }]} value={currentStep}` below a task header to show ordered progress. It marks the current item with `aria-current="step"` and completed items with a checkmark and accessible status. Labels wrap on narrow screens and follow both themes. It is a read-only indicator; put Back and Continue buttons in the task footer. See `stepper.stories.tsx` and `/design-system?component=stepper`.
 
 ### Muted cards
+
+Use `Card bodyPadding="none"` for tables or media that reach the card edges. Header and footer spacing still follows `density`. See FlushTable and FlushTableDark in the Card stories.
 
 Use `Card density="compact"` for dense lists, with space-2 vertical and space-3 horizontal padding. The default `regular` density retains existing spacing. Density works with both tones and themes; see the Compact Card stories.
 Use `Card tone="muted"` for a subdued surface without a shadow. This is a visual treatment only; recovery controls remain enabled. Set actual disabled states on individual controls when appropriate. See the muted Card stories for light and dark themes.

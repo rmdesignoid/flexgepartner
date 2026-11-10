@@ -118,6 +118,14 @@ test('outline accordion toggles have a named button independent from header cont
   assert.doesNotMatch(html, /toggleVariant=/);
 });
 
+test('labeled accordion disclosure keeps its section context and visible label in the accessible name', () => {
+  const html = render(api.Accordion, { toggleVariant: 'outline', toggleLabel: 'Options', items: [{ value: 'group', title: 'A1 Short Course', content: 'Lesson plans' }] });
+  assert.match(html, /aria-labelledby="([^"]+)-title \1-label"/);
+  assert.match(html, /id="[^"]+-label">Options<\/span>/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.doesNotMatch(html, /toggleLabel=/);
+});
+
 test('muted cards use a subdued surface without disabling recovery controls', () => {
   const html = render(api.Card, { tone: 'muted' }, React.createElement(api.Switch, { defaultChecked: true, 'aria-label': 'Skip class' }));
   assert.match(html, /ds-card--muted/);

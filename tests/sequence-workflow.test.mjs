@@ -146,7 +146,7 @@ test('event-name search finds recurrences without trimming their class distribut
   controls(tree, 'Input')[0].props.onChange({ target: { value: ' WORKSHOP ' } }); tree = render();
   const recurrences = controls(tree, 'Checkbox');
   assert.equal(recurrences.length, 1);
-  assert.equal(recurrences[0].props['aria-label'], 'Select class series A2 Group');
+  assert.equal(recurrences[0].props['aria-label'], 'Select A2 Group');
   recurrences[0].props.onCheckedChange(true); tree = render();
   button(tree, 'Continue').props.onClick(); tree = render();
   const group = controls(tree, 'Accordion')[0].props.items[0];
@@ -161,7 +161,7 @@ test('recurrence selection includes classes beyond thirty days without a period 
   let tree = render(); tree.props.onOpenChange(true); tree = render();
   assert.equal(controls(tree, 'DateRangePicker').length, 0);
   assert.equal(controls(tree, 'CalendarFilterPopover').length, 1);
-  const recurrence = controls(tree, 'Checkbox').find(node => node.props['aria-label'] === 'Select class series Later group');
+  const recurrence = controls(tree, 'Checkbox').find(node => node.props['aria-label'] === 'Select Later group');
   assert.ok(recurrence, 'recurrences after the former thirty-day window remain available');
   recurrence.props.onCheckedChange(true); tree = render();
   button(tree, 'Continue').props.onClick(); tree = render();
@@ -236,7 +236,7 @@ test('completion groups confirmed classes by series identity and lists unassigne
   let tree = render(); tree.props.onOpenChange(true); tree = render();
   for (const checkbox of controls(tree, 'Checkbox')) checkbox.props.onCheckedChange(true);
   tree = render();
-  assert.match(JSON.stringify(tree), /2 of 2 class series selected/);
+  assert.match(JSON.stringify(tree), /2 available/);
   button(tree, 'Continue').props.onClick(); tree = render();
   controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
   const feedback = controls(render(), 'Feedback')[0];

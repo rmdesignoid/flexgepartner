@@ -142,7 +142,7 @@
       "name": "card-story",
       "type": "registry:block",
       "title": "Flexge Card Story",
-      "description": "Card surface and empty state compositions for product panels.",
+      "description": "Card surface, flush-body table and empty state compositions for product panels.",
       "categories": [
         "flexge",
         "storybook",
@@ -358,7 +358,7 @@
       "name": "accordion-story",
       "type": "registry:block",
       "title": "Flexge Accordion Story",
-      "description": "Accessible expandable sections with controlled panels, keyboard navigation and disabled states.",
+      "description": "Accessible expandable sections with controlled panels, keyboard navigation and disabled states. Includes labeled outline toggles.",
       "categories": [
         "flexge",
         "storybook",

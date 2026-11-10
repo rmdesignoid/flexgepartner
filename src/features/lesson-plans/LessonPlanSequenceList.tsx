@@ -7,6 +7,7 @@ import "./lesson-plan-sequences.css";
 import { sequences } from "./sequence-data";
 import { SequenceThumbnail } from "./SequenceThumbnail";
 import { SequencePlanningDialog } from "./SequencePlanningDialog";
+import { sequenceApplicationCount } from "./application-history";
 import type { BulkPlanningProps } from "./BulkPlanningDialog";
 const dateLabel = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const distinct = (key: "levels" | "grammars" | "tags") => [...new Set(sequences.flatMap(item => item[key]))].sort();
@@ -22,6 +23,7 @@ export function LessonPlanSequenceList(props: BulkPlanningProps) {
     const items = sequences.filter(item => item.title.toLocaleLowerCase("en").includes(query.trim().toLocaleLowerCase("en")) && (!level || item.levels.includes(level)) && (!grammar || item.grammars.includes(grammar)) && (!tag || item.tags.includes(tag)));
     return sortAscending === undefined ? items : items.sort((a, b) => a.title.localeCompare(b.title, "en") * (sortAscending ? 1 : -1));
   }, [query, level, grammar, tag, sortAscending]);
+  const applicationCounts = useMemo(() => new Map(sequences.map(sequence => [sequence.id, sequenceApplicationCount(props.applications, sequence.id)])), [props.applications]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 10));
   const rows = filtered.slice((page - 1) * 10, page * 10);
   const change = (setter: (value: string) => void) => (event: ChangeEvent<HTMLSelectElement>) => { setter(event.target.value); setPage(1); };
@@ -40,7 +42,7 @@ export function LessonPlanSequenceList(props: BulkPlanningProps) {
         <TableHeader><TableRow><TableHead sortDirection={sortAscending === undefined ? "none" : sortAscending ? "ascending" : "descending"} onSort={() => setSortAscending(value => value === undefined ? true : !value)}>Sequence</TableHead><TableHead>Lesson plans</TableHead><TableHead align="right">Actions</TableHead></TableRow></TableHeader>
         <TableBody>{rows.map(item => <TableRow key={item.id}>
           <TableCell><div className="lesson-sequence-identity"><SequenceThumbnail sequence={item} /><div className="lesson-sequence-copy"><strong>{item.title}</strong><p>{item.description}</p></div></div></TableCell>
-          <TableCell><div className="lesson-sequence-status"><Badge>{item.lessonCount} Lesson Plan{item.lessonCount === 1 ? "" : "s"}</Badge><span>Updated {dateLabel(item.updatedAt)}</span></div></TableCell>
+          <TableCell><div className="lesson-sequence-status"><Badge>{item.lessonCount} Lesson Plan{item.lessonCount === 1 ? "" : "s"}</Badge><Badge>{(applicationCounts.get(item.id) ?? 0)} {(applicationCounts.get(item.id) ?? 0) === 1 ? "application" : "applications"}</Badge><span>Updated {dateLabel(item.updatedAt)}</span></div></TableCell>
           <TableCell align="right"><div className="lesson-sequence-actions"><SequencePlanningDialog {...props} sequence={item} trigger={<IconButton size="small" variant="ghost" label={"Bulk planning for " + item.title} title="Bulk planning" icon={<CalendarRange />} />} /><IconButton size="small" variant="ghost" label={`Edit ${item.title}`} title="Edit sequence" icon={<Pencil />} disabled /><IconButton size="small" variant="ghost" label={`Copy ${item.title}`} title="Copy sequence" icon={<Copy />} disabled /><IconButton size="small" variant="ghost" label={`Remove ${item.title}`} title="Remove sequence" icon={<Trash2 />} disabled /></div></TableCell>
         </TableRow>)}</TableBody>
       </Table> : <div className="lesson-sequences-empty"><EmptyState title="No matching sequences" description="Try a different search or clear your filters." /></div>}

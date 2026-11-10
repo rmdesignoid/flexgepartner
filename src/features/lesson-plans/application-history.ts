@@ -3,6 +3,11 @@ import type { Application, PlannerClass } from './bulk-planning';
 export type ApplicationSource = { kind: 'plan' | 'sequence'; title: string; sourceId: string; unassigned?: string[] };
 export type PlanningReview = { classIds: string[]; title: string; unassigned?: string[] };
 
+/** Count sequence operations once, even when they apply several plans to several classes. */
+export function sequenceApplicationCount(applications: Application[], sequenceId: string) {
+  return new Set(applications.filter(record => record.source?.kind === 'sequence' && record.source.sourceId === sequenceId).map(record => record.batchId || record.id)).size;
+}
+
 /** Legacy records remain readable without inventing a sequence origin. */
 export function applicationBatches(applications: Application[]) {
   const batches = new Map<string, Application[]>();

@@ -13,6 +13,8 @@ export const Default: Story = { args: { items } };
 export const Expanded: Story = { args: { items, defaultValue: ["first", "second"] } };
 export const OutlineToggle: Story = { args: { items, toggleVariant: "outline" } };
 export const OutlineToggleDark: Story = { args: { items, toggleVariant: "outline" }, render: args => <div className="ds-root" data-theme="dark"><Accordion {...args} /></div> };
+export const LabeledToggle: Story = { args: { items, toggleVariant: "outline", toggleLabel: "Options" } };
+export const LabeledToggleDark: Story = { args: { items, toggleVariant: "outline", toggleLabel: "Options" }, render: args => <div className="ds-root" data-theme="dark"><Accordion {...args} /></div> };
 export const Compact: Story = { args: { items, density: "compact", defaultValue: ["first"] } };
 export const CompactDark: Story = { args: { items, density: "compact" }, render: args => <div className="ds-root" data-theme="dark"><Accordion {...args} /></div> };
 export const InteractiveContent: Story = { args: { items: [{ value: "selection", title: "Select recurrence", content: <label><Checkbox /> Apply to this recurrence</label> }], defaultValue: ["selection"] } };
