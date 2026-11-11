@@ -174,6 +174,7 @@
 .ds-avatar img { width:100%;height:100%;object-fit:cover; }
 
 .ds-avatar--extra-tiny { width:20px;height:20px;font-size:10px; }
+.ds-group-marker { display:inline-block;flex-shrink:0;width:var(--ds-space-3);height:var(--ds-space-3);border-radius:calc(var(--ds-space-1) / 2);background:var(--ds-primary); }
 
 .ds-avatar--tiny { width:24px;height:24px;font-size:var(--ds-font-size-xs); }
 
@@ -339,6 +340,7 @@
 .ds-table-row[data-state="selected"] { background:var(--ds-menu-highlight); }
 
 .ds-table-cell--two-lines { height:60px; }
+.ds-table-row--no-divider > :is(.ds-table-cell,.ds-table-head) { border-bottom:0; }
 
 .ds-table-cell-description { color:var(--ds-muted);font-size:12px;line-height:16px;letter-spacing:.015em; }
 
@@ -890,7 +892,7 @@
 
 .ds-tabs a.ds-tab { text-decoration:none; }
 .ds-tab[aria-disabled="true"] { opacity:.5;cursor:not-allowed; }
-.ds-tab.is-active:hover:not(:disabled):not([aria-disabled="true"]) { background:transparent;color:var(--ds-primary); }
+.ds-tab.is-active:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--ds-primary-soft);color:var(--ds-primary); }
 
 /* Shared pointer-down feedback. Selection remains a separate persistent state. */
 .ds-button--primary:active:not(:disabled):not([aria-disabled="true"]) { background:var(--ds-primary-active); }

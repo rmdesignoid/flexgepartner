@@ -1,7 +1,7 @@
 import type { LessonPlan } from './data';
 
 export type PlanSnapshot = { thumbnail?: string; id: string; title: string; classGoal: string; grammarTopics: string[]; resourceTitles: string[]; procedures: string; sourceId: string; sourceVersion: string };
-export type PlannerClass = { recurrence?: { repeats: boolean; seriesId?: string }; eventName?: string; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
+export type PlannerClass = { kind?: string; color?: string; avatarSrc?: string; recurrence?: { repeats: boolean; seriesId?: string }; eventName?: string; groupName?: string; studentName?: string; teacherNames?: string[]; id: string; title: string; date: string; startMinutes: number; duration: number; status: string; classStatus?: string; planTitle?: string; planId?: string; version: string; sourceId?: string; sourceVersion?: string };
 export type Application = { source?: import("./application-history").ApplicationSource; id: string; batchId: string; eventId: string; eventVersion: string; classTitle: string; date: string; startMinutes: number; appliedAt: string; snapshot: PlanSnapshot };
 export type SequenceAssignment = { plan: LessonPlan; request: ApplicationRequest };
 export type ApplicationRequest = { id: string; fingerprint: string };

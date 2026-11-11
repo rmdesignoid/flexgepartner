@@ -114,6 +114,17 @@ em alterações próprias e revisadas visualmente.
 
 ## Convenções
 
+Use `TableRow divider={false}` when a following detail row belongs to the same
+item. This removes only the row's bottom divider. See AttachedDetail light/dark
+Table stories. Selected tabs use `--ds-primary-soft` on hover while retaining
+the primary text and underline; see SelectedHover in the Tabs stories.
+
+Use `GroupMarker` beside a group class name and `Avatar size="extra-tiny"` for
+individual classes. `GroupMarker` accepts the group's existing calendar `color`
+and an accessible `label`; it defaults to the primary semantic color. See the
+GroupIdentity light/dark stories in `avatar.stories.tsx`. Class classification
+and student photo selection belong to the feature.
+
 - Use tokens semânticos (`--ds-*`) em vez de cores ou espaçamentos locais.
 - Badges são sempre totalmente arredondados com `--ds-radius-full`.
 - Campos devem cobrir os estados default, hover, focus, filled, disabled e invalid.

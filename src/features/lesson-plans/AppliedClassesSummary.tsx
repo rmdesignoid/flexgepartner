@@ -1,5 +1,6 @@
-import { ExternalLink } from 'lucide-react';
-import { LinkButton } from '@/src/design-system';
+import { BookCheck, BookOpenCheck, ExternalLink } from 'lucide-react';
+import { LinkButton, StatusBadge } from '@/src/design-system';
+import { ClassIdentity } from './ClassIdentity';
 import type { ApplicationSummaryGroup } from './application-summary';
 
 const time = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -10,9 +11,9 @@ export function AppliedClassesSummary({ groups, onOpenClass }: { groups: Applica
     {group.title && <h3 className="planning-result-group-heading">{group.title}</h3>}
     {group.classes.length > 0 && <ul className="planning-result-classes" aria-label={group.title ? `Applied classes for ${group.title}` : 'Applied classes'}>{group.classes.map(item => <li key={item.id} className="planning-result-row--text">
         <div className="planning-result-details">
-          <h4 className="planning-result-title">{item.title ?? group.title}</h4>
-          <p className="planning-result-date"><time dateTime={`${item.date}T${time(item.startMinutes)}`}>{date(item.date)} · {time(item.startMinutes)}–{time(item.startMinutes + item.duration)}</time></p>
-          <p className="planning-result-plan">Lesson plan: {item.planTitle}</p>
+          <div className="planning-result-identity"><ClassIdentity item={{ ...item, title: item.title ?? group.title ?? 'Class' }} /></div>
+          <div className="planning-result-heading"><h4 className="planning-result-title">{item.title ?? group.title}</h4><StatusBadge status={item.status ?? 'Planned'} startIcon={item.status === 'Taught' ? <BookCheck aria-hidden="true" /> : <BookOpenCheck aria-hidden="true" />} /></div>
+          <p className="planning-result-date"><time dateTime={`${item.date}T${time(item.startMinutes)}`}>{date(item.date)} · {time(item.startMinutes)}–{time(item.startMinutes + item.duration)}</time>{group.title && <> · {item.planTitle}</>}</p>
         </div>
         {onOpenClass && <LinkButton variant="outline" size="small" href={`/?planningClass=${encodeURIComponent(item.id)}`} target="_blank" rel="noopener noreferrer" endIcon={<ExternalLink />} aria-label={`Open planning for ${item.title ?? group.title} on ${date(item.date)} at ${time(item.startMinutes)} (opens in a new tab)`}>Open planning</LinkButton>}
     </li>)}</ul>}

@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactElement } from 'react';
 import { CircleAlert, CircleMinus, Search, X } from 'lucide-react';
 import { Alert, AlertDescription, Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/design-system';
 import { LessonPlanSummary } from './LessonPlanSummary';
+import { ClassIdentity } from './ClassIdentity';
+import { planningStatusConfig, type EventStatus } from '../planner/status';
 import { LessonPlanPreviewSections } from './LessonPlanPreviewSections';
 import { CalendarFilterPopover, emptyCalendarFilters } from "../planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../planner/filter-model";
@@ -127,17 +129,17 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
     const reason = unavailableReason(item, plan);
     const replacementWarningId = `bulk-replacement-${item.id}`;
     const showReplacementWarning = isSelected && needsReplacement(item);
-    return <TableRow aria-disabled={reason ? true : undefined} selected={isSelected} className="bulk-class-option" key={item.id} onClick={reason ? undefined : () => choose(item, !isSelected)}>
+    const StatusIcon = planningStatusConfig[item.status as EventStatus]?.Icon ?? planningStatusConfig['To Plan'].Icon;
+    return <Fragment key={item.id}><TableRow divider={!showReplacementWarning} aria-disabled={reason ? true : undefined} selected={isSelected} className="bulk-class-option" onClick={reason ? undefined : () => choose(item, !isSelected)}>
       <TableCell onClick={event => event.stopPropagation()}>
         {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true"><CircleMinus size={16} /></span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} aria-describedby={showReplacementWarning ? replacementWarningId : undefined} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
       </TableCell>
       <TableCell description={`${weekday(item.date)} · ${time(item.startMinutes)}`}><time dateTime={item.date} className="bulk-class-date">{formatDate(item.date)}</time></TableCell>
       <TableCell>
-        <div className="bulk-class-heading"><strong className="bulk-class-title" title={item.title}>{item.title}</strong><StatusBadge status={item.status} /></div>
+        <div className="bulk-class-heading"><ClassIdentity item={item} /><strong className="bulk-class-title" title={item.title}>{item.title}</strong><StatusBadge status={item.status} startIcon={<StatusIcon aria-hidden="true" />} /></div>
         {reason && <span className="bulk-class-unavailable-reason">Unavailable · {reason}</span>}
-        {showReplacementWarning && <div className="bulk-class-replacement"><Alert id={replacementWarningId} role="status" variant="warning" density="compact"><CircleAlert aria-hidden="true" /><AlertDescription>This class already has content. Applying this lesson plan will overwrite the existing content.</AlertDescription></Alert></div>}
       </TableCell>
-    </TableRow>;
+    </TableRow>{showReplacementWarning && <TableRow selected><TableCell colSpan={3}><Alert id={replacementWarningId} role="status" density="compact"><CircleAlert aria-hidden="true" /><AlertDescription>This class already has content. Applying this lesson plan will overwrite the existing content.</AlertDescription></Alert></TableCell></TableRow>}</Fragment>;
   }
   const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
               <Popover label="Selected classes" className="bulk-selection-overlay" align="end" side="bottom" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>

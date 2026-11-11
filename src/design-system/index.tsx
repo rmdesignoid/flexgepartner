@@ -216,6 +216,9 @@ export function Avatar({ name, src, size = "regular", roundness = "round" }: { n
   const [failedSrc, setFailedSrc] = useState<string>(); const initials = name.trim().split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
   return <span className={cx("ds-avatar", `ds-avatar--${avatarSize(size)}`, roundness === "roundrect" && "ds-avatar--roundrect")} role="img" aria-label={name}>{src && src !== failedSrc ? <img src={src} alt="" onError={() => setFailedSrc(src)} /> : initials}</span>;
 }
+export function GroupMarker({ color, label = "Group class" }: { color?: string; label?: string }) {
+  return <span className="ds-group-marker" role="img" aria-label={label} style={color ? { backgroundColor: color } : undefined} />;
+}
 export function AvatarStack({ items, max = 4, size = "small" }: { items: Array<{ id?: string; name: string; src?: string }>; max?: number; size?: AvatarSize }) {
   const visible = items.slice(0, Math.max(0, max)); const remaining = items.length - visible.length;
   return <div className="ds-avatar-stack" aria-label={`${items.length} people`}>{visible.map((item, index) => <Avatar key={item.id ?? `${item.name}-${index}`} {...item} size={size} />)}{remaining > 0 && <span className={`ds-avatar ds-avatar--${avatarSize(size)} ds-avatar-stack__overflow`} aria-label={`${remaining} more people`}>+{remaining}</span>}</div>;
@@ -283,7 +286,7 @@ export const Table = forwardRef<HTMLTableElement, TableHTMLAttributes<HTMLTableE
 export const TableHeader = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableHeader({ className, ...props }, ref) { return <thead {...props} ref={ref} className={cx("ds-table-header", className)} />; });
 export const TableBody = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableBody({ className, ...props }, ref) { return <tbody {...props} ref={ref} className={cx("ds-table-body", className)} />; });
 export const TableFooter = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableFooter({ className, ...props }, ref) { return <tfoot {...props} ref={ref} className={cx("ds-table-footer", className)} />; });
-export const TableRow = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElement> & { selected?: boolean; state?: "default" | "hover" | "active" | "selected" }>(function TableRow({ className, selected, state, ...props }, ref) { return <tr {...props} ref={ref} className={cx("ds-table-row", className)} data-state={selected ? "selected" : state} />; });
+export const TableRow = forwardRef<HTMLTableRowElement, HTMLAttributes<HTMLTableRowElement> & { selected?: boolean; divider?: boolean; state?: "default" | "hover" | "active" | "selected" }>(function TableRow({ className, selected, divider = true, state, ...props }, ref) { return <tr {...props} ref={ref} className={cx("ds-table-row", !divider && "ds-table-row--no-divider", className)} data-state={selected ? "selected" : state} />; });
 export const TableHead = forwardRef<HTMLTableCellElement, ThHTMLAttributes<HTMLTableCellElement> & { align?: "left" | "right"; onSort?: () => void; sortDirection?: "none" | "ascending" | "descending" }>(function TableHead({ className, align = "left", scope = "col", onSort, sortDirection = "none", children, ...props }, ref) {
   return <th {...props} ref={ref} scope={scope} className={cx("ds-table-head", `ds-table-align-${align}`, className)} aria-sort={onSort ? sortDirection : props["aria-sort"]}>{onSort ? <Button className="ds-table-sort" variant="ghost" size="mini" onClick={onSort} endIcon={<img src="/design-system/table-sort.svg" width={16} height={16} alt="" />}>{children}</Button> : children}</th>;
 });

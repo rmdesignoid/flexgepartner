@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 
 import { ArrowRight, Check, Copy, FileText, Folder, Search, Settings, UserRound, X } from "lucide-react";
 
-import { Alert, AlertTitle, AlertDescription, Stepper, Accordion, IconSlot, Pagination, FilterSelect, Popover, Dialog, DialogClose, AlertDialog, DropdownMenu, ContextMenu, Combobox, MultiSelect, SegmentedControl as CoreSegmentedControl, ToggleGroup, DatePicker, DateRangePicker, Breadcrumb, type MenuItem, Checkbox, Radio, Switch, Slider, Progress, Separator, Skeleton, Spinner, Label, Toggle, LinkButton, Avatar, AvatarStack, Badge, Button, EmptyState, FormField, IconButton, Input, LoadingButton, SearchInput, Select, StatusBadge, Tabs, Textarea, Sonner, toast, ToastStack, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from ".";
+import { Alert, AlertTitle, AlertDescription, Stepper, Accordion, IconSlot, Pagination, FilterSelect, Popover, Dialog, DialogClose, AlertDialog, DropdownMenu, ContextMenu, Combobox, MultiSelect, SegmentedControl as CoreSegmentedControl, ToggleGroup, DatePicker, DateRangePicker, Breadcrumb, type MenuItem, Checkbox, Radio, Switch, Slider, Progress, Separator, Skeleton, Spinner, Label, Toggle, LinkButton, GroupMarker, Avatar, AvatarStack, Badge, Button, EmptyState, FormField, IconButton, Input, LoadingButton, SearchInput, Select, StatusBadge, Tabs, Textarea, Sonner, toast, ToastStack, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from ".";
 
 import { foundationPages, type FoundationId, coreCatalog, resolveComponentFamily, figmaFile, type CatalogEntry, type CoreName } from "./catalog";
 
@@ -369,6 +369,7 @@ function LivePreview({ name }: { name: CoreName }) {
 
     StatusBadge: <div className="catalog-demo-row">{["To Plan", "Planning", "Planned", "Taught"].map(status => <StatusBadge key={status} status={status} startIcon={withStartIcon ? <Check /> : undefined} endIcon={withEndIcon ? <ArrowRight /> : undefined} />)}</div>,
 
+    GroupMarker: <div className="catalog-demo-row"><GroupMarker label="B1 Group" /><span>B1 Group</span></div>,
     Avatar: <div className="catalog-avatar-examples"><figure><div><Avatar name="Ana Martins" size={avatarSize} roundness={round ? "roundrect" : "round"} /></div><figcaption>Initials</figcaption></figure><figure><div><Avatar name="André Martins" src="/teacher-avatar-andre.png" size={avatarSize} roundness={round ? "roundrect" : "round"} /></div><figcaption>Photo</figcaption></figure><figure><div><AvatarStack items={peopleWithPhotos} max={3} size={avatarSize} /></div><figcaption>Stack with overflow</figcaption></figure></div>,
 
     AvatarStack: <div className="catalog-avatar-examples"><figure><div><AvatarStack items={people.slice(0, 3)} size={avatarSize} /></div><figcaption>Initials · 3 people</figcaption></figure><figure><div><AvatarStack items={peopleWithPhotos.slice(0, 3)} size={avatarSize} /></div><figcaption>Photos · 3 people</figcaption></figure><figure><div><AvatarStack items={peopleWithPhotos} max={5} size={avatarSize} /></div><figcaption>Photos and initials · 5 people</figcaption></figure><figure><div><AvatarStack items={peopleWithPhotos} max={3} size={avatarSize} /></div><figcaption>Overflow · 3 visible + 2 more</figcaption></figure></div>,

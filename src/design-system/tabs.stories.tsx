@@ -9,6 +9,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 function InteractiveTabs({ initial = "overview" }: { initial?: string }) { const [value, setValue] = useState(initial); return <Tabs value={value} onChange={setValue} items={items} />; }
 export const Default: Story = { render: () => <InteractiveTabs /> };
+export const SelectedHover: Story = { parameters: { docs: { description: { story: 'Hover the selected tab to reveal the primary soft background while preserving its blue text and underline. Disabled tabs have no hover feedback.' } } }, render: () => <InteractiveTabs /> };
 export const Dark: Story = { render: () => <div className="ds-root" data-theme="dark"><InteractiveTabs /></div> };
 export const WithIconsDark: Story = { render: () => <div className="ds-root" data-theme="dark"><InteractiveTabsWithIcons /></div> };
 export const SecondaryActive: Story = { render: () => <InteractiveTabs initial="details" /> };

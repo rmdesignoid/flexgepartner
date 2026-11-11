@@ -31,7 +31,7 @@ export function PlanningStatusIndicator({ status }: { status: EventStatus }) {
   );
 }
 
-const planningStatusConfig: Record<EventStatus, { Icon: typeof BookOpen }> = {
+export const planningStatusConfig: Record<EventStatus, { Icon: typeof BookOpen }> = {
   "To Plan": { Icon: BookOpen },
   Planning: { Icon: BookOpenText },
   Planned: { Icon: BookOpenCheck },

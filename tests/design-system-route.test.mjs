@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import server from '../.vercel/output/functions/__server.func/index.mjs';
 
+test('Tabs navigation destination renders the matching documentation and active index', async () => {
+  const response = await server.fetch(new Request('https://example.test/design-system?component=tabs'));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<h2[^>]*>Tabs<\/h2>/);
+  assert.doesNotMatch(html, /<h2[^>]*>Button<\/h2>/);
+  assert.match(html, /href="\/design-system\?component=tabs"[^>]*aria-current="page"/);
+});
+
 test('ToggleGroup includes required-selection variation and preserves legacy bookmarks', async () => {
   for (const component of ['togglegroup', 'segmentedcontrol']) {
     const response = await server.fetch(new Request(`https://example.test/design-system?component=${component}`));

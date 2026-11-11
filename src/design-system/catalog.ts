@@ -1,6 +1,6 @@
 export type CatalogGroup = "Actions" | "Forms" | "Identity" | "Structure" | "Feedback";
 
-export type CoreName = "Alert" | "Stepper" | "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
+export type CoreName = "Alert" | "Stepper" | "Accordion" | "Sidebar" | "Pagination" | "FilterSelect" | "Breadcrumb" | "DateRangePicker" | "DatePicker" | "ToggleGroup" | "SegmentedControl" | "MultiSelect" | "Combobox" | "ContextMenu" | "DropdownMenu" | "AlertDialog" | "Dialog" | "Popover" | "Checkbox" | "Radio" | "Switch" | "Slider" | "Progress" | "Separator" | "Skeleton" | "Spinner" | "Label" | "Toggle" | "LinkButton" | "Sonner" | "Table" | "LoadingButton" | "Button" | "IconButton" | "Input" | "SearchInput" | "Textarea" | "Select" | "FormField" | "Badge" | "StatusBadge" | "GroupMarker" | "Avatar" | "AvatarStack" | "Card" | "Tabs" | "EmptyState";
 
 export type CatalogEntry = { name: CoreName; group: CatalogGroup; description: string; variants: string; props: string; example: string; guidance: string; figmaNode: string; figmaFile?: string };
 
@@ -769,6 +769,16 @@ export const coreCatalog: CatalogEntry[] = [
 
   {
 
+    "name": "GroupMarker",
+    "group": "Identity",
+    "description": "A rounded square identifying a group class, matching the Planner marker.",
+    "variants": "default primary · existing group color / light · dark",
+    "props": "color?, label?",
+    "example": "<GroupMarker label=\"B1 Group\" />",
+    "guidance": "Compose beside the group name. Pass its existing calendar color when available. Use Avatar for individual classes.",
+    "figmaNode": ""
+  },
+  {
     "name": "Avatar",
 
     "group": "Identity",

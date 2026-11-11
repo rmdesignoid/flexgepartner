@@ -35,9 +35,11 @@ test('review prioritizes class schedule and opens planning in a separate tab', (
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
   const deps = {
+    './ClassIdentity': { ClassIdentity: () => null },
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'lucide-react': { ExternalLink: () => null },
+    'lucide-react': { ExternalLink: () => null, BookCheck: () => null, BookOpenCheck: () => null },
     '@/src/design-system': {
+      StatusBadge: ({ status }) => React.createElement('span', null, status),
       LinkButton: ({ variant, size, endIcon, ...props }) => React.createElement('a', props),
       Button: ({ variant, size, endIcon, ...props }) => React.createElement('button', props),
     },
@@ -57,6 +59,7 @@ test('review prioritizes class schedule and opens planning in a separate tab', (
   assert.match(markup, /rel="noopener noreferrer"/);
   assert.match(markup, /Open planning<\/a>/);
   assert.match(markup, /11:00–12:00/);
+  assert.equal((markup.match(/>Planned<\/span>/g) ?? []).length, 2);
   assert.doesNotMatch(markup, /Grammar|Comparatives|\d resources?/);
   assert.doesNotMatch(markup, /Not applied|Unscheduled lesson|Another unscheduled lesson|Series without applied lessons/);
 });

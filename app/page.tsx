@@ -2437,7 +2437,7 @@ export default function Home() {
     return application ? { ...event, status: event.status === "Taught" ? event.status : "Planned" as EventStatus, classPlanId: application.snapshot.id, appliedPlan: application.snapshot } : event;
   }), [plannerEvents, demoClasses, planApplications]);
   const planningClasses: PlannerClass[] = events.filter(isClassEvent).map(event => ({
-    recurrence: event.recurrence, id: String(event.id), title: eventDisplayName(event), eventName: event.title, date: reportingDateKey(event), startMinutes: event.startMinutes, duration: event.duration,
+    kind: event.kind, color: event.color, avatarSrc: event.kind === "individual" ? studentAvatarImages[event.studentName ?? ""] : undefined, recurrence: event.recurrence, id: String(event.id), title: eventDisplayName(event), eventName: event.title, date: reportingDateKey(event), startMinutes: event.startMinutes, duration: event.duration,
     status: event.status, classStatus: event.classStatus, studentName: event.studentName, groupName: event.kind === "individual" ? undefined : event.groupName ?? event.title, teacherNames: event.teacherNames, planId: event.classPlanId, planTitle: classPlanForEvent(event)?.title,
     version: eventVersion([...plannerEvents, ...demoClasses].find(original => String(original.id) === String(event.id)) ?? event), sourceId: event.appliedPlan?.sourceId, sourceVersion: event.appliedPlan?.sourceVersion,
   }));
