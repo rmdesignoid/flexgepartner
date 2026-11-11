@@ -173,7 +173,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
             <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
             {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">
               <colgroup><col style={{ width: 36 }} /><col style={{ width: 136 }} /><col /></colgroup>
-              <TableHeader><TableRow><TableHead><span className="ds-visually-hidden">Selection</span></TableHead><TableHead>Date &amp; start</TableHead><TableHead>Class &amp; planning status</TableHead></TableRow></TableHeader>
+              <TableHeader className="ds-visually-hidden"><TableRow><TableHead>Selection</TableHead><TableHead>Date &amp; start</TableHead><TableHead>Class &amp; planning status</TableHead></TableRow></TableHeader>
               <TableBody>{visible.map(item => classRow(item))}</TableBody>
             </Table>}
           </div>
