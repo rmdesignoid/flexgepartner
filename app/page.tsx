@@ -2497,6 +2497,21 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("planner-sidebar") === "collapsed");
   const [darkMode, setDarkMode] = useState(false);
   const [activeModule, setActiveModule] = useState<ModuleView>("planner");
+  const openedPlanningLink = useRef(false);
+  useEffect(() => {
+    if (openedPlanningLink.current) return;
+    const classId = new URLSearchParams(window.location.search).get("planningClass");
+    if (!classId) return;
+    const event = events.find(item => String(item.id) === classId);
+    if (!event) return;
+    const frame = requestAnimationFrame(() => {
+      openedPlanningLink.current = true;
+      setActiveModule("planner");
+      setWeekOffset(event.weekOffset);
+      setPlanningSelection({ event, date: reportingDate(event) });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [events]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const isFullEnglishPlanner = activeModule === "plannerFullEnglish";
   const [isSchedulingEvent, setIsSchedulingEvent] = useState(false);

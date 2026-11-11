@@ -9,6 +9,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 function InteractiveTabs({ initial = "overview" }: { initial?: string }) { const [value, setValue] = useState(initial); return <Tabs value={value} onChange={setValue} items={items} />; }
 export const Default: Story = { render: () => <InteractiveTabs /> };
+export const Dark: Story = { render: () => <div className="ds-root" data-theme="dark"><InteractiveTabs /></div> };
+export const WithIconsDark: Story = { render: () => <div className="ds-root" data-theme="dark"><InteractiveTabsWithIcons /></div> };
 export const SecondaryActive: Story = { render: () => <InteractiveTabs initial="details" /> };
 export const Disabled: Story = { render: () => <Tabs value="overview" onChange={() => undefined} items={[...items.slice(0, 2), { value: "activity", label: "Activity", disabled: true }]} /> };
 export const WithIcons: Story = { render: () => <InteractiveTabsWithIcons /> };

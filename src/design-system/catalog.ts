@@ -833,7 +833,7 @@ export const coreCatalog: CatalogEntry[] = [
 
     "group": "Structure",
 
-    "description": "Controlled switching between related content.",
+    "description": "Controlled switching between related content with blue text and a bottom underline for the selected tab.",
 
     "variants": "small 32 · regular 40 · large 48 / label · icon + label · counter · disabled",
 

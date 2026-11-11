@@ -3,7 +3,7 @@
 .lesson-plans-header h1 { margin:0;font-size:16px;font-weight:600;line-height:24px; }
 .lesson-plans-header p { margin:4px 0 0;color:var(--ds-muted);font-size:12px;line-height:16px; }
 .lesson-plans-header-actions { display:flex;align-items:center;gap:8px; }
-.lesson-plans-tabs .ds-tabs { padding:8px 24px 0; }
+.lesson-plans-tabs .ds-tabs { padding:0 var(--ds-space-6); }
 .lesson-plans-tabs .ds-icon-slot { width:20px;height:20px; }
 .lesson-plans-filters { display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;background:var(--ds-surface-soft); }
 .lesson-plans-search { width:200px; }

@@ -743,7 +743,7 @@
       "name": "tabs-story",
       "type": "registry:block",
       "title": "Flexge Tabs Story",
-      "description": "Class Planner tabs with active, alternate and disabled states.",
+      "description": "Underlined tabs with blue selection, alternate, disabled and dark states.",
       "categories": [
         "flexge",
         "storybook",

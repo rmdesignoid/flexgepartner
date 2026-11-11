@@ -202,7 +202,7 @@
 
 .ds-tabs { display:flex;gap:0;padding:6px 3px 0;border-bottom:1px solid var(--ds-border); }
 
-.ds-tab { height:40px;min-width:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;border:0;border-radius:var(--ds-radius-sm) 6px 0 0;background:transparent;color:var(--ds-muted);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:600;cursor:pointer; }
+.ds-tab { height:40px;min-width:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px;border:0;border-bottom:calc(var(--ds-space-1) / 2) solid transparent;border-radius:var(--ds-radius-sm) 6px 0 0;background:transparent;color:var(--ds-muted);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);font-weight:var(--ds-font-weight-semibold);cursor:pointer; }
 
 .ds-tabs--large .ds-tab { height:48px; }
 
@@ -210,7 +210,7 @@
 
 .ds-tab:hover:not(:disabled):not([aria-disabled="true"]):not([aria-disabled="true"]):not(.is-active) { color:var(--ds-primary);background:var(--ds-secondary); }
 
-.ds-tab.is-active { color:white;background:var(--ds-primary);box-shadow:var(--ds-shadow-md); }
+.ds-tab.is-active { color:var(--ds-primary);background:transparent;border-bottom-color:var(--ds-primary); }
 
 .ds-tab:disabled { opacity:.5;cursor:not-allowed; }
 
@@ -890,7 +890,7 @@
 
 .ds-tabs a.ds-tab { text-decoration:none; }
 .ds-tab[aria-disabled="true"] { opacity:.5;cursor:not-allowed; }
-.ds-tab.is-active:hover:not(:disabled):not([aria-disabled="true"]):not([aria-disabled="true"]) { background:var(--ds-primary-hover);color:white; }
+.ds-tab.is-active:hover:not(:disabled):not([aria-disabled="true"]) { background:transparent;color:var(--ds-primary); }
 
 /* Shared pointer-down feedback. Selection remains a separate persistent state. */
 .ds-button--primary:active:not(:disabled):not([aria-disabled="true"]) { background:var(--ds-primary-active); }
@@ -902,7 +902,7 @@
 .ds-toggle-group-item:active:not(:disabled) { background:var(--ds-border);color:var(--ds-foreground); }
 .ds-toggle-group-item[data-state="on"]:active:not(:disabled) { background:var(--ds-primary-active);color:white; }
 .ds-tab:active:not(:disabled):not([aria-disabled="true"]) { background:var(--ds-primary-soft);color:var(--ds-primary); }
-.ds-tab.is-active:active:not(:disabled):not([aria-disabled="true"]) { background:var(--ds-primary-active);color:white; }
+.ds-tab.is-active:active:not(:disabled):not([aria-disabled="true"]) { background:transparent;color:var(--ds-primary); }
 .ds-checkbox:hover:not(:disabled):not([aria-invalid="true"]) { border-color:var(--ds-muted); }
 .ds-checkbox:is([data-state="checked"],[data-state="indeterminate"]):hover:not(:disabled):not([aria-invalid="true"]) { background:var(--ds-primary-hover);border-color:var(--ds-primary-hover); }
 .ds-checkbox:active:not(:disabled):not([aria-invalid="true"]) { background:var(--ds-primary-soft);border-color:var(--ds-primary); }

@@ -30,15 +30,15 @@ test('summary captures lesson thumbnail, objective, grammar and resource count w
   assert.equal(row.resourceCount, 2);
 });
 
-test('condensed review preserves lesson objective and class navigation without secondary metadata', () => {
+test('review prioritizes class schedule and opens planning in a separate tab', () => {
   const require = createRequire(import.meta.url);
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');
   const deps = {
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'lucide-react': { ArrowUpRight: () => null },
+    'lucide-react': { ExternalLink: () => null },
     '@/src/design-system': {
-      IconButton: ({ variant, size, icon, label, ...props }) => React.createElement('button', { ...props, 'aria-label': label }),
+      LinkButton: ({ variant, size, endIcon, ...props }) => React.createElement('a', props),
       Button: ({ variant, size, endIcon, ...props }) => React.createElement('button', props),
     },
   };
@@ -52,16 +52,11 @@ test('condensed review preserves lesson objective and class navigation without s
   const markup = renderToStaticMarkup(tree);
   assert.equal((markup.match(/aria-label="Open planning for /g) ?? []).length, 2);
   assert.doesNotMatch(markup, /classes updated|class updated/);
-  assert.match(markup, /\/lesson-plans\/lesson-trip.png/);
-  assert.match(markup, /Compare destinations/);
+  assert.match(markup, /href="\/\?planningClass=class-1"/);
+  assert.equal((markup.match(/target="_blank"/g) ?? []).length, 2);
+  assert.match(markup, /rel="noopener noreferrer"/);
+  assert.match(markup, /Open planning<\/a>/);
+  assert.match(markup, /11:00–12:00/);
   assert.doesNotMatch(markup, /Grammar|Comparatives|\d resources?/);
   assert.doesNotMatch(markup, /Not applied|Unscheduled lesson|Another unscheduled lesson|Series without applied lessons/);
-  function walk(node) {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (!node?.props) return;
-    if (node.type === deps['@/src/design-system'].IconButton) node.props.onClick();
-    walk(node.props.children);
-  }
-  walk(tree);
-  assert.deepEqual(opened, ['class-1', 'class-2']);
 });

@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Official Figma SVGs retain their native dimensions. */
 import { CalendarPlus, GalleryThumbnails, GalleryVertical } from "lucide-react";
-import { ApplicationHistoryDialog } from "./ApplicationHistoryDialog";
+
 import { LessonPlanSummary } from "./LessonPlanSummary";
 import { BulkPlanningDialog, type BulkPlanningProps } from "./BulkPlanningDialog";
 import { LessonPlanSequenceList } from "./LessonPlanSequenceList";
@@ -36,7 +36,7 @@ export function LessonPlansView({ darkMode = false, ...bulkProps }: { darkMode?:
   }
   return <div className="lesson-plans ds-root" data-theme={darkMode ? "dark" : "light"}>
     <header className="lesson-plans-header"><div><h1>My Lesson Plans</h1><p>Create, organize, and manage lesson plans for your classes.</p></div></header>
-    <div className="lesson-plans-collection-bar"><div className="lesson-plans-tabs"><Tabs label="Lesson plan collections" value={tab} onChange={value => { setTab(value); setNotice(""); }} items={[{ value: "library", label: "Lesson Plans Library", startIcon: <GalleryThumbnails size={20} aria-hidden="true" /> }, { value: "sequence", label: "Lesson Plan Sequence", startIcon: <GalleryVertical size={20} aria-hidden="true" /> }]} /></div><ApplicationHistoryDialog {...bulkProps} initialOrigin={tab === "sequence" ? "sequence" : "plan"} /></div>
+    <div className="lesson-plans-collection-bar"><div className="lesson-plans-tabs"><Tabs label="Lesson plan collections" value={tab} onChange={value => { setTab(value); setNotice(""); }} items={[{ value: "library", label: "Lesson Plans Library", startIcon: <GalleryThumbnails size={20} aria-hidden="true" /> }, { value: "sequence", label: "Lesson Plan Sequence", startIcon: <GalleryVertical size={20} aria-hidden="true" /> }]} /></div></div>
     {tab === "library" ? <>
       <div className="lesson-plans-filters"><div className="lesson-plans-search"><Input aria-label="Search lesson plans by name" placeholder="Search by name" value={filters.query} endIcon={asset("imgDecorationRight")} onChange={event => changeFilter("query", event.target.value)} /></div>
         <div className="lesson-plans-level"><Select aria-label="Filter by level" size="small" startIcon={asset("imgSelectLeftDecoration")} value={filters.level} onChange={event => changeFilter("level", event.target.value)}><option value="">All Levels</option>{options("levels").map(value => <option key={value}>{value}</option>)}</Select></div>

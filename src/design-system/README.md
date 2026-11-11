@@ -132,6 +132,14 @@ For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Librar
 - `node --test tests/design-system-route.test.mjs tests/vercel-deployment.test.mjs`:
   validar rotas depois do build Vercel.
 
+### Tabs
+
+Tabs use a transparent selected background, primary blue text and icons, and a
+primary blue bottom underline. Unselected labels retain their muted text color.
+Selection stays distinct from the keyboard focus ring in light and dark themes.
+See tabs.stories.tsx, including Dark and WithIconsDark. The existing AI Studio
+result-view customization is preserved.
+
 ### Dialog workspaces
 Use `headerContent` for tabs or other secondary controls below the dialog title and
 description. In a workspace, this slot stays in the fixed header surface while
