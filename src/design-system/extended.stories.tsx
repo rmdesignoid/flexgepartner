@@ -45,3 +45,5 @@ function WorkspaceHeaderTabsExample({ dark = false }: { dark?: boolean }) {
 }
 export const WorkspaceHeaderTabs: Story = { parameters: { docs: { description: { story: "Tabs sit flush against the fixed header bottom, with a single divider above the scrolling body." } } }, render: () => <WorkspaceHeaderTabsExample /> };
 export const WorkspaceHeaderTabsDark: Story = { render: () => <WorkspaceHeaderTabsExample dark /> };
+
+export const TitleOnlyWorkspaceDialog: Story = { render: () => <Dialog size="wide" layout="workspace" title="Apply lesson plan sequence" trigger={<Button>Open title-only workspace</Button>}><p>Select groups or individuals.</p></Dialog> };

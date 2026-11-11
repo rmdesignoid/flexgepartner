@@ -10,12 +10,25 @@ function load(path, dependencies = {}) {
 }
 const bulk = load("../src/features/lesson-plans/bulk-planning.ts");
 const filterModel = load("../src/features/planner/filter-model.ts");
-const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments, scheduleSequencePlans, sequenceDistributionNotice } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
+const { distributeSequence, filterSequenceClasses, recurringSeries, sequenceAssignments, scheduleSequencePlans, sequenceDistributionNotice, seriesClassCounts } = load("../src/features/lesson-plans/sequence-planning.ts", { "./bulk-planning": bulk, "../planner/filter-model": filterModel });
 const now = new Date("2026-10-19T12:00:00Z");
 const plans = [1, 2, 3].map(i => ({ id: "lp" + i, title: "LP" + i, status: "Published", updatedAt: "2026-10-01", levels: ["A1"], grammars: [], tags: [] }));
 const classes = ["A", "B", "C", "D"].map((id, i) => ({ id, title: "Group", date: "2026-10-" + (20 + i), startMinutes: 600, duration: 60, status: "To Plan", classStatus: "Scheduled", version: "1", recurrence: { repeats: true, seriesId: "series-1" } }));
 const mapping = rows => Array.from(rows, row => [row.item.id, row.plan?.id ?? null]);
 const emptyFilters = { group: [], teacher: [], student: [], classStatus: [], planningStatus: [] };
+
+test('series counts show scheduled classes and completed planning without canceled classes', () => {
+  const result = seriesClassCounts([
+    { ...classes[0], status: 'Planned' },
+    { ...classes[1], status: 'Planning' },
+    { ...classes[2], status: 'To Plan' },
+    { ...classes[3], status: 'Planned', classStatus: 'Canceled' },
+  ]);
+  assert.equal(result.scheduled, 3);
+  assert.equal(result.planned, 1);
+  assert.equal(seriesClassCounts([]).scheduled, 0);
+  assert.equal(seriesClassCounts([]).planned, 0);
+});
 
 test('short series explains available classes and partial application without impossible advice', () => {
   const sixPlans = Array.from({ length: 6 }, (_, i) => ({ ...plans[0], id: 'plan-' + i }));

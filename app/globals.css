@@ -458,7 +458,7 @@ body { background: var(--background); color: var(--foreground); font-family: var
 .schedule-agenda__date { display: flex; align-items: flex-start; gap: 10px; padding: 18px 18px 16px; color: var(--muted); }
 .schedule-agenda__date strong { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); color: var(--foreground); font-size: 18px; }
 .schedule-agenda__date span { padding-top: 8px; font-size: var(--ds-font-size-xs); font-weight: var(--ds-font-weight-semibold); text-transform: uppercase; }
-.schedule-agenda__events { min-width: 0; padding: 8px 0; border-left: 1px solid var(--grid-border); }
+.schedule-agenda__events { min-width: 0; padding: 8px 0; }
 .schedule-agenda__row { display: grid; grid-template-columns: 20px 112px minmax(220px, 420px) minmax(130px, 220px) auto; align-items: center; width: 100%; min-height: 44px; gap: 10px; padding: 6px 16px; border: 0; background: transparent; color: var(--foreground); cursor: pointer; text-align: left; }
 .schedule-agenda__row:hover, .schedule-agenda__row:focus-visible { background: var(--surface-soft); outline: none; }
 .schedule-agenda__identity { display: grid; place-items: center; width: 20px; height: 20px; }

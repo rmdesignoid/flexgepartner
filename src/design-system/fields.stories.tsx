@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Check, Eye, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, Dialog, FormField, Input, SearchInput, Select, Textarea } from ".";
+import { Button, Dialog, FormField, Input, SearchInput, Select, StatusBadge, Textarea } from ".";
 
 const meta = { title: "Components/Core/Fields", tags: ["autodocs"], parameters: { layout: "centered" } } satisfies Meta;
 export default meta;
@@ -40,3 +40,5 @@ export const InputIcons: Story = { render: () => frame(<FormField label="Name"><
 function PasswordWithAction() { const [visible, setVisible] = useState(false); return frame(<FormField label="Password"><Input type={visible ? "text" : "password"} defaultValue="Example" endAction={{ icon: <Eye />, label: visible ? "Hide password" : "Show password", onClick: () => setVisible(!visible) }} /></FormField>); }
 export const InputAction: Story = { render: () => <PasswordWithAction /> };
 export const SelectIcon: Story = { render: () => frame(<FormField label="Level"><Select startIcon={<UserRound />} defaultValue="A1"><option value="A1">A1</option><option value="A2">A2</option></Select></FormField>) };
+
+export const SelectWithStatusBadges: Story = { render: () => frame(<FormField label="Starting class"><Select defaultValue="planned" renderOption={option => <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--ds-space-2)" }}><span>{option.value === "planned" ? "Nov 21 · 10:00" : "Nov 28 · 10:00"}</span><StatusBadge status={option.value === "planned" ? "Planned" : "To Plan"} /></span>}><option value="planned">Nov 21 · 10:00 · Planned</option><option value="to-plan">Nov 28 · 10:00 · To Plan</option></Select></FormField>) };

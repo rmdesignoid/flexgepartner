@@ -8,6 +8,10 @@ export function filterSequenceClasses(classes: PlannerClass[], { from, until, hi
 }
 
 export type RecurringSeries = { id: string; title: string; classes: PlannerClass[] };
+export function seriesClassCounts(classes: PlannerClass[]) {
+  const scheduled = classes.filter(item => item.classStatus !== 'Canceled');
+  return { scheduled: scheduled.length, planned: scheduled.filter(item => item.status === 'Planned').length };
+}
 export function recurringSeries(classes: PlannerClass[]): RecurringSeries[] {
   const groups = new Map<string, RecurringSeries>();
   for (const item of classes) {

@@ -4,7 +4,7 @@ import { createContext, runInContext } from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 
-function simulation() {
+function simulation(options) {
   let time = 0, nextId = 0, stateIndex = 0;
   const scheduled = new Map(), cleanups = [], changes = [[], []];
   const schedule = (callback, delay, repeat = false) => { const id = ++nextId; scheduled.set(id, { callback, delay, repeat, at: time + delay }); return id; };
@@ -16,7 +16,7 @@ function simulation() {
   const context = createContext({ exports: {}, require: () => react, performance: { now: () => time }, window: { setInterval: (callback, delay) => schedule(callback, delay, true), setTimeout: schedule, clearInterval: id => scheduled.delete(id), clearTimeout: id => scheduled.delete(id) } });
   const source = readFileSync(new URL('../src/features/lesson-plans/useSimulatedApplication.ts', import.meta.url), 'utf8');
   runInContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context);
-  const hook = context.exports.useSimulatedApplication();
+  const hook = context.exports.useSimulatedApplication(options);
   function advance(duration) {
     const end = time + duration;
     while (true) {
@@ -63,4 +63,11 @@ test('unmounting cancels simulated application and the shared hook can run a lat
   assert.equal(calls, 1);
   assert.equal(scheduled.size, 0);
   assert.equal(hook.isRunning(), false);
+});
+
+test("sequence simulation supports a quick duration and still saves once at completion", () => {
+  const { hook, changes, advance } = simulation({ duration: 1400 });
+  let calls = 0; hook.start(() => calls++); advance(700);
+  assert.equal(calls, 0); assert.equal(changes[1].at(-1), 50);
+  advance(700); assert.equal(calls, 1); assert.equal(hook.isRunning(), false);
 });

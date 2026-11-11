@@ -95,3 +95,5 @@ label.bulk-class { cursor:pointer; }
 .bulk-available-classes { flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:var(--ds-space-4); }
 
 @media(max-width:600px) { .bulk-class-table { min-width:640px; } }
+
+.bulk-available-classes > .bulk-list-summary { min-height:var(--ds-space-6);margin-bottom:var(--ds-space-3); }

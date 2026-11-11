@@ -101,7 +101,7 @@ export const coreCatalog: CatalogEntry[] = [
 
   "example": "<Dialog title=\"Edit name\" trigger={<Button>Edit</Button>}><FormField label=\"Name\"><Input /></FormField></Dialog>",
 
-  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Use headerContent for tabs or secondary controls inside the fixed header; tabs meet its lower edge without a bottom inset. Use bodyPadding=none with workspace layouts for integrated side panels; each content region provides its own padding and scrolling. Use hideHeader when the visible title is placed in the body; the accessible title remains present. Set dismissible=false during short blocking tasks to prevent dismissal. Use AlertDialog for destructive confirmations.",
+  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Title-only headers retain symmetric vertical padding with the close action aligned to the title. Use headerContent for tabs or secondary controls inside the fixed header; tabs meet its lower edge without a bottom inset. Use bodyPadding=none with workspace layouts for integrated side panels; each content region provides its own padding and scrolling. Use hideHeader when the visible title is placed in the body; the accessible title remains present. Set dismissible=false during short blocking tasks to prevent dismissal. Use AlertDialog for destructive confirmations.",
 
   "figmaNode": ""
 
@@ -557,11 +557,11 @@ export const coreCatalog: CatalogEntry[] = [
 
     "variants": "1-line text 36px · 2-line text 60px / left · right / default · hover · active · selected / sortable · checkbox · badge · buttons · avatar · input · empty",
 
-    "props": "Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption / selected, state, align, description, onSort, sortDirection + HTML props and ref",
+    "props": "Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption / cellPadding: default | wide | inset / selected, state, align, description, onSort, sortDirection + HTML props and ref",
 
     "example": "<Table><TableCaption>Students</TableCaption><TableHeader><TableRow><TableHead>Name</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>Ana Martins</TableCell></TableRow></TableBody></Table>",
 
-    "guidance": "Table provides structure and styles. Use cellPadding=wide for page lists: space-6 horizontal padding, with body cells using space-4 at viewport widths up to 1200px. Consumers control data, sorting and selection. TableHead uses scope and aria-sort; name checkboxes and actions. Use description for a second line and compose cells with Avatar, Badge, Button or Input. Small screens support horizontal scrolling.",
+    "guidance": "Table provides structure and styles. Use cellPadding=wide for page lists: space-6 horizontal padding, with body cells using space-4 at viewport widths up to 1200px. Use cellPadding=inset to preserve wide outer padding with compact spacing between columns. Consumers control data, sorting and selection. TableHead uses scope and aria-sort; name checkboxes and actions. Use description for a second line and compose cells with Avatar, Badge, Button or Input. Small screens support horizontal scrolling.",
 
     "figmaNode": "288:172340"
 
@@ -697,11 +697,11 @@ export const coreCatalog: CatalogEntry[] = [
 
     "variants": "mini 32 · small 32 · regular 36 · large 40 / 1 Line · 2 Lines / loading · disabled · invalid",
 
-    "props": "size, startIcon, leading, description, loading, invalid + native props and ref",
+    "props": "size, startIcon, leading, description, renderOption, loading, invalid + native props and ref",
 
     "example": "<Select aria-label=\"Level\" startIcon={<UserRound />}><option value=\"A1\">A1</option><option value=\"A2\">A2</option></Select>",
 
-    "guidance": "The menu aligns with the field and supports selected indicators, groups and disabled options. Inside a Dialog body or footer, options inherit the dialog layer and remain visible above the modal. Arrow keys navigate, typing searches, Enter selects and Escape closes. startIcon uses the 20px left slot; legacy leading remains supported. The official chevron uses a 16px canvas with internal spacing.",
+    "guidance": "The menu aligns with the field and supports selected indicators, groups and disabled options. renderOption composes non-interactive badges or metadata in both options and the selected value while preserving native option labels. Inside a Dialog body or footer, options inherit the dialog layer and remain visible above the modal. Arrow keys navigate, typing searches, Enter selects and Escape closes. startIcon uses the 20px left slot; legacy leading remains supported. The official chevron uses a 16px canvas with internal spacing.",
 
     "figmaNode": "16:1732"
 
@@ -827,7 +827,7 @@ export const coreCatalog: CatalogEntry[] = [
 
     "variants": "1 Slot · 2 Slots · 3 Slots / default · muted / radius 6px",
 
-    "props": "bodyPadding: default | none, header, footer, children, tone: default | muted, density: regular | compact + section props",
+    "props": "bodyPadding: default | none, shadow: boolean (default true), header, footer, children, tone: default | muted, density: regular | compact + section props",
 
     "example": "<Card header={<div><h3>Lesson resources</h3><p>Materials attached to this lesson.</p></div>} footer={<div><Button variant=\"outline\">Browse resources</Button><Button>Add resource</Button></div>}>\n  <ul><li>Daily routines — Reading · A1</li><li>Introducing yourself — Speaking · A1</li></ul>\n</Card>",
 

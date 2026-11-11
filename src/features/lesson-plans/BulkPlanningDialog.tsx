@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useRef, useState, type ReactElement } from 'react';
 import { CircleAlert, CircleMinus, Search, X } from 'lucide-react';
-import { Alert, AlertDescription, Badge, Button, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/design-system';
+import { Alert, AlertDescription, Badge, Button, Card, Checkbox, DateRangePicker, Dialog, EmptyState, IconButton, Input, Popover, StatusBadge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/design-system';
 import { LessonPlanSummary } from './LessonPlanSummary';
 import { ClassIdentity } from './ClassIdentity';
 import { planningStatusConfig, type EventStatus } from '../planner/status';
@@ -124,13 +124,13 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
       } catch { setError("Could not apply the lesson plan. Please try again."); }
     });
   }
-  function classRow(item: PlannerClass) {
+  function classRow(item: PlannerClass, isLast: boolean) {
     const isSelected = selectedIds.has(item.id);
     const reason = unavailableReason(item, plan);
     const replacementWarningId = `bulk-replacement-${item.id}`;
     const showReplacementWarning = isSelected && needsReplacement(item);
     const StatusIcon = planningStatusConfig[item.status as EventStatus]?.Icon ?? planningStatusConfig['To Plan'].Icon;
-    return <Fragment key={item.id}><TableRow divider={!showReplacementWarning} aria-disabled={reason ? true : undefined} selected={isSelected} className="bulk-class-option" onClick={reason ? undefined : () => choose(item, !isSelected)}>
+    return <Fragment key={item.id}><TableRow divider={!showReplacementWarning && !isLast} aria-disabled={reason ? true : undefined} selected={isSelected} className="bulk-class-option" onClick={reason ? undefined : () => choose(item, !isSelected)}>
       <TableCell onClick={event => event.stopPropagation()}>
         {reason ? <span className="bulk-class-unavailable-icon" aria-hidden="true"><CircleMinus size={16} /></span> : <Checkbox aria-label={`Select ${item.title} on ${item.date} at ${time(item.startMinutes)}`} aria-describedby={showReplacementWarning ? replacementWarningId : undefined} checked={isSelected} onCheckedChange={checked => choose(item, checked === true)} />}
       </TableCell>
@@ -139,7 +139,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         <div className="bulk-class-heading"><ClassIdentity item={item} /><strong className="bulk-class-title" title={item.title}>{item.title}</strong><StatusBadge status={item.status} startIcon={<StatusIcon aria-hidden="true" />} /></div>
         {reason && <span className="bulk-class-unavailable-reason">Unavailable · {reason}</span>}
       </TableCell>
-    </TableRow>{showReplacementWarning && <TableRow selected><TableCell colSpan={3}><Alert id={replacementWarningId} role="status" density="compact"><CircleAlert aria-hidden="true" /><AlertDescription>This class already has content. Applying this lesson plan will overwrite the existing content.</AlertDescription></Alert></TableCell></TableRow>}</Fragment>;
+    </TableRow>{showReplacementWarning && <TableRow selected divider={!isLast}><TableCell colSpan={3}><Alert id={replacementWarningId} role="status" density="compact"><CircleAlert aria-hidden="true" /><AlertDescription>This class already has content. Applying this lesson plan will overwrite the existing content.</AlertDescription></Alert></TableCell></TableRow>}</Fragment>;
   }
   const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
               <Popover label="Selected classes" className="bulk-selection-overlay" align="end" side="bottom" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>
@@ -171,11 +171,11 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
           {error && <><p className="bulk-application-error" role="alert">{error}</p>{completedResults.length > 0 && <AppliedClassesSummary groups={[{ id: 'saved', classes: completedResults }]} onOpenClass={id => { setOpen(false); onOpenClass(id); }} />}</>}
           <div className="bulk-available-classes" role="region" aria-label="Filtered classes">
             <div className="bulk-list-summary"><h4 className="bulk-available-heading">Available classes ({visible.length})</h4>{selectionBadge}</div>
-            {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Table className="bulk-class-table" aria-label="Available classes">
-              <colgroup><col style={{ width: 36 }} /><col style={{ width: 136 }} /><col /></colgroup>
+            {!visible.length ? <EmptyState title="No classes found" description="Change the date range or filters. Use the selection badge to review selected classes." /> : <Card bodyPadding="none" shadow={false}><Table cellPadding="inset" className="bulk-class-table" aria-label="Available classes">
+              <colgroup><col style={{ width: 48 }} /><col style={{ width: 136 }} /><col /></colgroup>
               <TableHeader className="ds-visually-hidden"><TableRow><TableHead>Selection</TableHead><TableHead>Date &amp; start</TableHead><TableHead>Class &amp; planning status</TableHead></TableRow></TableHeader>
-              <TableBody>{visible.map(item => classRow(item))}</TableBody>
-            </Table>}
+              <TableBody>{visible.map((item, index) => classRow(item, index === visible.length - 1))}</TableBody>
+            </Table></Card>}
           </div>
         </>}
         {step === 'history' && <><h3>Application history</h3><p>One record per class and applied version. Applied does not mean taught.</p>{!records.length && <EmptyState title="No applications yet" />}{records.map(record => { const item = classes.find(candidate => candidate.id === record.eventId); return <article className="bulk-class" key={record.id}><div><strong>{item?.title ?? record.classTitle}</strong><p>{formatDate(item?.date ?? record.date)} · {time(item?.startMinutes ?? record.startMinutes)}</p><small>Version {formatDate(record.snapshot.sourceVersion)} · Applied {new Date(record.appliedAt).toLocaleString('en-US')} · Browser test</small><div className="bulk-tags"><Badge tone="success">Applied</Badge>{item?.planId !== record.snapshot.id && <Badge>Previous application</Badge>}</div></div><Button size="small" variant="outline" disabled={!item} onClick={() => openClass(record.eventId)}>Open in Planner</Button></article>; })}</>}

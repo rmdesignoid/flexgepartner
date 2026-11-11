@@ -37,8 +37,9 @@ test('review prioritizes class schedule and opens planning in a separate tab', (
   const deps = {
     './ClassIdentity': { ClassIdentity: () => null },
     'react/jsx-runtime': require('react/jsx-runtime'),
-    'lucide-react': { ExternalLink: () => null, BookCheck: () => null, BookOpenCheck: () => null },
+    'lucide-react': { CircleCheck: () => React.createElement('span', null, 'Check'), ExternalLink: () => null, BookCheck: () => null, BookOpenCheck: () => null },
     '@/src/design-system': {
+      Spinner: () => React.createElement('span', null, 'Loading'),
       StatusBadge: ({ status }) => React.createElement('span', null, status),
       LinkButton: ({ variant, size, endIcon, ...props }) => React.createElement('a', props),
       Button: ({ variant, size, endIcon, ...props }) => React.createElement('button', props),
@@ -52,6 +53,12 @@ test('review prioritizes class schedule and opens planning in a separate tab', (
   groups.push({ id: 'empty-series', title: 'Series without applied lessons', classes: [], unassigned: ['Another unscheduled lesson'] });
   const tree = ui.exports.AppliedClassesSummary({ groups, onOpenClass: id => opened.push(id) });
   const markup = renderToStaticMarkup(tree);
+  const applying = renderToStaticMarkup(ui.exports.AppliedClassesSummary({ groups, applicationProgress: 50 }));
+  assert.equal((applying.match(/aria-label="Application complete"/g) ?? []).length, 1);
+  assert.equal((applying.match(/aria-label="Applying lesson plan"/g) ?? []).length, 1);
+  assert.doesNotMatch(applying, /Open planning/);
+  const finished = renderToStaticMarkup(ui.exports.AppliedClassesSummary({ groups, applicationProgress: 100 }));
+  assert.equal((finished.match(/aria-label="Application complete"/g) ?? []).length, 2);
   assert.equal((markup.match(/aria-label="Open planning for /g) ?? []).length, 2);
   assert.doesNotMatch(markup, /classes updated|class updated/);
   assert.match(markup, /href="\/\?planningClass=class-1"/);

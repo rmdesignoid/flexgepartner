@@ -3,9 +3,9 @@ import { StudentAppView } from "../src/features/student-app/StudentAppView";
 import { CalendarFilterPopover, emptyCalendarFilters } from "../src/features/planner/CalendarFilterPopover";
 import { matchesCalendarFilters, optionsFromClasses, type CalendarFilters } from "../src/features/planner/filter-model";
 import { createBulkPlanningTestEvents, createDemoEvents, demoEventsStorageKey } from "../src/features/planner/demo-events";
-import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, classStatusConfig } from "../src/features/planner/status";
+import { ClassStatusIndicator, PlanningStatusIndicator, PlanningStatusBadge, ClassStatusBadge, classStatusConfig, planningStatusConfig } from "../src/features/planner/status";
 
-import { Button, IconButton, Select, Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "@/src/design-system";
+import { Avatar, GroupMarker, StatusBadge, Button, IconButton, Select, Sidebar, SidebarMain, SidebarFooter, SidebarNavigation } from "@/src/design-system";
 import { PlanningReviewBanner } from "@/src/features/planner/PlanningReviewBanner";
 import { reviewDateKeys, reviewPeriodDates, reviewScheduleEvents, type ApplicationSource, type PlanningReview } from "@/src/features/lesson-plans/application-history";
 import "@/src/features/planner/planning-review.css";
@@ -1136,17 +1136,16 @@ function ScheduleAgendaView({ periodDates, reviewIds, days, events, weekOffset, 
   const reviewDays = reviewDateKeys(reviewEvents, reportingDateKey);
   const dayGroups = periodDates.length ? reviewDays.map(key => ({ date: new Date(key + "T12:00:00"), events: reviewEvents.filter(event => reportingDateKey(event) === key).sort((a, b) => a.startMinutes - b.startMinutes) })) : days.map(({ date, index }) => ({ date, events: events.filter((event) => event.weekOffset === weekOffset && event.day === index).sort((left, right) => left.startMinutes - right.startMinutes) })).filter((group) => group.events.length);
   return <section className="schedule-agenda schedule-agenda--enter" id="schedule-view-panel" role="region" aria-label="Class schedule">
-    {dayGroups.length ? dayGroups.map(({ date, events: dayEvents }) => <section className="schedule-agenda__day" key={date.toISOString()} aria-label={date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}>
+    {dayGroups.length ? dayGroups.map(({ date, events: dayEvents }) => <section className="schedule-agenda__day" key={date.toISOString()} style={{ "--schedule-event-count": dayEvents.length } as CSSProperties} aria-label={date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}>
       <header className="schedule-agenda__date"><time className="schedule-agenda__day-number" dateTime={isoDate(date)}>{date.getDate()}</time><span>{date.toLocaleDateString("en-US", { weekday: "short", month: "short" })}</span></header>
       <div className="schedule-agenda__events">{dayEvents.map((event) => {
         const allDay = event.allDay || event.duration >= 24 * 60;
-        const detail = event.studentName ?? event.groupName ?? event.teacherNames?.[0] ?? event.description;
+        const classEvent = isClassEvent(event);
+        const PlanningIcon = planningStatusConfig[event.status].Icon;
         return <div key={event.id} className={`schedule-agenda__item${reviewIds.has(String(event.id)) ? " planning-review-updated" : ""}`}><Popover.Root open={selectedEvent?.id === event.id} onOpenChange={(open) => onSelectedEventChange(open ? event : null)}><Popover.Trigger asChild><Button variant="ghost" className={`schedule-agenda__row schedule-agenda__row--status-${statusSlug(event.status)}`} aria-haspopup="dialog" aria-expanded={selectedEvent?.id === event.id}>
-          <span className="schedule-agenda__identity"><EventIdentity event={event} compact /></span>
           <span className="schedule-agenda__time">{allDay ? "All day" : `${formatTime(event.startMinutes)} – ${formatTime(event.startMinutes + event.duration)}`}</span>
-          <span className="schedule-agenda__title"><span className="schedule-agenda__name">{eventDisplayName(event)}</span>{isClassEvent(event) && <span className="schedule-agenda__plan">{reviewIds.has(String(event.id)) && <span className="planning-review-dot" role="img" aria-label="Planning updated in this application" title="Planning updated in this application" />}{classPlanForEvent(event)?.title ?? "No lesson plan assigned"}</span>}</span>
-          <span className="schedule-agenda__detail">{detail === eventDisplayName(event) ? null : detail}</span>
-          {isClassEvent(event) ? <span className="schedule-agenda__statuses"><ClassStatusIndicator status={event.classStatus} showLabel /><span className={`planning-status-label planning-status-label--${statusSlug(event.status)}`}><PlanningStatusIndicator status={event.status} /><span>{event.status}</span></span></span> : null}
+          <span className="schedule-agenda__class"><span className="schedule-agenda__class-heading"><span className="schedule-agenda__identity">{classEvent ? event.kind === 'individual' ? <Avatar name={event.studentName ?? eventDisplayName(event)} src={studentAvatarImages[event.studentName ?? '']} size="extra-tiny" /> : <GroupMarker color={event.color} /> : <EventIdentity event={event} compact />}</span><span className="schedule-agenda__name">{eventDisplayName(event)}</span>{classEvent && <span className="schedule-agenda__class-statuses"><ClassStatusBadge status={event.classStatus} /><StatusBadge status={event.status} startIcon={<PlanningIcon aria-hidden="true" />} /></span>}</span></span>
+
         </Button></Popover.Trigger><Popover.Portal><Popover.Content className="event-popover-positioner event-popover-positioner--agenda" side="bottom" align="end" sideOffset={8} collisionPadding={16} sticky="always" avoidCollisions hideWhenDetached><EventDetailPopover event={event} date={date} onClose={() => onSelectedEventChange(null)} onViewPlan={() => { onSelectedEventChange(null); onViewPlan(event, date); }} onEdit={() => onEdit(event)} onDelete={() => onDelete(event)} onStatusChange={(status) => onStatusChange(event, status)} isFullEnglish={isFullEnglish} /></Popover.Content></Popover.Portal></Popover.Root></div>;
       })}</div>
     </section>) : <div className="schedule-agenda__empty">No events in this period.</div>}

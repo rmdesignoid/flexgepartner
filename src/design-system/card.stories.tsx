@@ -18,6 +18,8 @@ function MutedCardExample() {
 export const Muted: Story = { render: () => <MutedCardExample /> };
 export const MutedDark: Story = { render: () => <div className="ds-root" data-theme="dark"><MutedCardExample /></div> };
 export const Compact: Story = { render: () => <Card density="compact">A compact surface for dense lists.</Card> };
+export const WithoutShadow: Story = { render: () => <Card shadow={false}>A bordered surface without elevation.</Card> };
+export const WithoutShadowDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Card shadow={false}>A bordered surface without elevation.</Card></div> };
 export const CompactDark: Story = { render: () => <div className="ds-root" data-theme="dark"><Card density="compact" tone="muted">A compact muted surface.</Card></div> };
 function FlushTableExample({ dark = false }: { dark?: boolean }) {
   return <div className="ds-root" data-theme={dark ? "dark" : "light"} style={{ width: 480, maxWidth: "100%" }}><Card density="compact" bodyPadding="none" header="Available classes (2)"><Table aria-label="Available classes"><TableHeader><TableRow><TableHead>Class</TableHead><TableHead>Date</TableHead></TableRow></TableHeader><TableBody><TableRow><TableCell>B1 Class</TableCell><TableCell>Nov 9, 2026</TableCell></TableRow><TableRow><TableCell>A2 Class</TableCell><TableCell>Nov 10, 2026</TableCell></TableRow></TableBody></Table></Card></div>;

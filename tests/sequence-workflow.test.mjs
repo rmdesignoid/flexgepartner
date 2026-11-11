@@ -22,13 +22,14 @@ function harness(availableClasses = classes) {
   let cursor = 0;
   const values = [], applied = [], opened = [], reviews = [], sources = [];
   const react = { ...require('react'), useId: () => 'class-selection-help', useState(initial) { const index = cursor++; if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial; return [values[index], next => { values[index] = typeof next === 'function' ? next(values[index]) : next; }]; }, useRef(initial) { const index = cursor++; return values[index] ?? (values[index] = { current: initial }); }, useEffect() { cursor++; } };
-  const ds = Object.fromEntries(['Alert', 'AlertTitle', 'AlertDescription', 'Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
+  const ds = Object.fromEntries(['Alert', 'AlertTitle', 'AlertDescription', 'Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'DateRangePicker', 'Dialog', 'EmptyState', 'FormField', 'Select', 'StatusBadge', 'IconButton', 'Input', 'Popover', 'Stepper', 'Switch'].map(name => [name, name]));
   const component = load('../src/features/lesson-plans/SequencePlanningDialog.tsx', {
     react, '@/src/design-system': ds,
     './SequenceThumbnail': { SequenceThumbnail: 'SequenceThumbnail' },
+    './ClassIdentity': { ClassIdentity: 'ClassIdentity' },
     './sequence-planning': sequenceModel, './bulk-planning': { ...bulk, planningClock: () => ({ date: '2026-10-20', minutes: 600 }) },
     './application-summary': load('../src/features/lesson-plans/application-summary.ts'),
-    '../planner/status': { PlannerClassStatuses: 'PlannerClassStatuses' },
+    '../planner/status': { PlannerClassStatuses: 'PlannerClassStatuses', planningStatusConfig: { 'To Plan': { Icon: 'BookOpen' }, Planned: { Icon: 'BookOpenCheck' } } },
     '../planner/CalendarFilterPopover': { CalendarFilterPopover: 'CalendarFilterPopover', emptyCalendarFilters: emptyFilters },
     '../planner/filter-model': filter, './PlanningApplicationFeedback': { PlanningApplicationFeedback: 'Feedback' },
     './useSimulatedApplication': { useSimulatedApplication: () => ({ isApplying: false, progress: 0, isRunning: () => false, start: callback => callback() }) },
@@ -47,6 +48,21 @@ function nodes(node, predicate, output = []) {
 const controls = (tree, type) => nodes(tree, node => node.type === type);
 const button = (tree, label) => controls(tree, 'Button').find(node => node.props.children === label);
 
+test('selection separates group and individual classes and hides empty sections after searching', () => {
+  const mixed = classes.map(item => item.id.startsWith('group-b') ? { ...item, kind: 'individual', studentName: 'Ana Costa' } : { ...item, kind: 'group' });
+  const { render } = harness(mixed);
+  let tree = render(); tree.props.onOpenChange(true); tree = render();
+  const section = label => nodes(tree, node => node.type === 'section' && node.props['aria-label'] === label)[0];
+  assert.equal(controls(section('Group classes'), 'Checkbox').length, 1);
+  assert.equal(controls(section('Individual classes'), 'Checkbox').length, 1);
+  assert.equal(tree.props.description, undefined);
+  controls(tree, 'Input')[0].props.onChange({ target: { value: 'Ana Costa' } });
+  tree = render();
+  assert.equal(section('Group classes'), undefined);
+  assert.equal(controls(section('Individual classes'), 'Checkbox').length, 1);
+  assert.equal(controls(tree, 'Checkbox')[0].props['aria-label'], 'Select Ana Costa');
+});
+
 test('distribution displays only sequence plans in order and updates dates when start or inclusion changes', () => {
   const available = classes.map(item => ({ ...item, planTitle: 'Existing planning' }));
   const { render } = harness(available);
@@ -59,11 +75,14 @@ test('distribution displays only sequence plans in order and updates dates when 
   let rows = nodes(group.content, node => node.props?.row);
   assert.deepEqual(Array.from(rows, node => [node.props.row.plan.id, node.props.row.item?.id]), [['plan-1', 'group-a-1'], ['plan-2', 'group-a-2']]);
   assert.equal(nodes(group.content, node => node.type === 'li').length, 0, 'no standalone calendar class cards');
-  assert.match(JSON.stringify(rows[0].type(rows[0].props)), /Replaces:/);
+  assert.doesNotMatch(JSON.stringify(rows[0].type(rows[0].props)), /Replaces:/);
+  assert.match(JSON.stringify(rows[0].type(rows[0].props)), /will replace this class’s existing content/);
+  assert.equal(controls(rows[0].type(rows[0].props), 'StatusBadge')[0].props.status, 'To Plan');
   controls(rows[0].type(rows[0].props), 'Checkbox')[0].props.onCheckedChange(false); tree = render();
   group = controls(tree, 'Accordion')[0].props.items[0]; rows = nodes(group.content, node => node.props?.row);
   assert.deepEqual(Array.from(rows, node => [node.props.row.plan.id, node.props.row.item?.id ?? null]), [['plan-1', null], ['plan-2', 'group-a-1']]);
   assert.doesNotMatch(JSON.stringify(rows[0].type(rows[0].props)), /Replaces:/);
+  assert.doesNotMatch(JSON.stringify(rows[0].type(rows[0].props)), /will replace this class’s existing content/);
 });
 
 test('plans without dates are unchecked and disabled, then recover when an earlier plan is excluded', () => {
@@ -236,7 +255,7 @@ test('completion groups confirmed classes by series identity and lists unassigne
   let tree = render(); tree.props.onOpenChange(true); tree = render();
   for (const checkbox of controls(tree, 'Checkbox')) checkbox.props.onCheckedChange(true);
   tree = render();
-  assert.match(JSON.stringify(tree), /2 available/);
+  assert.equal(controls(tree, 'Checkbox').filter(node => node.props.checked).length, 2);
   button(tree, 'Continue').props.onClick(); tree = render();
   controls(tree, 'Button').find(node => Array.isArray(node.props.children) && node.props.children[0] === 'Apply sequence').props.onClick();
   const feedback = controls(render(), 'Feedback')[0];

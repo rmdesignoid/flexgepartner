@@ -121,7 +121,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   const field = useContext(FieldContext);
   return <textarea {...props} ref={ref} id={props.id ?? field?.id} required={props.required ?? field?.required} className={cx("ds-input", "ds-textarea", !resizable && "ds-textarea--fixed", className)} aria-invalid={invalid ?? props["aria-invalid"] ?? field?.invalid} aria-describedby={cx(props["aria-describedby"], field?.describedBy) || undefined} />;
 });
-export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "multiple" | "value" | "defaultValue"> & { value?: string; defaultValue?: string; invalid?: boolean; size?: ControlSize; loading?: boolean; leading?: ReactNode; startIcon?: ReactNode; description?: string };
+export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "multiple" | "value" | "defaultValue"> & { value?: string; defaultValue?: string; invalid?: boolean; size?: ControlSize; loading?: boolean; leading?: ReactNode; startIcon?: ReactNode; description?: string; renderOption?: (option: { value: string; label: ReactNode }) => ReactNode };
 type SelectOption = { value: string; label: ReactNode; disabled?: boolean; group?: string };
 function selectOptions(children: ReactNode, group?: string, disabled = false): SelectOption[] {
   return Children.toArray(children).flatMap(child => {
@@ -130,7 +130,7 @@ function selectOptions(children: ReactNode, group?: string, disabled = false): S
     return selectOptions(child.props.children, child.type === "optgroup" ? child.props.label : group, disabled || !!child.props.disabled);
   });
 }
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ invalid, size = "regular", loading = false, leading, startIcon, description, className, children, value, defaultValue, onChange, autoFocus, ...props }, ref) {
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ invalid, size = "regular", loading = false, leading, startIcon, description, renderOption, className, children, value, defaultValue, onChange, autoFocus, ...props }, ref) {
   const field = useContext(FieldContext);
   const dialogLayer = useContext(DialogLayerContext);
   const decoration = startIcon !== undefined ? (startIcon === null || startIcon === false ? null : <IconSlot size={20}>{startIcon}</IconSlot>) : leading;
@@ -143,6 +143,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   }, []);
   const [localValue, setLocalValue] = useState(defaultValue ?? options.find(option => !option.disabled)?.value ?? "");
   const currentValue = value ?? localValue;
+  const selectedOption = options.find(option => option.value === currentValue);
   const native = useRef<HTMLSelectElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [theme, setTheme] = useState<string>();
@@ -184,7 +185,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       {/* eslint-disable-next-line jsx-a11y/no-autofocus -- Forward explicit consumer autofocus to the visible control. */}
       <SelectPrimitive.Trigger ref={trigger} form={props.form} id={id} className={cx("ds-input", "ds-select", className)} style={props.style} title={props.title} autoFocus={autoFocus} tabIndex={props.tabIndex} aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]} aria-describedby={describedBy} aria-invalid={ariaInvalid} aria-busy={loading || undefined}>
         {decoration && <span className="ds-input-decoration ds-input-decoration--leading" aria-hidden="true">{decoration}</span>}
-        <SelectPrimitive.Value>{options.find(option => option.value === currentValue)?.label}</SelectPrimitive.Value>
+        <SelectPrimitive.Value>{selectedOption && (renderOption ? renderOption(selectedOption) : selectedOption.label)}</SelectPrimitive.Value>
         {description && <span className="ds-select-description">{description}</span>}
         <SelectPrimitive.Icon className={cx("ds-select-decoration", loading && "ds-spinner")}><img src={loading ? "/design-system/spinner.svg" : "/design-system/chevron-down.svg"} width={loading ? 13 : 16} height={loading ? 13 : 16} alt="" /></SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
@@ -194,7 +195,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           <SelectPrimitive.Viewport className="ds-select-viewport">{groups.map((group, index) => <SelectPrimitive.Group key={index}>
             {group.label && <SelectPrimitive.Label className="ds-select-group-label">{group.label}</SelectPrimitive.Label>}
             {group.options.map(option => <SelectPrimitive.Item key={option.value} value={option.value === "" ? emptyValue : option.value} disabled={option.disabled} className="ds-select-option">
-              <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+              <SelectPrimitive.ItemText>{renderOption ? renderOption(option) : option.label}</SelectPrimitive.ItemText>
               <SelectPrimitive.ItemIndicator className="ds-select-check"><Check size={16} aria-hidden="true" /></SelectPrimitive.ItemIndicator>
             </SelectPrimitive.Item>)}
           </SelectPrimitive.Group>)}</SelectPrimitive.Viewport>
@@ -223,7 +224,7 @@ export function AvatarStack({ items, max = 4, size = "small" }: { items: Array<{
   const visible = items.slice(0, Math.max(0, max)); const remaining = items.length - visible.length;
   return <div className="ds-avatar-stack" aria-label={`${items.length} people`}>{visible.map((item, index) => <Avatar key={item.id ?? `${item.name}-${index}`} {...item} size={size} />)}{remaining > 0 && <span className={`ds-avatar ds-avatar--${avatarSize(size)} ds-avatar-stack__overflow`} aria-label={`${remaining} more people`}>+{remaining}</span>}</div>;
 }
-export function Card({ children, className, header, footer, tone = "default", density = "regular", bodyPadding = "default", ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode; tone?: "default" | "muted"; density?: "regular" | "compact"; bodyPadding?: "default" | "none" }) { return <section {...props} className={cx("ds-card", tone === "muted" && "ds-card--muted", density === "compact" && "ds-card--compact", bodyPadding === "none" && "ds-card--flush-body", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
+export function Card({ children, className, header, footer, tone = "default", density = "regular", bodyPadding = "default", shadow = true, ...props }: HTMLAttributes<HTMLElement> & { header?: ReactNode; footer?: ReactNode; tone?: "default" | "muted"; density?: "regular" | "compact"; bodyPadding?: "default" | "none"; shadow?: boolean }) { return <section {...props} className={cx("ds-card", !shadow && "ds-card--flat", tone === "muted" && "ds-card--muted", density === "compact" && "ds-card--compact", bodyPadding === "none" && "ds-card--flush-body", className)}>{header && <header className="ds-card__header">{header}</header>}<div className="ds-card__body">{children}</div>{footer && <footer className="ds-card__footer">{footer}</footer>}</section>; }
 
 export type AccordionItem = { value: string; title: ReactNode; content: ReactNode; disabled?: boolean; actions?: ReactNode; selected?: boolean };
 export type StepperItem = { value: string; label: string };
@@ -282,7 +283,7 @@ export function ToastCard({ title, description, loading, icon = <img src="/desig
 export function ToastStack({ levels = 1, ...props }: Parameters<typeof ToastCard>[0] & { levels?: 1 | 2 | 3 }) {
   return <div className={`ds-toast-stack ds-toast-stack--${levels}`}>{Array.from({ length: levels - 1 }, (_, index) => <div key={index} className="ds-toast-backdrop" aria-hidden="true" />)}<ToastCard {...props} /></div>;
 }
-export const Table = forwardRef<HTMLTableElement, TableHTMLAttributes<HTMLTableElement> & { cellPadding?: "default" | "wide" }>(function Table({ className, children, cellPadding = "default", ...props }, ref) { return <div className="ds-table-scroll"><table {...props} ref={ref} className={cx("ds-table", cellPadding === "wide" && "ds-table--wide-padding", className)}>{children}</table></div>; });
+export const Table = forwardRef<HTMLTableElement, TableHTMLAttributes<HTMLTableElement> & { cellPadding?: "default" | "wide" | "inset" }>(function Table({ className, children, cellPadding = "default", ...props }, ref) { return <div className="ds-table-scroll"><table {...props} ref={ref} className={cx("ds-table", cellPadding !== "default" && `ds-table--${cellPadding}-padding`, className)}>{children}</table></div>; });
 export const TableHeader = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableHeader({ className, ...props }, ref) { return <thead {...props} ref={ref} className={cx("ds-table-header", className)} />; });
 export const TableBody = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableBody({ className, ...props }, ref) { return <tbody {...props} ref={ref} className={cx("ds-table-body", className)} />; });
 export const TableFooter = forwardRef<HTMLTableSectionElement, HTMLAttributes<HTMLTableSectionElement>>(function TableFooter({ className, ...props }, ref) { return <tfoot {...props} ref={ref} className={cx("ds-table-footer", className)} />; });

@@ -134,7 +134,7 @@ and student photo selection belong to the feature.
 
 ## Comandos
 
-For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Library lateral spacing: space-6 in headers and cells, with body cells reducing to space-4 at viewport widths up to 1200px. See the WidePadding Table story. The default table spacing is unchanged.
+For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Library lateral spacing: space-6 in headers and cells, with body cells reducing to space-4 at viewport widths up to 1200px. See the WidePadding Table story. Use `cellPadding="inset"` for compact lists that retain the same outer padding while keeping default spacing between columns; see InsetPadding. The default table spacing is unchanged.
 
 - `npm run storybook`: abrir a documentação local.
 - `npm run build-storybook`: gerar a versão estática.
@@ -143,15 +143,13 @@ For page tables, use `Table cellPadding="wide"` to match the Lesson Plans Librar
 - `node --test tests/design-system-route.test.mjs tests/vercel-deployment.test.mjs`:
   validar rotas depois do build Vercel.
 
-### Tabs
+### Dialog workspaces
 
 Tabs use a transparent selected background, primary blue text and icons, and a
 primary blue bottom underline. Unselected labels retain their muted text color.
 Selection stays distinct from the keyboard focus ring in light and dark themes.
-See tabs.stories.tsx, including Dark and WithIconsDark. The existing AI Studio
+See `tabs.stories.tsx`, including Dark and WithIconsDark. The existing AI Studio
 result-view customization is preserved.
-
-### Dialog workspaces
 Use `headerContent` for tabs or other secondary controls below the dialog title and
 description. In a workspace, this slot stays in the fixed header surface while
 the body scrolls, and tabs meet the header's lower edge without a bottom inset
@@ -164,6 +162,9 @@ Use `bodyPadding="none"` with `layout="workspace"` for layouts with integrated s
 
 ### Accordion
 
+Labeled outline toggles use a vertical chevron: down when closed and up when
+expanded. See LabeledToggle and LabeledToggleDark.
+
 Combine `toggleVariant="outline"` with `toggleLabel="Options"` to give the disclosure button a visible label beside its chevron. Its accessible name includes the section title and label; independent header actions remain separate. See LabeledToggle and LabeledToggleDark.
 Use `toggleVariant="outline"` for an outlined chevron button at the right of the header. In this variant the title is a static heading; the outlined button controls expansion and keeps the same keyboard navigation and accessible title. Header actions remain independent. The default `ghost` variant keeps the full-header trigger. See OutlineToggle and OutlineToggleDark.
 Use `Accordion` for expandable sections. Pass `items` with stable `value`, `title`, `content` and optional `disabled`, `actions` and `selected`. `value` and `onValueChange` control the open panels; `defaultValue` supports uncontrolled use. Enter/Space toggle panels; Arrow Up/Down, Home and End move between enabled triggers. Put header controls in `actions`, which renders independently above the full-width heading button, before the trailing chevron, or inside the content; never nest controls inside `title`. The entire header toggles expansion except the action controls. Use `selected` to highlight an item independently from its expanded state. See `accordion.stories.tsx` and `/design-system?component=accordion`.
@@ -174,6 +175,9 @@ Use `density="compact"` for narrow previews: it reduces gaps, header height and 
 Use `Stepper items={[{ value, label }]} value={currentStep}` below a task header to show ordered progress. It marks the current item with `aria-current="step"` and completed items with a checkmark and accessible status. Labels wrap on narrow screens and follow both themes. It is a read-only indicator; put Back and Continue buttons in the task footer. See `stepper.stories.tsx` and `/design-system?component=stepper`.
 
 ### Muted cards
+
+Use `Card shadow={false}` for a flat bordered surface while retaining its normal
+background. The default retains elevation. See WithoutShadow and WithoutShadowDark.
 
 Use `Card bodyPadding="none"` for tables or media that reach the card edges. Header and footer spacing still follows `density`. See FlushTable and FlushTableDark in the Card stories.
 
@@ -194,3 +198,8 @@ Use `FormField density="compact"` for secondary controls with a smaller, muted, 
 Use `Alert`, `AlertTitle` and `AlertDescription` for contextual messages beside the affected content, following the shadcn composition with Flexge tokens. Supply an optional decorative icon. The default `role="alert"` is for urgent messages; use `role="status"` for routine updates. `variant="destructive"` indicates an error. Alerts have no interactive, loading or disabled state. See `alert.stories.tsx` for default, iconless, destructive and dark examples.
 
 Use `density="compact"` for alerts inside dense accordions: space-2 vertical padding and xs typography. Use `variant="warning"` for unavailable destinations (amber background) and `variant="info"` for routine notices (primary soft background). Both variants use semantic theme tokens; see the CompactWarning/CompactInfo light and dark stories.
+
+
+Workspace dialog headers without a visible description keep equal vertical padding around the title. The close action aligns with the title line; see TitleOnlyWorkspaceDialog.
+
+Select supports `renderOption({ value, label })` for composed labels such as dates with status badges. It renders both the selected value and menu options while native option text remains the accessible and form label. Keep rendered labels non-interactive. See SelectWithStatusBadges in Fields stories.

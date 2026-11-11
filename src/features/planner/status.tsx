@@ -1,4 +1,5 @@
 import { Calendar1, CalendarClock, CalendarSync, CalendarX2, CalendarDays, UserRoundX, BookOpen, BookOpenText, BookOpenCheck, BookCheck } from 'lucide-react';
+import { Badge, type BadgeTone } from '@/src/design-system';
 export type EventStatus = "To Plan" | "Planning" | "Planned" | "Taught";
 export type ClassStatus = "Scheduled" | "Reschedule pending" | "Rescheduled" | "Student no-show" | "Canceled";
 const statusSlug = (status: string) => status.toLowerCase().replace(/\s+/g, "-");
@@ -20,6 +21,12 @@ export function ClassStatusIndicator({ status, showLabel = false }: { status?: C
       {showLabel ? <span>{label}</span> : null}
     </span>
   );
+}
+
+export function ClassStatusBadge({ status = 'Scheduled' }: { status?: ClassStatus }) {
+  const { Icon } = classStatusConfig[status];
+  const tone: BadgeTone = status === 'Canceled' || status === 'Student no-show' ? 'danger' : status === 'Reschedule pending' ? 'warning' : 'info';
+  return <Badge tone={tone} startIcon={<Icon aria-hidden="true" />} aria-label={`Class status: ${status}`}>{status === 'Student no-show' ? 'No-show' : status}</Badge>;
 }
 
 export function PlanningStatusIndicator({ status }: { status: EventStatus }) {
