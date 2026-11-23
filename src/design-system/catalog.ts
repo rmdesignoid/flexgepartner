@@ -97,11 +97,11 @@ export const coreCatalog: CatalogEntry[] = [
 
   "variants": "controlled \u00b7 uncontrolled / title \u00b7 description \u00b7 body \u00b7 footer",
 
-  "props": "trigger, title, description, children, footer, headerContent, size (default | wide), layout (default | workspace), bodyPadding (default | none), hideHeader, dismissible, open, onOpenChange / DialogClose",
+  "props": "trigger, title, description, children, footer, headerContent, size (default | large | wide), layout (default | panel | workspace), bodyPadding (default | none), hideHeader, dismissible, open, onOpenChange / DialogClose",
 
   "example": "<Dialog title=\"Edit name\" trigger={<Button>Edit</Button>}><FormField label=\"Name\"><Input /></FormField></Dialog>",
 
-  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Title-only headers retain symmetric vertical padding with the close action aligned to the title. Use headerContent for tabs or secondary controls inside the fixed header; tabs meet its lower edge without a bottom inset. Use bodyPadding=none with workspace layouts for integrated side panels; each content region provides its own padding and scrolling. Use hideHeader when the visible title is placed in the body; the accessible title remains present. Set dismissible=false during short blocking tasks to prevent dismissal. Use AlertDialog for destructive confirmations.",
+  "guidance": "Focus is trapped while open and restored when closed. Compose DialogClose asChild with a Button. Use size=large and layout=panel for a content-sized dialog with a separated header and muted body. For dense selection workflows use size=wide and layout=workspace to keep header and footer visible. Title-only headers retain symmetric vertical padding with the close action aligned to the title. Use headerContent for tabs or secondary controls inside the fixed header; tabs meet its lower edge without a bottom inset. Use bodyPadding=none with workspace layouts for integrated side panels; each content region provides its own padding and scrolling. Use hideHeader when the visible title is placed in the body; the accessible title remains present. Set dismissible=false during short blocking tasks to prevent dismissal. Use AlertDialog for destructive confirmations.",
 
   "figmaNode": ""
 

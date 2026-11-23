@@ -199,6 +199,8 @@ Use `Alert`, `AlertTitle` and `AlertDescription` for contextual messages beside 
 
 Use `density="compact"` for alerts inside dense accordions: space-2 vertical padding and xs typography. Use `variant="warning"` for unavailable destinations (amber background) and `variant="info"` for routine notices (primary soft background). Both variants use semantic theme tokens; see the CompactWarning/CompactInfo light and dark stories.
 
+### Panel dialogs
+Use `size="large"` (960px) with `layout="panel"` for content-sized dialogs with a separated header and muted, scrollable body. The height follows content up to the viewport limit. Focus trapping, Escape, close controls and theme inheritance follow the default Dialog. See `PanelDialog` and `PanelDialogDark`.
 
 Workspace dialog headers without a visible description keep equal vertical padding around the title. The close action aligns with the title line; see TitleOnlyWorkspaceDialog.
 

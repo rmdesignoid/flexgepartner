@@ -46,4 +46,10 @@ function WorkspaceHeaderTabsExample({ dark = false }: { dark?: boolean }) {
 export const WorkspaceHeaderTabs: Story = { parameters: { docs: { description: { story: "Tabs sit flush against the fixed header bottom, with a single divider above the scrolling body." } } }, render: () => <WorkspaceHeaderTabsExample /> };
 export const WorkspaceHeaderTabsDark: Story = { render: () => <WorkspaceHeaderTabsExample dark /> };
 
+function PanelDialogExample({ dark = false }: { dark?: boolean }) {
+  return <div className="ds-root" data-theme={dark ? "dark" : "light"}><Dialog size="large" layout="panel" title="App access" description="Choose a destination or share access." trigger={<Button>Open access panel</Button>}><p>A content-sized dialog with a separated header and a muted body.</p><FormField label="Link"><Input readOnly value="https://example.com" /></FormField><DialogClose asChild><Button variant="outline">Done</Button></DialogClose></Dialog></div>;
+}
+export const PanelDialog: Story = { render: () => <PanelDialogExample /> };
+export const PanelDialogDark: Story = { render: () => <PanelDialogExample dark /> };
+
 export const TitleOnlyWorkspaceDialog: Story = { render: () => <Dialog size="wide" layout="workspace" title="Apply lesson plan sequence" trigger={<Button>Open title-only workspace</Button>}><p>Select groups or individuals.</p></Dialog> };
