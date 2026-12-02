@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Mic2 } from "lucide-react";
 import { Button } from "../../design-system";
 import { SavedRecording } from "./AudioPlayer";
 import { SKILL_LABELS, type ConversationState } from "./types";
-import { communicativeGoal, pedagogicalSummary, effectiveSkills, hasEvaluation, performanceDate, performanceSlice, recurringDifficulties, studentHistory, type PerformanceEntry } from "./performance";
+import { annaExampleInsights, communicativeGoal, pedagogicalSummary, effectiveSkills, hasEvaluation, performanceDate, performanceSlice, recurringDifficulties, studentHistory, type PerformanceEntry } from "./performance";
 import "./student-performance.css";
 
 const COLORS = ["#7854c7", "#2682ba", "#229272", "#cb8130", "#c35783"];

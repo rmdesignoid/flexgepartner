@@ -23,14 +23,14 @@ export function BulkApplicationResult({ results, classes, planTitle, onOpenClass
           <p>{completed.length > 0 ? `“${planTitle}” is ready in ${completed.length} ${completed.length === 1 ? 'class' : 'classes'}.` : 'No class planning was changed.'}{pending.length > 0 && ` ${pending.length} ${pending.length === 1 ? 'class remains' : 'classes remain'} unchanged.`}</p>
         </div>
       </div>
-      <div className="bulk-result-heading"><h3>Destination classes <span>({results.length})</span></h3>{results.length > 5 && <Input aria-label="Search application results" placeholder="Search classes" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />}</div>
+      <div className="bulk-result-heading"><h3>Destination classes <span>({results.length})</span></h3>{results.length > 5 && <div className="bulk-result-search"><Input aria-label="Search application results" placeholder="Search classes" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} /></div>}</div>
     </div>
     {visibleCompleted.length > 0 && <section aria-label="Classes with applied planning"><h4 className="bulk-result-group-title">Applied ({completed.length})</h4><div className="bulk-result-list">{visibleCompleted.map(result => {
       const item = classes.find(candidate => candidate.id === result.id);
       return <article className="bulk-result-row" key={result.id}>
         <CheckCircle2 className="bulk-result-row-icon" size={18} aria-hidden="true" />
         <div className="bulk-result-class"><strong>{result.title}</strong><p>{formatDate(result.date)}{item && ` · ${time(item.startMinutes)}–${time(item.startMinutes + item.duration)}`}</p><PlannerClassStatuses classStatus={item?.classStatus} planningStatus={item?.status ?? 'Planned'} />{!item && <small>This class is no longer available in the Planner.</small>}</div>
-        <Button size="small" variant="outline" startIcon={<BookOpen />} disabled={!item} aria-label={`View planning for ${result.title}`} onClick={() => onOpenClass(result.id)}>View planning</Button>
+        <div className="bulk-result-action"><Button size="small" variant="outline" startIcon={<BookOpen />} disabled={!item} aria-label={`View planning for ${result.title}`} onClick={() => onOpenClass(result.id)}>View planning</Button></div>
       </article>;
     })}</div></section>}
     {visiblePending.length > 0 && <section aria-label="Classes not updated"><h4 className="bulk-result-group-title">Needs attention ({pending.length})</h4><div className="bulk-result-list">{visiblePending.map(result => <article className="bulk-result-row bulk-result-row--pending" key={result.id}><AlertTriangle className="bulk-result-row-icon" size={18} aria-hidden="true" /><div className="bulk-result-class"><strong>{result.title}</strong><p>{formatDate(result.date)}</p><small>{result.message}</small></div></article>)}</div></section>}

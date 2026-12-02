@@ -7,7 +7,7 @@
 .lesson-plan-summary--preview .lesson-plan-content { gap:8px; }
 .lesson-plan-summary-status { display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px; }
 .lesson-plan-summary-status > span:last-child { color:var(--ds-muted);font-size:12px; }
-.ds-root[data-theme="dark"] .lesson-plan-summary--preview .lesson-plan-thumbnail { background:var(--ds-surface-soft); }
+[data-theme="dark"] .lesson-plan-summary--preview .lesson-plan-thumbnail { background:var(--ds-surface-soft); }
 .lesson-plan-summary--compact { display:flex;align-items:center;gap:var(--ds-space-3);min-width:0; }
 .lesson-plan-summary--compact .lesson-plan-thumbnail { width:80px;height:48px;flex-shrink:0; }
 .lesson-plan-summary--compact .lesson-plan-content { display:flex;flex-direction:column;gap:var(--ds-space-1);min-width:0; }

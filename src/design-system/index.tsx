@@ -26,8 +26,8 @@ const avatarSize = (size: AvatarSize) => ({ sm: "tiny", md: "small", lg: "regula
 export function Alert({ className, variant = "default", density = "regular", ...props }: HTMLAttributes<HTMLDivElement> & { variant?: "default" | "destructive" | "info" | "warning"; density?: "regular" | "compact" }) {
   return <div role="alert" {...props} className={cx("ds-alert", variant !== "default" && `ds-alert--${variant}`, density === "compact" && "ds-alert--compact", className)} />;
 }
-export function AlertTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h4 {...props} className={cx("ds-alert-title", className)} />;
+export function AlertTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h4 {...props} className={cx("ds-alert-title", className)}>{children}</h4>;
 }
 export function AlertDescription({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div {...props} className={cx("ds-alert-description", className)} />;

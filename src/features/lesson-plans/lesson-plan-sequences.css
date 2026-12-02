@@ -6,19 +6,16 @@
 .lesson-sequences-topic { width:227px; }
 .lesson-sequences-list { min-height:0;overflow:auto; }
 .lesson-sequences-table { width:100%;min-width:900px;table-layout:fixed; }
-.lesson-sequences-table .ds-table-head { height:40px;padding-block:2px;font-weight:400; }
-.lesson-sequences-table .ds-table-head:nth-child(2) { width:216px; }
-.lesson-sequences-table .ds-table-head:nth-child(3) { width:204px; }
-.lesson-sequences-table .ds-table-cell { height:144px;padding-block:var(--ds-space-4); }
-.lesson-sequence-identity { display:flex;align-items:center;gap:var(--ds-space-2);min-width:0; }
+.lesson-sequences-col-plans { width:216px; }
+.lesson-sequences-col-actions { width:204px; }
+.lesson-sequence-identity { display:flex;align-items:center;gap:var(--ds-space-2);min-width:0;padding-block:var(--ds-space-2); }
 .lesson-sequence-copy { display:flex;flex:1;flex-direction:column;gap:var(--ds-space-1);min-width:0; }
 .lesson-sequence-copy strong { overflow:hidden;color:var(--ds-foreground);font-size:var(--ds-font-size-sm);font-weight:var(--ds-font-weight-medium);text-overflow:ellipsis;white-space:nowrap; }
-.lesson-sequence-copy p { display:-webkit-box;margin:0;overflow:hidden;color:var(--ds-muted);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-md);-webkit-box-orient:vertical;-webkit-line-clamp:2; }
+.lesson-sequence-copy p { display:-webkit-box;margin:0;overflow:hidden;color:var(--ds-muted);font-size:var(--ds-font-size-sm);line-height:var(--ds-line-height-sm);-webkit-box-orient:vertical;-webkit-line-clamp:2; }
 .lesson-sequence-status { display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-space-2);padding-inline:var(--ds-space-2); }
 .lesson-sequence-status > span { color:var(--ds-muted);font-size:var(--ds-font-size-xs);white-space:nowrap; }
 .lesson-sequence-actions { display:flex;align-items:center;justify-content:flex-end;gap:var(--ds-space-2);white-space:nowrap; }
 .lesson-sequences-empty { display:grid;min-height:300px;place-items:center; }
 .lesson-sequences-footer { display:flex;min-height:40px;align-items:center;justify-content:space-between;gap:var(--ds-space-4);padding:var(--ds-space-2) var(--ds-space-5);color:var(--ds-muted); }
-.lesson-sequences-footer .ds-pagination-list { gap:var(--ds-space-2); }
 .lesson-sequences-notice { min-height:20px;margin:0;padding-inline:var(--ds-space-6);color:var(--ds-muted);font-size:var(--ds-font-size-xs); }
 @media(max-width:900px) { .lesson-sequences-filters { align-items:stretch; } .lesson-sequences-filter-group { width:100%; } .lesson-sequences-search { flex:1;min-width:180px; } }

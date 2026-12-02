@@ -63,19 +63,14 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const { isApplying, progress, start, isRunning } = useSimulatedApplication();
   const applyRef = useRef(onApply);
   useEffect(() => { applyRef.current = onApply; }, [onApply]);
-  useEffect(() => {
-    setSelected(current => {
-      const available = current.filter(request => classes.some(item => item.id === request.id && item.classStatus !== 'Canceled'));
-      return available.length === current.length ? current : available;
-    });
-  }, [classes]);
-  const selectedIds = new Set(selected.map(request => request.id));
+  const activeSelected = selected.filter(request => classes.some(item => item.id === request.id && item.classStatus !== 'Canceled'));
+  const selectedIds = new Set(activeSelected.map(request => request.id));
   const chronological = (a: PlannerClass, b: PlannerClass) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id);
   const selectedClasses = classes.filter(item => selectedIds.has(item.id)).sort(chronological);
   const visible = classes.filter(item => item.classStatus !== 'Canceled' && (!from || item.date >= from) && (!until || item.date <= until) && matchesClassSearch(item, query) && matchesCalendarFilters(item, filters)).sort(chronological);
   const records = applications.filter(item => item.snapshot.sourceId === plan.id).slice().reverse();
   function choose(item: PlannerClass, checked: boolean) {
-    if (!checked && selected.length === 1) setSelectionOpen(false);
+    if (!checked && activeSelected.length === 1) setSelectionOpen(false);
     setSelected(current => checked ? [...current.filter(request => request.id !== item.id), { id: item.id, fingerprint: classFingerprint(item) }] : current.filter(request => request.id !== item.id));
   }
   function keepSelectionOpen() { clearTimeout(hoverTimer.current); }
@@ -103,9 +98,9 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   }
   function openClass(id: string) { setOpen(false); onOpenClass(id); }
   function apply() {
-    if (isRunning() || !selected.length) return;
+    if (isRunning() || !activeSelected.length) return;
     setError("");
-    const requests = selected.map(request => ({ ...request }));
+    const requests = activeSelected.map(request => ({ ...request }));
     start(() => {
       try {
         const nextResults = applyRef.current(plan, requests);
@@ -141,10 +136,10 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
       </TableCell>
     </TableRow>{showReplacementWarning && <TableRow selected divider={!isLast}><TableCell colSpan={3}><Alert id={replacementWarningId} role="status" density="compact"><CircleAlert aria-hidden="true" /><AlertDescription>This class already has content. Applying this lesson plan will overwrite the existing content.</AlertDescription></Alert></TableCell></TableRow>}</Fragment>;
   }
-  const selectionBadge = (selected.length > 0 && <Badge tone="info" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
-              <Popover label="Selected classes" className="bulk-selection-overlay" align="end" side="bottom" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${selected.length} selected classes`}>{selected.length} selected</Button>}>
+  const selectionBadge = (activeSelected.length > 0 && <Badge tone="info" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
+              <Popover label="Selected classes" className="bulk-selection-overlay" align="end" side="bottom" open={selectionOpen} onOpenChange={next => { keepSelectionOpen(); setSelectionOpen(next); }} onOpenAutoFocus={event => event.preventDefault()} trigger={<Button variant="ghost" size="mini" aria-label={`View ${activeSelected.length} selected classes`}>{activeSelected.length} selected</Button>}>
                 <div ref={selectionContentRef} className="bulk-selection-popover" onPointerEnter={keepSelectionOpen} onPointerLeave={closeSelectionLater}>
-                  <div className="bulk-selection-popover-heading"><strong>Selected classes ({selected.length})</strong><Button className="bulk-selection-popover-clear" variant="ghost" size="mini" onClick={clearSelection}>Clear selection</Button></div>
+                  <div className="bulk-selection-popover-heading"><strong>Selected classes ({activeSelected.length})</strong><Button className="bulk-selection-popover-clear" variant="ghost" size="mini" onClick={clearSelection}>Clear selection</Button></div>
                   <ul className="bulk-selection-popover-list">{selectedClasses.map(item => <li key={item.id}><strong>{item.title}</strong><span>{formatDate(item.date)} · {weekday(item.date)} · {time(item.startMinutes)}</span></li>)}</ul>
                 </div>
               </Popover>
@@ -153,7 +148,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
   const footer = isApplying || confirmation || step === 'history' ? undefined : <>
     <div className="bulk-planning-footer"><div className="bulk-footer-actions">
       <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-      <Button ref={applyButtonRef} disabled={!selected.length} onClick={apply}>{selected.length ? "Apply to " + selected.length + (selected.length === 1 ? " class" : " classes") : "Apply to classes"}</Button>
+      <Button ref={applyButtonRef} disabled={!activeSelected.length} onClick={apply}>{activeSelected.length ? "Apply to " + activeSelected.length + (activeSelected.length === 1 ? " class" : " classes") : "Apply to classes"}</Button>
     </div></div>
   </>;
   return <Dialog open={open} onOpenChange={changeOpen} trigger={trigger} className="bulk-planning-dialog" size="wide" layout="workspace" bodyPadding={isApplying || confirmation ? "default" : "none"} hideHeader={isApplying || Boolean(confirmation)} dismissible={!isApplying} title={isApplying ? 'Applying lesson plan' : confirmation ? 'Lesson plan applied' : step === 'history' ? 'Lesson plan applications' : 'Apply lesson plan to classes'} description={isApplying ? 'Preparing the lesson plan for the selected classes.' : confirmation ? 'Your lesson plan is ready in the Planner.' : step === 'history' ? 'See which classes received this lesson plan and open their planning details.' : 'Select classes from your Planner and apply this lesson plan to them.'} footer={footer}>
@@ -163,9 +158,9 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         {step === 'select' && <>
           <div className="bulk-list-toolbar">
           <div className="bulk-filter-bar">
-            <Input ref={searchRef} aria-label="Search classes by student, group or event name" placeholder="Search student, group or event name" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} />
+            <div className="bulk-search"><Input ref={searchRef} aria-label="Search classes by student, group or event name" placeholder="Search student, group or event name" startIcon={<Search />} value={query} onChange={event => setQuery(event.target.value)} /></div>
             <div className="bulk-period"><DateRangePicker label="Class period" value={{ from: from ? new Date(`${from}T12:00:00`) : undefined, to: until ? new Date(`${until}T12:00:00`) : undefined }} onValueChange={range => { setFrom(range?.from ? localDate(range.from) : ''); setUntil(range?.to ? localDate(range.to) : ''); }} presets={[7, 30, 90].map(days => { const start = new Date(periodAnchor); start.setHours(12, 0, 0, 0); const end = new Date(start); end.setDate(end.getDate() + days); return { label: `Next ${days} days`, value: { from: start, to: end } }; })} /></div>
-            <CalendarFilterPopover filters={filters} onApply={setFilters} options={optionsFromClasses(classes)} />
+            <div className="bulk-filter-action"><CalendarFilterPopover filters={filters} onApply={setFilters} options={optionsFromClasses(classes)} /></div>
           </div>
           </div>
           {error && <><p className="bulk-application-error" role="alert">{error}</p>{completedResults.length > 0 && <AppliedClassesSummary groups={[{ id: 'saved', classes: completedResults }]} onOpenClass={id => { setOpen(false); onOpenClass(id); }} />}</>}
@@ -180,7 +175,7 @@ export function BulkPlanningDialog({ plan, trigger, history = false, classes, ap
         </>}
         {step === 'history' && <><h3>Application history</h3><p>One record per class and applied version. Applied does not mean taught.</p>{!records.length && <EmptyState title="No applications yet" />}{records.map(record => { const item = classes.find(candidate => candidate.id === record.eventId); return <article className="bulk-class" key={record.id}><div><strong>{item?.title ?? record.classTitle}</strong><p>{formatDate(item?.date ?? record.date)} · {time(item?.startMinutes ?? record.startMinutes)}</p><small>Version {formatDate(record.snapshot.sourceVersion)} · Applied {new Date(record.appliedAt).toLocaleString('en-US')} · Browser test</small><div className="bulk-tags"><Badge tone="success">Applied</Badge>{item?.planId !== record.snapshot.id && <Badge>Previous application</Badge>}</div></div><Button size="small" variant="outline" disabled={!item} onClick={() => openClass(record.eventId)}>Open in Planner</Button></article>; })}</>}
       </section>
-      <aside className="bulk-preview" aria-label="Lesson plan details" tabIndex={0}>
+      <aside className="bulk-preview" aria-label="Lesson plan details">
         <h2 className="bulk-panel-title">Lesson plan details</h2>
         <div className="bulk-preview-content">
           <LessonPlanSummary plan={plan} layout="preview" showStatus />

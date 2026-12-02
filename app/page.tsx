@@ -201,10 +201,10 @@ function ResourceMultiSelect({ placeholder, options, value, onChange, allowCreat
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
+    const onPointerDown = (event: globalThis.PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -302,7 +302,7 @@ function ResourceFilterDropdown({ label, allLabel, options, value, onChange, wid
   );
 }
 
-function statusSlug(status: EventStatus) {
+function statusSlug(status: EventStatus | ClassStatus) {
   return status.toLowerCase().replace(/\s+/g, "-");
 }
 
@@ -618,13 +618,14 @@ function ClassReportingView({ events }: { events: PlannerEvent[] }) {
   </section>;
 }
 
-const classPlanCache = new Map<number, ClassPlan | null>();
+const classPlanCache = new Map<string | number, ClassPlan | null>();
 
 function fetchClassPlanForEvent(event: PlannerEvent, signal?: AbortSignal) {
   const cachedPlan = classPlanCache.get(event.id);
   if (classPlanCache.has(event.id)) return Promise.resolve(cachedPlan);
 
-  const delay = 420 + (event.id % 4) * 140;
+  const numericId = typeof event.id === "number" ? event.id : Number.parseInt(String(event.id).replace(/\D+/g, ""), 10) || 0;
+  const delay = 420 + (numericId % 4) * 140;
   return new Promise<ClassPlan | null>((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       const plan = classPlanForEvent(event) ?? null;
@@ -811,7 +812,6 @@ function formatHourLabel(hour: number) {
 
 const studentAvatarImages: Record<string, string> = {
   "Ana Martins": "/avatar-photo.png",
-  "Gabriel Santos": "/avatar-photo-gabriel.png",
   "Lucas Almeida": "/avatar-photo-gabriel.png",
   "Mariana Costa": "/avatar-photo-mariana.png",
   "Ana Beatriz Costa": "/student-avatars/ana-beatriz-costa.png",
@@ -1321,7 +1321,7 @@ function PlanningView({ event, date, classEvents, onSelectClass, onBack, mode = 
 
   useEffect(() => {
     if (mode !== "report") return;
-    const handleKeyDown = (keyboardEvent: KeyboardEvent) => {
+    const handleKeyDown = (keyboardEvent: globalThis.KeyboardEvent) => {
       if (keyboardEvent.altKey || keyboardEvent.ctrlKey || keyboardEvent.metaKey || keyboardEvent.shiftKey) return;
       if (keyboardEvent.key === "ArrowLeft" && previousReportEvent) onNavigateReport?.(previousReportEvent);
       if (keyboardEvent.key === "ArrowRight" && nextReportEvent) onNavigateReport?.(nextReportEvent);
@@ -1893,7 +1893,7 @@ function ResourcesView() {
   useEffect(() => {
     if (!isCreating && !selectedResource) return;
     const previousOverflow = document.body.style.overflow;
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         if (isCreating) {
           resetForm();
@@ -2099,7 +2099,7 @@ function StudentsView() {
       </header>
       <div className="students-toolbar">
         <label className="students-search"><Search size={16} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or e-mail" aria-label="Search students" /></label>
-        <button className="outline-button" type="button" disabled aria-disabled="true"><Filter size={15} />More filters</button>
+        <button className="outline-button" type="button" disabled aria-disabled="true"><ListFilter size={15} />More filters</button>
         <div className="students-toolbar__spacer" />
         <button className="outline-button" type="button"><Download size={15} />Export</button>
       </div>
@@ -2204,7 +2204,7 @@ function ScheduleDatePicker({ value, onChange, disabled = false, label = "Choose
   const isBeforeMinMonth = Boolean(minMonth && monthStart < new Date(minMonth.getFullYear(), minMonth.getMonth(), 1));
   const isAfterMaxMonth = Boolean(maxMonth && monthStart > new Date(maxMonth.getFullYear(), maxMonth.getMonth(), 1));
 
-  return <Popover.Root><Popover.Trigger asChild><button className="schedule-picker-trigger" type="button" aria-label={label} disabled={disabled} onPointerDown={(event) => event.stopPropagation()}><span className={value ? "" : "is-placeholder"}>{value ? formatScheduleDate(value) : placeholder}</span><CalendarDays size={16} aria-hidden="true" /></button></Popover.Trigger><Popover.Portal><Popover.Content className="schedule-picker-popover schedule-date-picker" side="bottom" align="start" sideOffset={6} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}><div className="schedule-picker-header"><button type="button" disabled={isBeforeMinMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Previous month"><ChevronLeft size={16} /></button><strong>{month.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong><button type="button" disabled={isAfterMaxMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Next month"><ChevronRight size={16} /></button></div><div className="schedule-calendar-weekdays">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => <span key={day}>{day}</span>)}</div><div className="schedule-calendar-days">{cells.map((date, index) => { if (!date) return <span key={`empty-${index}`} />; const dateValue = toValue(date); const outOfRange = (minValue && dateValue < minValue) || (maxValue && dateValue > maxValue); return <button type="button" key={date.toISOString()} className={toValue(date) === value ? "is-selected" : ""} disabled={outOfRange} onClick={(event) => { event.stopPropagation(); if (!outOfRange) onChange(dateValue); }}>{date.getDate()}</button>; })}</div></Popover.Content></Popover.Portal></Popover.Root>;
+  return <Popover.Root><Popover.Trigger asChild><button className="schedule-picker-trigger" type="button" aria-label={label} disabled={disabled} onPointerDown={(event) => event.stopPropagation()}><span className={value ? "" : "is-placeholder"}>{value ? formatScheduleDate(value) : placeholder}</span><CalendarDays size={16} aria-hidden="true" /></button></Popover.Trigger><Popover.Portal><Popover.Content className="schedule-picker-popover schedule-date-picker" side="bottom" align="start" sideOffset={6} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}><div className="schedule-picker-header"><button type="button" disabled={isBeforeMinMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Previous month"><ChevronLeft size={16} /></button><strong>{month.toLocaleString("en-US", { month: "long", year: "numeric" })}</strong><button type="button" disabled={isAfterMaxMonth} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Next month"><ChevronRight size={16} /></button></div><div className="schedule-calendar-weekdays">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => <span key={day}>{day}</span>)}</div><div className="schedule-calendar-days">{cells.map((date, index) => { if (!date) return <span key={`empty-${index}`} />; const dateValue = toValue(date); const outOfRange = Boolean((minValue && dateValue < minValue) || (maxValue && dateValue > maxValue)); return <button type="button" key={date.toISOString()} className={toValue(date) === value ? "is-selected" : ""} disabled={outOfRange} onClick={(event) => { event.stopPropagation(); if (!outOfRange) onChange(dateValue); }}>{date.getDate()}</button>; })}</div></Popover.Content></Popover.Portal></Popover.Root>;
 }
 
 function ScheduleTimePicker({ value, onChange, label, minMinutes = 8 * 60, maxMinutes = 21 * 60 }: { value: string; onChange: (value: string) => void; label: string; minMinutes?: number; maxMinutes?: number }) {
@@ -2555,7 +2555,8 @@ export default function Home() {
   }, [weekOffset]);
 
   useEffect(() => {
-    if (window.localStorage.getItem("planner-calendar-view") === "classes") setCalendarPresentation("classes");
+    const savedView = window.localStorage.getItem("planner-calendar-view");
+    if (savedView === "schedule" || savedView === "classes") setCalendarPresentation("schedule");
   }, []);
 
   useEffect(() => {
@@ -2625,7 +2626,7 @@ export default function Home() {
     };
   }
 
-  function plannerEventFromPayload(payload: ReturnType<typeof eventPayload>): PlannerEvent {
+  function plannerEventFromPayload(payload: ReturnType<typeof eventPayload> & { allDay?: boolean }): PlannerEvent {
     const date = new Date(`${payload.scheduledDate}T12:00:00`);
     const weekStart = startOfWeek(today);
     const allDay = payload.eventType === "away" && (Boolean(payload.allDay) || payload.duration >= 24 * 60);

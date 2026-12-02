@@ -5,7 +5,7 @@ import * as schema from "./schema";
 export function getDb() {
   if (!env.DB) {
     throw new Error(
-      "Cloudflare D1 binding `DB` is unavailable. Set the `d1` field in .openai/hosting.json to `DB` or let your control plane inject the real binding values before using the database."
+      "Database binding `DB` is unavailable. Configure CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_D1_API_TOKEN or use the local binding adapter."
     );
   }
 
@@ -13,6 +13,6 @@ export function getDb() {
 }
 
 export function getD1() {
-  if (!env.DB) throw new Error("Cloudflare D1 binding `DB` is unavailable.");
+  if (!env.DB) throw new Error("Database binding `DB` is unavailable.");
   return env.DB;
 }

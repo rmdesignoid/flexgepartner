@@ -70,7 +70,7 @@ export function StudentOralProductionHistory({ embedded = false, studentName = "
     </nav>
 
     <section className="student-history-content" role="tabpanel" aria-label="Oral Production history">
-      {selected ? <OralReport practice={selected.practice} submission={selected.attempt} state={state} onUpdate={updateAttempt} onReturn={() => setSelectedAttemptId(null)} /> : <>
+      {selected ? <OralReport practice={selected.practice} submission={selected.attempt} onUpdate={updateAttempt} onReturn={() => setSelectedAttemptId(null)} /> : <>
         <div className="student-history-section-heading"><div><span className="student-history-eyebrow">Learning history</span><h2>Oral Production</h2></div><p>Completed speaking activities and feedback</p></div>
         {loaded && student ? <StudentPerformance embedded state={state} student={student} onReport={(entry) => setSelectedAttemptId(entry.attempt.id)} onReturn={() => undefined} /> : null}
         {!loaded ? <div className="student-history-empty"><span className="student-history-spinner" aria-hidden="true" /><p>Loading student history…</p></div> : history.length ? <div className="student-history-list">{history.map(({ attempt, practice }) => {

@@ -10,7 +10,8 @@ export function confirmedClassSummaries(classes: PlannerClass[], assignments: Se
   return classes.filter(item => saved.has(item.id) && plans.has(item.id))
     .map(item => {
       const plan = plans.get(item.id)!;
-      return { status: item.status === "Taught" ? "Taught" : "Planned", kind: item.kind, color: item.color, avatarSrc: item.avatarSrc, studentName: item.studentName, id: item.id, title: item.title, date: item.date, startMinutes: item.startMinutes, duration: item.duration, planTitle: plan.title, thumbnail: plan.thumbnail, goal: plan.goal ?? '', grammars: [...(plan.grammars ?? [])], resourceCount: plan.resources?.length ?? 0 };
+      const status: AppliedClassSummary["status"] = item.status === "Taught" ? "Taught" : "Planned";
+      return { status, kind: item.kind, color: item.color, avatarSrc: item.avatarSrc, studentName: item.studentName, id: item.id, title: item.title, date: item.date, startMinutes: item.startMinutes, duration: item.duration, planTitle: plan.title, thumbnail: plan.thumbnail, goal: plan.goal ?? '', grammars: [...(plan.grammars ?? [])], resourceCount: plan.resources?.length ?? 0 };
     })
     .sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id));
 }

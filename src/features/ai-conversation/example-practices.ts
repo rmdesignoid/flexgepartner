@@ -2,7 +2,7 @@ import type { Attempt, Practice } from "./types";
 
 export const EXAMPLE_PACK_VERSION = 2;
 type ExampleScenario = {
-  slug: string; assetSlug?: string; title: string; level: string; student: string; duration: string; completedAt: string; createdAt?: string; scores: number[];
+  slug: string; assetSlug?: string; title: string; level: string; student: string; duration: string; completedAt?: string; createdAt?: string; scores: number[];
   metrics: { uniqueWordCount: number; errorCount: number; spokenCefrLevel: string };
   themes: string[]; grammar: string[]; instructions: string; summary: string; how: string[]; strengths: string[]; areas: string[];
   evidence: string[]; growth: string; goal: string; repeated: string[]; cognates: string[]; comment: string;

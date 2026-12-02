@@ -25,10 +25,11 @@ type EventPayload = {
 function validEvent(input: unknown): EventPayload | null {
   if (!input || typeof input !== "object") return null;
   const value = input as Partial<EventPayload>;
-  if (!value.id || !value.title?.trim() || !value.scheduledDate || !eventTypes.has(value.eventType ?? "") || !Number.isInteger(value.startMinutes) || !Number.isInteger(value.duration) || value.duration < 0 || !value.color) return null;
+  const { startMinutes, duration } = value;
+  if (!value.id || !value.title?.trim() || !value.scheduledDate || !eventTypes.has(value.eventType ?? "") || typeof startMinutes !== "number" || !Number.isInteger(startMinutes) || typeof duration !== "number" || !Number.isInteger(duration) || duration < 0 || !value.color) return null;
   return {
     id: value.id, title: value.title.trim(), eventType: value.eventType!, scheduledDate: value.scheduledDate.slice(0, 10),
-    startMinutes: value.startMinutes, duration: value.duration, color: value.color,
+    startMinutes, duration, color: value.color,
     planningStatus: value.planningStatus ?? "To Plan", classStatus: value.classStatus ?? null,
     studentName: value.studentName ?? null, groupName: value.groupName ?? null, description: value.description ?? null,
     observation: typeof value.observation === "string" ? value.observation.trim().slice(0, 2000) || null : null,

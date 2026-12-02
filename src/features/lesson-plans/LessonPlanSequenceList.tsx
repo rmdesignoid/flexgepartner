@@ -39,6 +39,7 @@ export function LessonPlanSequenceList(props: BulkPlanningProps) {
     </div>
     <div className="lesson-sequences-list">
       {rows.length ? <Table aria-label="Lesson plan sequence list" className="lesson-sequences-table" cellPadding="wide">
+        <colgroup><col /><col className="lesson-sequences-col-plans" /><col className="lesson-sequences-col-actions" /></colgroup>
         <TableHeader><TableRow><TableHead sortDirection={sortAscending === undefined ? "none" : sortAscending ? "ascending" : "descending"} onSort={() => setSortAscending(value => value === undefined ? true : !value)}>Sequence</TableHead><TableHead>Lesson plans</TableHead><TableHead align="right">Actions</TableHead></TableRow></TableHeader>
         <TableBody>{rows.map(item => <TableRow key={item.id}>
           <TableCell><div className="lesson-sequence-identity"><SequenceThumbnail sequence={item} /><div className="lesson-sequence-copy"><strong>{item.title}</strong><p>{item.description}</p></div></div></TableCell>

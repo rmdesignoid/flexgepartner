@@ -1366,6 +1366,7 @@ componentFamilies.push({ id: "pagination", label: "Pagination", members: ["Pagin
 componentFamilies.push({ id: "sidebar", label: "Sidebar", members: ["Sidebar"] });
 componentFamilies.push({ id: "stepper", label: "Stepper", members: ["Stepper"] });
 componentFamilies.push({ id: "accordion", label: "Accordion", members: ["Accordion"] });
+componentFamilies.push({ id: "alert", label: "Alert", members: ["Alert"] });
 componentFamilies.sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 
@@ -1386,6 +1387,3 @@ export function resolveComponentFamily(component = "button") {
   const id = component === "segmentedcontrol" ? "togglegroup" : component;
   return componentFamilies.find(entry => entry.id === id) ?? componentFamilies.find(entry => entry.id === "button")!;
 }
-
-
-componentFamilies.push({ id: "alert", label: "Alert", members: ["Alert"] });
